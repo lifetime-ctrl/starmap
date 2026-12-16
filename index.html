@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080e1d">
+    <meta name="description" content="별과 오행의 흐름으로 나만의 인생 지도를 살펴보는 곳, 별의지도.">
+    <title>별의지도 | 당신의 삶에도 저마다의 별이 있습니다</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문 바로가기</a>
+    <section class="cinematic-intro" id="cinematic-intro" aria-label="별의지도 오프닝">
+      <div class="intro-starfield" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <video class="intro-video" id="intro-video" autoplay muted playsinline webkit-playsinline preload="auto" aria-label="별의지도 오프닝 영상">
+        <source src="kling_20261215_VIDEO_어두운_화면에서_밝_3767_0.mp4" type="video/mp4">
+      </video>
+      <button class="intro-skip" id="intro-skip" type="button">건너뛰기 <span aria-hidden="true">→</span></button>
+      <div class="intro-scene">
+        <div class="intro-copy">
+          <span class="intro-kicker">STAR MAP · THE BEGINNING</span>
+          <p>별의 문 너머,<br><em>당신만의 길</em>이 시작됩니다.</p>
+        </div>
+        <div class="intro-portal" aria-hidden="true">
+          <div class="intro-path"></div>
+          <div class="portal-aura"></div>
+          <div class="portal-compass"><span>✦</span><i></i></div>
+          <svg class="intro-seowol" viewBox="0 0 300 520" role="presentation">
+            <defs>
+              <linearGradient id="robe-color" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#293454"/>
+                <stop offset=".52" stop-color="#111a30"/>
+                <stop offset="1" stop-color="#080f20"/>
+              </linearGradient>
+              <linearGradient id="hair-color" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#fffdf7"/>
+                <stop offset=".58" stop-color="#cfd5df"/>
+                <stop offset="1" stop-color="#9da8ba"/>
+              </linearGradient>
+              <linearGradient id="tail-color" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#f8f6ef"/>
+                <stop offset="1" stop-color="#aab5c7"/>
+              </linearGradient>
+            </defs>
+            <ellipse class="character-shadow" cx="151" cy="493" rx="76" ry="12" fill="#030713" opacity=".55"/>
+            <g class="walk-sway">
+              <path class="seowol-tail" d="M181 321c44-40 65-82 85-72 27 13 3 62-24 86-24 22-46 27-66 16Z" fill="url(#tail-color)" stroke="#d7bd85" stroke-width="2"/>
+              <path d="M224 273c21-15 33-27 42-19 10 8 1 25-11 38" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/>
+              <path class="leg-left" d="M109 426c7 28 5 47 4 62l-29 5c-8 2-9 12 1 14h49c7-5 8-17 8-30l10-46Z" fill="#10182b" stroke="#d7bd85" stroke-width="2"/>
+              <path class="leg-right" d="M160 430c8 27 14 43 20 57l-25 8c-8 3-7 12 3 13h47c7-6 3-18-2-29l-10-48Z" fill="#10182b" stroke="#d7bd85" stroke-width="2"/>
+              <path class="robe-back" d="M119 191c-28 15-46 39-50 73l-18 159c-3 27-7 45-12 62 34 17 151 22 224-1-11-31-20-62-23-95l-13-133c-4-32-23-56-53-66Z" fill="url(#robe-color)" stroke="#d7bd85" stroke-width="2"/>
+              <path d="M127 215c-8 42-9 104-4 166l-13 100m69-265c13 51 18 115 18 169l15 93" fill="none" stroke="#9e854e" stroke-width="2" opacity=".8"/>
+              <path class="sleeves" d="M70 264c-22 8-36 33-42 58l-13 56c15 12 34 17 50 12l27-81m110-45c27 8 43 33 49 58l12 54c-15 13-34 18-51 13l-26-80" fill="url(#robe-color)" stroke="#d7bd85" stroke-width="2"/>
+              <path d="M95 304c-13 42-20 90-20 143 48 16 104 18 155 2-4-52-12-103-27-145" fill="none" stroke="#d7bd85" stroke-width="3" opacity=".8"/>
+              <path d="M91 331c31 14 82 16 119 2m-126 18c38 17 94 18 133 1" fill="none" stroke="#d7bd85" stroke-width="1.5" opacity=".65"/>
+              <path d="M115 194c12 19 63 22 77-1l8 28c-23 23-68 23-93-1Z" fill="#d7bd85"/>
+              <path d="M129 195h48l7 22-31 16-32-16Z" fill="#111a30" stroke="#f0dfb1" stroke-width="2"/>
+              <path d="M151 220v78m0 0-10 15m10-15 11 15" fill="none" stroke="#e0c989" stroke-width="2"/>
+              <circle cx="151" cy="282" r="8" fill="#d7bd85"/><path d="m151 274 3 7-3 8-3-8Z" fill="#f8edcf"/>
+              <g class="head-back">
+                <path d="M111 104 91 45c25 8 40 22 51 40Zm49-18c13-23 29-34 53-39l-25 64Z" fill="#19233c" stroke="#d7bd85" stroke-width="3"/>
+                <path d="M103 101c5-38 27-59 51-59 28 0 49 22 51 58l-8 70c-4 27-23 43-43 43-23 0-42-18-46-44Z" fill="url(#hair-color)" stroke="#d7bd85" stroke-width="2"/>
+                <path d="M106 100c-5 69-2 117-30 155 31-4 47-27 55-62m74-97c10 70 4 113 31 152-29-4-46-27-55-62" fill="url(#hair-color)" stroke="#b5bdcb" stroke-width="2"/>
+                <path d="M117 88c10 36 11 70 4 110m19-149c12 35 15 83 11 134m24-134c-4 38-3 76 5 113m10-91c10 43 12 77 8 108" fill="none" stroke="#fff" stroke-width="3" opacity=".72"/>
+                <path d="m116 80 13-14 16 10 13-11 17 12 14-7 13 17c-18 8-55 12-86-7Z" fill="url(#hair-color)"/>
+                <path d="m142 73 9-17 9 17-9 11Z" fill="#d7bd85"/><circle cx="151" cy="72" r="4" fill="#f7edcf"/>
+              </g>
+              <g class="head-glance">
+                <path d="M111 103c-13 7-22 19-24 33l-8 8 9 5c0 18 12 31 31 34l13-17-5-47Z" fill="#f0e9dd" stroke="#c3a86f" stroke-width="2"/>
+                <path d="M91 143 79 148l10 5m10 11c8 5 16 5 23 0" fill="none" stroke="#806c57" stroke-width="2" stroke-linecap="round"/>
+                <path d="M94 139c5-3 10-3 15 0" fill="none" stroke="#25314a" stroke-width="3" stroke-linecap="round"/>
+                <path d="M107 98c-15 2-27 13-30 29l-6-14c4-23 19-39 41-43Z" fill="#f4f2ec" stroke="#d7bd85" stroke-width="2"/>
+              </g>
+            </g>
+          </svg>
+          <div class="door-frame">
+            <div class="door-leaf door-left"><span>✧</span><i class="door-handle"></i></div>
+            <div class="door-leaf door-right"><span>✧</span><i class="door-handle"></i></div>
+            <div class="door-threshold"></div>
+          </div>
+        </div>
+        <p class="intro-caption"><span class="caption-walk">서월이 별빛 길을 따라 걷습니다</span><span class="caption-glance">잠시 돌아보고, 황금빛 문을 엽니다</span></p>
+      </div>
+    </section>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#home" aria-label="별의지도 홈">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-opacity=".42"/>
+            <path d="M24 3.5 27.1 18l14.4-7.1L34.4 25.3 45 34l-15.1-1L24 45l-4.9-12-15.1 1 10.6-8.7L6.5 10.9 20.9 18 24 3.5Z" fill="currentColor"/>
+            <circle cx="24" cy="24" r="3" fill="#10182b"/>
+          </svg>
+          <span><strong>별의지도</strong><small>STAR MAP</small></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="메뉴 열기">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="primary-nav" id="primary-nav" aria-label="주요 메뉴">
+          <a href="#home">홈</a>
+          <a href="#story">별의지도 소개</a>
+          <a href="#products">분석 상품</a>
+          <a href="#application">분석 신청</a>
+          <a href="#faq">자주 묻는 질문</a>
+          <a href="#contact">문의하기</a>
+        </nav>
+        <a class="header-cta" href="#products">나의 별 지도 보기 <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <div class="hero-sky" aria-hidden="true">
+          <span class="star star-one"></span><span class="star star-two"></span>
+          <span class="star star-three"></span><span class="star star-four"></span>
+          <span class="star star-five"></span><span class="star star-six"></span>
+          <span class="star star-seven"></span><span class="star star-eight"></span>
+          <span class="star star-nine"></span><span class="star star-ten"></span>
+          <span class="constellation constellation-one"></span>
+          <span class="constellation constellation-two"></span>
+        </div>
+        <div class="hero-content">
+          <p class="eyebrow"><span></span> YOUR PERSONAL COSMIC MAP</p>
+          <h1 id="hero-title">당신의 삶에도<br>저마다의 <em>별</em>이 있습니다.</h1>
+          <p class="hero-copy">태어난 순간부터 이어진 별과 오행의 흐름.<br>별의지도에서 당신만의 인생 지도를 살펴보세요.</p>
+          <div class="hero-actions">
+            <a class="button button-gold" href="#products">나의 사주 알아보기 <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="#story">별의지도 이야기 <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-note"><span class="note-rule"></span> 별의 흐름을 읽고, 나다운 길을 찾는 시간</div>
+        </div>
+        <div class="hero-art" aria-label="별들이 모여 나침반을 이루는 별의지도 심볼">
+          <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+          <img class="hero-character hero-character-seowol" src="서월.png" alt="별의지도 사주 해석가 서월">
+          <div class="compass">
+            <span class="compass-ray ray-n"></span><span class="compass-ray ray-e"></span>
+            <span class="compass-ray ray-s"></span><span class="compass-ray ray-w"></span>
+            <span class="compass-star compass-star-main">✦</span>
+            <span class="compass-star compass-star-small">✧</span>
+            <span class="compass-core"></span>
+          </div>
+          <span class="orbit-label label-n">N</span><span class="orbit-label label-e">E</span>
+          <span class="orbit-label label-s">S</span><span class="orbit-label label-w">W</span>
+          <span class="hero-caption">별들이 모여, 당신만의 방향을 가리킵니다.</span>
+        </div>
+        <a class="scroll-cue" href="#story" aria-label="아래로 이동"><span></span> SCROLL TO EXPLORE</a>
+      </section>
+
+      <section class="product-ribbon" aria-label="분석 상품 빠르게 둘러보기">
+        <div class="ribbon-heading">
+          <div><p class="eyebrow">CHOOSE YOUR STAR MAP</p><h2>어떤 흐름이 궁금하신가요?</h2></div>
+          <span>상품 구성 안내 · 오픈 준비 중</span>
+        </div>
+        <div class="ribbon-grid">
+          <a class="ribbon-card" href="#product-full"><span class="ribbon-icon">✧</span><span><strong>종합 사주</strong><small>나의 전체 흐름</small></span><b>↗</b></a>
+          <a class="ribbon-card" href="#product-wealth"><span class="ribbon-icon">◇</span><span><strong>재물운</strong><small>재물과 일의 흐름</small></span><b>↗</b></a>
+          <a class="ribbon-card" href="#product-love"><span class="ribbon-icon">♡</span><span><strong>연애운</strong><small>관계와 소통의 결</small></span><b>↗</b></a>
+          <a class="ribbon-card" href="#product-career"><span class="ribbon-icon">⌘</span><span><strong>직업·진로</strong><small>강점과 일의 방향</small></span><b>↗</b></a>
+          <a class="ribbon-card" href="#product-custom"><span class="ribbon-icon">☼</span><span><strong>맞춤 보고서</strong><small>나만의 질문과 주제</small></span><b>↗</b></a>
+        </div>
+      </section>
+
+      <section class="intro section-wrap" id="story">
+        <div class="section-kicker">OUR STORY <span>01</span></div>
+        <div class="intro-grid">
+          <div>
+            <p class="eyebrow">별의 흐름을 기록하는 곳</p>
+            <h2>오래된 별의 이야기를<br><em>오늘의 나</em>에게 건넵니다.</h2>
+          </div>
+          <div class="intro-copy">
+            <p>오래전부터 세상에는 수많은 별이 있었고, 별들은 저마다 다른 흐름과 빛을 가지고 있었습니다. 그 흐름을 기록하고 해석하는 곳, 별의지도.</p>
+            <p>별루는 이곳의 문을 열어 별과 오행의 이야기를 안내하고, 서월은 오랜 시간 연구해 온 사주의 원리를 차분히 풀어냅니다.</p>
+            <a class="inline-link" href="#analyst">별의지도와 두 안내자 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="story-people">
+          <article class="person-card">
+            <div class="person-visual">
+              <img src="별루.png" alt="별의지도 안내자 별루">
+            </div>
+            <div class="person-info"><span class="person-role">길을 안내하는 안내자</span><h3>별루</h3><p>낯선 별의 언어도 편안하게 이해할 수 있도록, 별의지도 곳곳을 함께 걸어요.</p></div>
+          </article>
+          <article class="person-card">
+            <div class="person-visual character-placeholder-alt">
+              <img src="서월.png" alt="별의지도 사주 해석가 서월">
+            </div>
+            <div class="person-info"><span class="person-role">별의 흐름을 연구하는 해석가</span><h3>서월</h3><p>전통 명리의 원리를 바탕으로 당신의 흐름을 균형 있고 따뜻한 말로 설명합니다.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="services section-wrap" id="services">
+        <div class="section-kicker">WHAT WE READ <span>02</span></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">나를 이루는 여러 갈래의 흐름</p><h2>삶의 지도를 이루는<br><em>여덟 가지 시선</em></h2></div>
+          <p>한 사람의 삶은 하나의 말로 설명되지 않습니다.<br>다양한 관점에서 나의 흐름을 살펴봅니다.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card"><span class="service-number">01</span><span class="service-icon">☼</span><h3>나의 사주원국</h3><p>태어난 순간의 네 기둥과 기본적인 구성</p></article>
+          <article class="service-card"><span class="service-number">02</span><span class="service-icon">◉</span><h3>오행 분석</h3><p>목·화·토·금·수의 분포와 조화</p></article>
+          <article class="service-card"><span class="service-number">03</span><span class="service-icon">✧</span><h3>성격과 성향</h3><p>타고난 기질과 나를 움직이는 동력</p></article>
+          <article class="service-card"><span class="service-number">04</span><span class="service-icon">◇</span><h3>재물운</h3><p>재물을 대하는 태도와 현실적인 흐름</p></article>
+          <article class="service-card"><span class="service-number">05</span><span class="service-icon">♡</span><h3>연애운</h3><p>관계에서 드러나는 표현과 연결 방식</p></article>
+          <article class="service-card"><span class="service-number">06</span><span class="service-icon">⌘</span><h3>직업과 진로운</h3><p>강점이 잘 발휘되는 일의 방향 탐색</p></article>
+          <article class="service-card"><span class="service-number">07</span><span class="service-icon">☯</span><h3>인간관계</h3><p>사람들과 맺는 관계의 결을 살펴보기</p></article>
+          <article class="service-card"><span class="service-number">08</span><span class="service-icon">⟳</span><h3>대운과 세운</h3><p>시간에 따라 달라지는 큰 흐름과 한 해</p></article>
+        </div>
+      </section>
+
+      <section class="analyst section-wrap" id="analyst">
+        <div class="analyst-visual">
+          <div class="analyst-ring"><span>SEOWOL</span><span class="analyst-star">✦</span></div>
+          <div class="analyst-character"><img src="서월.png" alt="별의 흐름을 연구하는 해석가 서월"></div>
+          <div class="analyst-caption">별의 흐름을 읽고, 삶의 언어로 전합니다.</div>
+        </div>
+        <div class="analyst-copy">
+          <div class="section-kicker">A LETTER FROM SEOWOL <span>03</span></div>
+          <p class="eyebrow">서월의 사주 분석</p>
+          <h2>정해진 답을 말하기보다,<br><em>나만의 길을 비추는</em><br>해석을 전합니다.</h2>
+          <p>사주를 단정적인 예언으로 다루지 않습니다. 전통 명리의 관점을 참고해 타고난 강점과 살펴볼 지점을 함께 읽고, 일상에서 스스로 선택할 수 있는 작은 실마리를 전합니다.</p>
+          <ul class="promise-list">
+            <li><span>01</span> 계산과 해석을 구분해 신중하게</li>
+            <li><span>02</span> 좋은 점과 주의할 점을 균형 있게</li>
+            <li><span>03</span> 삶의 선택을 돕는 참고 자료로</li>
+          </ul>
+          <p class="disclaimer">사주 해석은 전통 명리학을 바탕으로 한 참고용 콘텐츠이며, 미래를 확정하거나 건강·재산상의 결과를 보장하지 않습니다.</p>
+        </div>
+      </section>
+
+      <section class="process section-wrap" id="process">
+        <div class="section-kicker">HOW IT WORKS <span>04</span></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">별의지도를 만나는 방법</p><h2>천천히, 다섯 걸음</h2></div>
+          <p>신청부터 보고서 전달까지<br>이해하기 쉬운 흐름으로 준비하고 있습니다.</p>
+        </div>
+        <ol class="steps">
+          <li><span class="step-index">01</span><span class="step-icon">▤</span><h3>상품 선택</h3><p>원하는 분석 주제를 골라요.</p></li>
+          <li><span class="step-index">02</span><span class="step-icon">⌁</span><h3>정보 입력</h3><p>출생 정보와 궁금한 점을 남겨요.</p></li>
+          <li><span class="step-index">03</span><span class="step-icon">◇</span><h3>결제 확인</h3><p>안전한 결제 절차를 진행해요.</p></li>
+          <li><span class="step-index">04</span><span class="step-icon">✧</span><h3>분석 및 제작</h3><p>계산 결과를 바탕으로 보고서를 만들어요.</p></li>
+          <li><span class="step-index">05</span><span class="step-icon">↗</span><h3>보고서 전달</h3><p>완성된 PDF를 이메일로 받아요.</p></li>
+        </ol>
+        <p class="coming-note"><span>안내</span> 현재는 브랜드 소개 단계입니다. 신청·결제·분석·PDF 발송 기능은 아직 제공하지 않습니다.</p>
+      </section>
+
+      <section class="products section-wrap" id="products">
+        <div class="section-kicker">ANALYSIS COLLECTION <span>05</span></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">나에게 필요한 만큼</p><h2>분석 상품</h2></div>
+          <p>아래 상품은 서비스 구성을 소개하기 위한 예시입니다.<br>가격과 실제 신청은 준비 중입니다.</p>
+        </div>
+        <div class="product-grid">
+          <article class="product-card product-featured" id="product-full"><span class="product-tag">FULL MAP</span><h3>종합 사주 분석</h3><p>나의 원국부터 성향, 관계와 삶의 흐름까지 폭넓게 살펴보는 기본 보고서.</p><ul><li>사주원국과 오행</li><li>성향 및 강점</li><li>재물·관계·진로 흐름</li></ul><span class="product-status">상품 준비 중</span></article>
+          <article class="product-card" id="product-wealth"><span class="product-tag">WEALTH</span><h3>재물운 분석</h3><p>재물을 대하는 성향과 일, 소비의 흐름을 중심으로 살펴봅니다.</p><ul><li>재물 관련 기질</li><li>일과 수입의 흐름</li><li>균형을 위한 참고점</li></ul><span class="product-status">상품 준비 중</span></article>
+          <article class="product-card" id="product-love"><span class="product-tag">RELATIONSHIP</span><h3>연애운 분석</h3><p>관계에서의 표현 방식과 서로를 이해하는 단서를 살펴봅니다.</p><ul><li>관계의 성향</li><li>소통과 감정 표현</li><li>관계의 흐름</li></ul><span class="product-status">상품 준비 중</span></article>
+          <article class="product-card" id="product-career"><span class="product-tag">CAREER</span><h3>직업 및 진로운 분석</h3><p>강점과 적성을 바탕으로 일의 방향을 함께 탐색합니다.</p><ul><li>일하는 방식과 강점</li><li>어울리는 환경</li><li>진로의 흐름</li></ul><span class="product-status">상품 준비 중</span></article>
+          <article class="product-card" id="product-custom"><span class="product-tag">CUSTOM</span><h3>개인 맞춤 보고서</h3><p>궁금한 주제를 중심으로 필요한 해석을 구성하는 맞춤형 보고서.</p><ul><li>관심 주제 선택</li><li>개별 질문 반영</li><li>맞춤 구성</li></ul><span class="product-status">상품 준비 중</span></article>
+        </div>
+        <div class="product-cta" id="application"><span class="product-cta-star">✦</span><p>신청과 결제 기능은 다음 개발 단계에서 준비됩니다.</p><span class="button button-muted" aria-disabled="true">분석 신청 오픈 예정</span></div>
+      </section>
+
+      <section class="faq section-wrap" id="faq">
+        <div class="section-kicker">GOOD TO KNOW <span>06</span></div>
+        <div class="faq-grid">
+          <div><p class="eyebrow">자주 묻는 질문</p><h2>궁금한 점을<br><em>먼저 살펴보세요.</em></h2><p class="faq-lead">서비스 준비와 함께 자세한 안내를 보완해 나갈 예정입니다.</p></div>
+          <div class="faq-list">
+            <details><summary>별의지도 분석 서비스는 지금 신청할 수 있나요?<span aria-hidden="true">+</span></summary><p>현재 홈페이지는 브랜드와 서비스 소개 단계이며, 신청·결제 기능은 아직 제공하지 않습니다. 준비가 완료되면 이 페이지에서 안내하겠습니다.</p></details>
+            <details><summary>사주 해석은 어떤 방식으로 제공되나요?<span aria-hidden="true">+</span></summary><p>서비스 오픈 시 검증 가능한 계산 결과와 해석을 분리해 제공할 계획입니다. 구체적인 계산 기준과 해석 범위는 상품 안내에서 공개하겠습니다.</p></details>
+            <details><summary>태어난 시간을 모르면 신청할 수 없나요?<span aria-hidden="true">+</span></summary><p>서비스 오픈 전 확정될 안내입니다. 출생 시간을 모르는 경우 시주를 임의로 계산하지 않고, 분석 범위의 차이를 명확히 안내하는 방향으로 준비하고 있습니다.</p></details>
+            <details><summary>사주 분석이 미래를 확정해 주나요?<span aria-hidden="true">+</span></summary><p>아닙니다. 사주 해석은 전통 명리학에 기반한 참고 자료로, 미래나 특정 결과를 보장하지 않습니다. 중요한 의료·재정·법률 결정은 해당 분야 전문가와 상의해 주세요.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing-cta" id="contact">
+        <div class="closing-stars" aria-hidden="true">✧　　·　　　　✦　　　　·　　✧</div>
+        <p class="eyebrow">YOUR MAP IS WAITING</p>
+        <h2>당신의 별은 어떤 흐름을<br>보여주고 있을까요?</h2>
+        <p>당신만의 인생 지도를 함께 살펴볼 날을 준비하고 있습니다.</p>
+        <a class="button button-gold" href="#products">분석 상품 살펴보기 <span aria-hidden="true">→</span></a>
+        <div class="contact-note">문의 채널은 서비스 오픈과 함께 안내됩니다.</div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <a class="brand footer-brand" href="#home">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-opacity=".42"/><path d="M24 3.5 27.1 18l14.4-7.1L34.4 25.3 45 34l-15.1-1L24 45l-4.9-12-15.1 1 10.6-8.7L6.5 10.9 20.9 18 24 3.5Z" fill="currentColor"/><circle cx="24" cy="24" r="3" fill="#10182b"/></svg>
+          <span><strong>별의지도</strong><small>STAR MAP</small></span>
+        </a>
+        <p>별과 오행의 흐름을 기록하고<br>당신만의 인생 지도를 함께 살펴봅니다.</p>
+        <nav class="footer-links" aria-label="정책 및 안내">
+          <a href="#privacy">개인정보 처리방침</a>
+          <a href="#terms">이용약관</a>
+          <a href="#contact">문의하기</a>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        <span>© <span id="current-year">2026</span> STAR MAP. All rights reserved.</span>
+        <span>서비스 오픈 전 소개 페이지입니다. 실제 분석·결제 기능은 제공되지 않습니다.</span>
+      </div>
+      <div class="legal-notice" id="privacy"><strong>개인정보 처리 안내</strong><p>현재 페이지는 개인정보를 수집하거나 저장하지 않습니다. 실제 신청 기능을 도입하기 전 수집 항목, 이용 목적, 보유 기간, 파기 절차와 이용자의 권리를 포함한 개인정보 처리방침을 마련하고 검토할 예정입니다.</p></div>
+      <div class="legal-notice" id="terms"><strong>이용약관 안내</strong><p>서비스 이용약관은 실제 상품과 운영 정책 확정 후 게시할 예정입니다. 본 페이지에 소개된 상품 및 절차는 예시이며, 현재 구매 또는 신청이 불가능합니다.</p></div>
+    </footer>
+  </body>
+</html>
