@@ -28,6 +28,34 @@
   const ELEMENTS = ['목', '화', '토', '금', '수'];
   const EL_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
 
+
+  /* 십신: 일간 기준으로 다른 글자의 관계 (지지는 본기 천간으로 봐요) */
+  const GAN_ORDER = '甲乙丙丁戊己庚辛壬癸';
+  const ZHI_ORDER = '子丑寅卯辰巳午未申酉戌亥';
+  const ZHI_MAIN = { 子: '癸', 丑: '己', 寅: '甲', 卯: '乙', 辰: '戊', 巳: '丙', 午: '丁', 未: '己', 申: '庚', 酉: '辛', 戌: '戊', 亥: '壬' };
+  const TEN_GODS = [['비견', '겁재'], ['식신', '상관'], ['편재', '정재'], ['편관', '정관'], ['편인', '정인']];
+  const tenGod = (dayGan, otherGan) => {
+    const d = ELEMENTS.indexOf(GAN_EL[dayGan]);
+    const o = ELEMENTS.indexOf(GAN_EL[otherGan]);
+    const step = (o - d + 5) % 5; // 0 같음, 1 내가 생함, 2 내가 극함, 3 나를 극함, 4 나를 생함
+    return TEN_GODS[step][GAN_YANG[dayGan] === GAN_YANG[otherGan] ? 0 : 1];
+  };
+  const jiazi = (i) => GAN_ORDER[((i % 10) + 10) % 10] + ZHI_ORDER[((i % 12) + 12) % 12];
+  const jiaziIndex = (gz) => {
+    for (let i = 0; i < 60; i += 1) if (jiazi(i) === gz) return i;
+    return -1;
+  };
+  const yearGanzhi = (y) => jiazi(((y - 4) % 60 + 60) % 60);
+  /* 그해 절기 달(입춘~다음 입춘)의 월주 12개. 시작 날짜는 대략이에요 */
+  const MONTH_STARTS = [[2, 4], [3, 6], [4, 5], [5, 6], [6, 6], [7, 7], [8, 8], [9, 8], [10, 8], [11, 7], [12, 7], [1, 6]];
+  const monthsOfYear = (y) => {
+    const yGan = GAN_ORDER.indexOf(yearGanzhi(y)[0]);
+    return MONTH_STARTS.map(([m, d], i) => ({
+      gz: GAN_ORDER[(yGan * 2 + 2 + i) % 10] + ZHI_ORDER[(i + 2) % 12],
+      span: `${i === 11 ? y + 1 : y}년 ${m}월 ${d}일 무렵부터`,
+    }));
+  };
+
   const MIN = 60 * 1000;
   const HOUR = 60 * MIN;
 
@@ -208,6 +236,38 @@
       hour: hourGz ? pillar(hourGz) : null,
     };
 
+
+    /* 5) 대운: 성별이 있을 때만. 양년생 남자·음년생 여자는 순행, 반대는 역행.
+          출생 순간부터 다음(순행) 또는 이전(역행) 절입까지의 시간을 3일 = 1년으로 바꿔요 */
+    let luck = null;
+    if (input.gender === '여성' || input.gender === '남성') {
+      const lunarExact = solarAt(lib, utc, 480).getLunar();
+      const male = input.gender === '남성';
+      const forward = GAN_YANG[yearGz[0]] === male;
+      const cur = lunarExact.getSolar();
+      const minutes = forward
+        ? lunarExact.getNextJie().getSolar().subtractMinute(cur)
+        : cur.subtractMinute(lunarExact.getPrevJie().getSolar());
+      const startYears = minutes / 4320;
+      const YEAR_MS = 365.2425 * 24 * HOUR;
+      const monthIdx = jiaziIndex(monthGz);
+      const list = [];
+      for (let i = 1; i <= 9; i += 1) {
+        const at = utc + (startYears + (i - 1) * 10) * YEAR_MS;
+        const wall = new Date(at + offsetAtUtc(at) * MIN);
+        const gz = jiazi(monthIdx + (forward ? i : -i));
+        list.push({
+          index: i,
+          ganzhi: pillar(gz),
+          startYear: wall.getUTCFullYear(),
+          startMonth: wall.getUTCMonth() + 1,
+          startAge: Math.floor(startYears + (i - 1) * 10), // 만 나이
+        });
+      }
+      luck = { forward, startYears, list };
+      if (!timeKnown) notes.push('태어난 시간을 몰라 정오로 놓고 대운 시작 나이를 계산했어요. 몇 달 어긋날 수 있어요.');
+    }
+
     /* 4) 오행 개수 (천간 + 지지 본기) */
     const counts = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
     Object.values(pillars).forEach((p) => {
@@ -228,11 +288,27 @@
       dayMaster: pillars.day.gan,
       elements: { counts, strongest, weakest, total: timeKnown ? 8 : 6 },
       zodiac: pillars.year.zhi.animal,
+      luck,
       notes,
     };
   }
 
-  const api = { compute, krLunarToSolar, ELEMENTS, EL_HANJA, seoulToUtc, offsetAtUtc };
+  /* 일간 기준 십신 붙이기 (원국 네 기둥) */
+  const tenGodsOf = (saju) => {
+    const dm = saju.pillars.day.gan.hanja;
+    const out = {};
+    ['year', 'month', 'day', 'hour'].forEach((k) => {
+      const p = saju.pillars[k];
+      if (!p) { out[k] = null; return; }
+      out[k] = { gan: k === 'day' ? '일간(나)' : tenGod(dm, p.gan.hanja), zhi: tenGod(dm, ZHI_MAIN[p.zhi.hanja]) };
+    });
+    return out;
+  };
+
+  const api = {
+    compute, krLunarToSolar, ELEMENTS, EL_HANJA, seoulToUtc, offsetAtUtc,
+    tenGod, tenGodsOf, yearGanzhi, monthsOfYear, pillarOf: (gz) => pillar(gz), ZHI_MAIN,
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.StarmapSaju = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

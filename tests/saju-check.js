@@ -40,5 +40,29 @@ for (const [[y, m, d, leap], want] of lunarCases) {
 }
 try { S.compute({ date: '2021-04-01', calendar: '음력', leap: true, time: null }, lib); fail += 1; console.log('없는 윤달을 막지 못함'); } catch (e) { /* 기대대로 */ }
 
-console.log(fail ? `실패 ${fail}건` : `모두 통과 (${solarCases.length + lunarCases.length + 1}건)`);
+/* 대운: 기대값은 같은 별도 계산(절입 시각을 PyEphem으로 구해 3일=1년으로 환산)이에요 */
+const luckCases = [
+  [[1972, 3, 13, 20, 3, '여성'], false, 2.661, '壬寅 辛丑 庚子'],
+  [[1999, 2, 12, 18, 3, '여성'], true, 7.221, '丁卯 戊辰 己巳'],
+  [[1935, 2, 14, 13, 4, '여성'], true, 6.779, '己卯 庚辰 辛巳'],
+  [[1942, 9, 14, 1, 52, '여성'], false, 1.802, '戊申 丁未 丙午'],
+];
+let luckN = 0;
+for (const [[y, m, d, h, mi, g], fwd, years, gz] of luckCases) {
+  luckN += 1;
+  const r = S.compute({ date: `${y}-${p2(m)}-${p2(d)}`, calendar: '양력', time: `${p2(h)}:${p2(mi)}`, gender: g }, lib);
+  const got = r.luck.list.slice(0, 3).map((x) => x.ganzhi.hanja).join(' ');
+  if (r.luck.forward !== fwd || got !== gz || Math.abs(r.luck.startYears - years) > 0.01) {
+    fail += 1; console.log('대운 다름', y, m, d, h, mi, g, r.luck.forward, r.luck.startYears.toFixed(3), got);
+  }
+}
+const godCases = [['甲', '庚', '편관'], ['甲', '丁', '상관'], ['丙', '壬', '편관'], ['丙', '癸', '정관'], ['辛', '戊', '정인'], ['壬', '壬', '비견'], ['乙', '甲', '겁재']];
+for (const [a, b, want] of godCases) {
+  luckN += 1;
+  if (S.tenGod(a, b) !== want) { fail += 1; console.log('십신 다름', a, b, S.tenGod(a, b), '기대', want); }
+}
+luckN += 1;
+if (S.yearGanzhi(2027) !== '丁未' || S.monthsOfYear(2027)[0].gz !== '壬寅') { fail += 1; console.log('세운·월운 다름'); }
+
+console.log(fail ? `실패 ${fail}건` : `모두 통과 (${solarCases.length + lunarCases.length + 1 + luckN}건)`);
 process.exit(fail ? 1 : 0);
