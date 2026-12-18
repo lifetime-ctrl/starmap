@@ -142,6 +142,11 @@ if (chatLog && chatInput) {
   const askDate = () => new Promise((resolve) => {
     const r = row();
     let calendar = '양력';
+    const leapWrap = el('label', 'leap-toggle');
+    const leapBox = el('input');
+    leapBox.type = 'checkbox';
+    leapWrap.append(leapBox, document.createTextNode(' 윤달이에요'));
+    leapWrap.hidden = true;
     const seg = el('div', 'seg');
     ['양력', '음력'].forEach((label) => {
       const b = el('button', '', label);
@@ -149,6 +154,8 @@ if (chatLog && chatInput) {
       b.setAttribute('aria-pressed', String(label === calendar));
       b.addEventListener('click', () => {
         calendar = label;
+        leapWrap.hidden = label !== '음력';
+        if (leapWrap.hidden) leapBox.checked = false;
         seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       });
       seg.appendChild(b);
@@ -164,13 +171,23 @@ if (chatLog && chatInput) {
     const submit = () => {
       if (!input.value) { hint.textContent = '생년월일을 골라 주세요.'; r.appendChild(hint); return; }
       const [y, m, d] = input.value.split('-');
-      answers.birth = { date: input.value, calendar };
-      answer(`${calendar} ${Number(y)}년 ${Number(m)}월 ${Number(d)}일`);
+      const leap = calendar === '음력' && leapBox.checked;
+      if (window.StarmapSaju) {
+        try {
+          window.StarmapSaju.compute({ date: input.value, calendar, leap, time: null });
+        } catch (err) {
+          hint.textContent = err.message;
+          r.appendChild(hint);
+          return;
+        }
+      }
+      answers.birth = { date: input.value, calendar, leap };
+      answer(`${calendar} ${Number(y)}년 ${leap ? '윤' : ''}${Number(m)}월 ${Number(d)}일`);
       resolve();
     };
     send.addEventListener('click', submit);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-    r.append(seg, input, send);
+    r.append(seg, leapWrap, input, send);
     input.focus({ preventScroll: true });
   });
 
@@ -230,33 +247,104 @@ if (chatLog && chatInput) {
   };
 
   /* 무료 풀이 결과
-     각 항목의 앞부분만 보여 주고, 뒷부분은 흐리게 가려요.
-     아직 만세력 계산이 연결되지 않아, 지금은 예시 손님(갑목, INFJ) 기준 문장이에요.
+     사주원국(년주·월주·일주·시주)과 오행 개수는 saju.js가 실제로 계산해요. (계산은 모두 손님 브라우저 안에서 해요.)
+     각 항목은 앞부분만 보여 주고, 뒷부분은 흐리게 가려요.
      가려진 부분(LOCKED)은 일부러 의미 없는 채움 문장이에요. 실제 풀이 내용을 화면에 넣어 두면
      개발자 도구로 누구나 읽을 수 있으니, 진짜 내용은 결제 후 리포트에만 담아 주세요. */
   const LOCKED = '이 부분은 리포트에서 이어서 읽을 수 있어요. 서월이 원국과 대운을 함께 살펴 한 문장씩 정성껏 풀어 드려요. 지금은 앞부분만 살짝 열어 두었어요. 별의 기록은 천천히 읽을수록 더 선명해져요.';
   const escapeText = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const sections = () => [
-    { title: '인생 전반의 흐름', open: '당신의 중심에는 <b>갑목</b>, 곧게 뻗는 큰 나무가 있어요. 초년에는 뿌리를 내리느라 더디게 느껴지지만, 서른 무렵부터 가지가 넓게 뻗는 흐름이에요.' },
-    { title: '타고난 성향', open: '지도를 보니 <b>불의 기운</b>이 많고 <b>물의 기운</b>은 적어요. 생각을 바로 행동으로 옮기는 힘이 강한 사람이에요.' },
-    { title: '성격과 MBTI', open: answers.mbti ? `그리고 <b>${escapeText(answers.mbti)}</b>. 겉으로 쓰는 방식과 타고난 기질이 같은 곳을 가리키는 좌표가 하나 있어요.` : '타고난 기질로 보면 겉으로는 차분하지만, 속으로는 이미 큰 그림을 그리고 있는 사람이에요.' },
-    { title: '앞으로의 연애운', open: '당신은 마음을 늦게 여는 대신, 한번 연 마음은 오래 지키는 편이에요. 다가오는 2027년에는 관계의 기운이' },
-    { title: '재물운', open: '돈은 한 번에 크게 들어오기보다 꾸준히 쌓이는 흐름이에요. 다만 지출이 커지기 쉬운 달이 정해져 있어서' },
-    { title: '잘 잡아야 할 시기', open: '가장 크게 열리는 기회의 시기는 <b>2027년 하반기</b>예요. 특히 이때 시작하는 일은' },
-    { title: '놓치면 안 되는 시기', open: '반대로 한 번쯤 멈춰서 점검해야 하는 때도 있어요. 그 시기를 미리 알고 준비하면' },
-  ];
+  /* 일간(태어난 날의 천간) 한 줄 */
+  const DAY_MASTER = {
+    갑: ['갑목', '곧게 뻗는 큰 나무', '한번 정한 방향으로 꾸준히 자라는 사람이에요.'],
+    을: ['을목', '덩굴과 들꽃', '부드럽게 휘어지면서도 어디서든 자리를 찾아내는 사람이에요.'],
+    병: ['병화', '한낮의 태양', '있는 곳을 환하게 밝히고 사람을 모으는 사람이에요.'],
+    정: ['정화', '밤을 밝히는 촛불', '가까운 사람을 오래 따뜻하게 비추는 사람이에요.'],
+    무: ['무토', '넓고 묵직한 산', '흔들림 없이 버티며 사람들을 품어 주는 사람이에요.'],
+    기: ['기토', '기름진 밭', '무엇이든 정성껏 길러 내는 섬세한 사람이에요.'],
+    경: ['경금', '단단한 쇠', '결단이 빠르고 한번 맺은 의리를 지키는 사람이에요.'],
+    신: ['신금', '빛나는 보석', '기준이 분명하고 스스로를 섬세하게 다듬는 사람이에요.'],
+    임: ['임수', '큰 강과 바다', '넓게 흐르며 많은 것을 받아들이는 사람이에요.'],
+    계: ['계수', '이슬과 비', '조용히 스며들어 주변을 적셔 주는 사람이에요.'],
+  };
+  const EL_POWER = { 목: '새로 시작하고 자라나는', 화: '마음을 표현하고 드러내는', 토: '버티고 사이를 이어 주는', 금: '정리하고 결단하는', 수: '깊이 생각하고 흘러가는' };
+  const EL_CLASS = { 목: 'el-wood', 화: 'el-fire', 토: 'el-earth', 금: 'el-metal', 수: 'el-water' };
+  /* 받침 있으면 '이', 없으면 '가' */
+  const iGa = (word) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? '이' : '가'; };
+  const joinEls = (list) => list.map((e) => `<b>${e}</b>`).join('·');
+
+  const sections = (saju) => {
+    const dm = DAY_MASTER[saju.dayMaster.ko];
+    const { counts, strongest, weakest } = saju.elements;
+    const empty = weakest.filter((e) => counts[e] === 0);
+    const lowText = empty.length
+      ? `${joinEls(empty)} 기운은 비어 있어요`
+      : `${joinEls(weakest)} 기운은 적은 편이에요`;
+    return [
+      { title: '인생 전반의 흐름', open: `당신의 중심에는 <b>${dm[0]}</b>, 곧 ${dm[1]}${iGa(dm[1])} 있어요. ${dm[2]}` },
+      { title: '타고난 성향', open: `지도를 보니 ${joinEls(strongest)} 기운이 가장 많고, ${lowText}. ${EL_POWER[strongest[0]]} 힘이 강한 사람이에요.` },
+      { title: '성격과 MBTI', open: answers.mbti ? `그리고 <b>${escapeText(answers.mbti)}</b>. 겉으로 쓰는 방식과 타고난 ${dm[0]}의 기질이 같은 곳을 가리키는 좌표가 하나 있어요.` : `${dm[0]}의 기질로 보면, 겉으로 보이는 모습과 속마음 사이에 당신만의 거리가 있어요.` },
+      { title: '앞으로의 연애운', open: '마음을 여는 속도와 지키는 방식에 당신만의 결이 있어요. 다가오는 2027년, 관계의 기운은' },
+      { title: '재물운', open: '돈이 들어오는 길과 새어 나가는 길이 지도에 함께 그려져 있어요. 특히 조심할 달은' },
+      { title: '잘 잡아야 할 시기', open: '당신의 지도에서 가장 크게 열리는 기회의 시기는' },
+      { title: '놓치면 안 되는 시기', open: '반대로 한 번쯤 멈춰서 점검해야 하는 때도 있어요. 그 시기를 미리 알고 준비하면' },
+    ];
+  };
+
+  /* 사주원국 표: 오른쪽부터 년주·월주·일주·시주 (전통 배치) */
+  const chartHtml = (saju) => {
+    const cols = [['시주', saju.pillars.hour], ['일주', saju.pillars.day], ['월주', saju.pillars.month], ['년주', saju.pillars.year]];
+    const cell = (part) => `<span class="gz ${EL_CLASS[part.element]}"><b lang="zh-Hant">${part.hanja}</b><small>${part.ko} · ${part.element}</small></span>`;
+    const colHtml = ([label, p]) => (p
+      ? `<div class="pillar${label === '일주' ? ' is-day' : ''}"><span class="pillar-label">${label}</span>${cell(p.gan)}${cell(p.zhi)}</div>`
+      : `<div class="pillar is-empty"><span class="pillar-label">${label}</span><span class="gz"><b>?</b><small>시간 모름</small></span><span class="gz"><b>?</b><small>&nbsp;</small></span></div>`);
+    const total = saju.elements.total;
+    const bars = window.StarmapSaju.ELEMENTS.map((e) => {
+      const n = saju.elements.counts[e];
+      return `<li class="${EL_CLASS[e]}"><span>${e}</span><i style="--w:${Math.round((n / total) * 100)}%"></i><em>${n}</em></li>`;
+    }).join('');
+    const b = answers.birth;
+    const basis = b.calendar === '음력' ? `음력 ${b.leap ? '윤달 ' : ''}${b.date} → 양력 ${saju.solar.text}` : `양력 ${saju.solar.text}`;
+    const notes = saju.notes.map((n) => `<p class="chart-note">${escapeText(n)}</p>`).join('');
+    return `
+      <section class="saju-chart" aria-label="사주원국">
+        <h4>서월이 펼친 당신의 사주원국</h4>
+        <div class="pillars">${cols.map(colHtml).join('')}</div>
+        <ul class="el-bars" aria-label="오행 개수">${bars}</ul>
+        <p class="chart-basis">${basis} 기준 · 띠: ${saju.zodiac}띠${saju.timeKnown ? '' : ' · 시간을 몰라 시주는 비워 두었어요'}</p>
+        ${notes}
+      </section>`;
+  };
+
+  const computeSaju = () => {
+    try {
+      return window.StarmapSaju.compute({ date: answers.birth.date, calendar: answers.birth.calendar, leap: answers.birth.leap, time: answers.time });
+    } catch (err) {
+      console.error('사주원국 계산 실패', err);
+      return null;
+    }
+  };
 
   const renderReading = () => {
+    const saju = window.StarmapSaju ? computeSaju() : null;
+    answers.saju = saju;
     const card = el('div', 'reading-card');
+    if (!saju) {
+      card.innerHTML = '<h3>지도를 펼치지 못했어요</h3><p>잠시 후 다시 시도해 주세요. 계속 안 되면 문의해 주세요.</p><div class="reading-actions"><button class="button button-ghost" type="button" data-restart>처음부터 다시</button></div>';
+      chatLog.appendChild(card);
+      card.querySelector('[data-restart]').addEventListener('click', start);
+      scrollDown();
+      return;
+    }
     const worry = answers.worry
       ? `<section class="reading-sec reading-worry"><h4>적어 주신 고민</h4><p class="worry-quote">“${escapeText(answers.worry)}”</p><p>이 고민에 대해 서월이 지도에서 찾은 실마리는 하나예요. 지금 당신에게 필요한 건</p><p class="locked" aria-hidden="true">${LOCKED}</p></section>`
       : '';
     card.innerHTML = `
-      <span class="reading-flag">예시 풀이 · 실제 계산은 곧 연결돼요</span>
+      <span class="reading-flag">무료 미리보기</span>
       <h3>당신의 인생 지도를 펼쳤어요</h3>
+      ${chartHtml(saju)}
       ${worry}
-      ${sections().map((sec) => `
+      ${sections(saju).map((sec) => `
         <section class="reading-sec">
           <h4>${sec.title}</h4>
           <p>${sec.open}</p>
