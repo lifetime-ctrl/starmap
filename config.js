@@ -101,7 +101,7 @@ window.STARMAP_CONFIG = {
       id: 'health',
       name: '건강 사주 리포트',
       short: '건강',
-      price: null,           // 가격을 정하면 숫자로 바꿔요
+      price: 9900,          // 원
       pages: '약 9쪽',
       payappUrl: '',
     },
