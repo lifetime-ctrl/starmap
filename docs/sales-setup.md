@@ -1,5 +1,7 @@
 # 판매 열기 전에 채울 빈칸
 
+자동 발송(결제되면 리포트가 저절로 손님 메일로 가는 방식)은 [auto-delivery-setup.md](auto-delivery-setup.md)를 봐요.
+
 모든 값은 저장소 맨 위의 `config.js` 한 파일에서 바꿔요. GitHub에서 파일을 열고 연필 버튼으로 고친 뒤 저장하면, Cloudflare가 1~2분 안에 사이트에 반영해요.
 
 | 칸 | 무엇을 넣나요 | 언제 |

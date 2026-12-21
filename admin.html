@@ -10,9 +10,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="paper.css">
     <script src="config.js" defer></script>
     <script src="vendor/lunar.js" defer></script>
     <script src="saju.js" defer></script>
+    <script src="facts.js" defer></script>
+    <script src="paper.js" defer></script>
     <script src="admin.js" defer></script>
   </head>
   <body>
@@ -98,6 +101,18 @@
           <button id="btn-print" type="button" class="btn gold">PDF 미리보기·저장</button>
         </div>
         <p class="hint">인쇄 창에서 대상을 'PDF로 저장'으로 고르고, 배경 그래픽을 켜 주세요.</p>
+      </section>
+
+      <section class="card">
+        <h2>자동 발송 테스트</h2>
+        <p class="hint">테스트 모드(DELIVERY_MODE=test)에서만 돼요. 먼저 <a href="order.html?auto=test" target="_blank" rel="noopener">테스트 신청서</a>로 신청하고, 나온 주문번호를 넣으면 실제 결제 없이 결제가 확인된 것처럼 처리해요. 메일은 OPERATOR_EMAIL로만 가요.</p>
+        <div class="grid">
+          <label class="field"><span>주문번호</span><input id="test-order" placeholder="SM261221-ABCDEF" autocomplete="off"></label>
+        </div>
+        <div class="actions">
+          <button id="btn-test-pay" type="button" class="btn">결제된 것으로 처리</button>
+          <span id="test-pay-status" class="status"></span>
+        </div>
       </section>
     </main>
 
