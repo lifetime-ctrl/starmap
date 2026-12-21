@@ -10,10 +10,11 @@
   const defaultYear = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
 
   let saju = null;
+  let saju2 = null;
   let facts = '';
 
   /* 상품: 이름과 가격은 config.js, 표지 영문 문구는 여기서 정해요 */
-  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI' };
+  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI', love: 'LOVE READING', match: 'MATCH READING', money: 'MONEY READING', people: 'RELATIONSHIP READING', dohwa: 'DOHWA READING', career: 'CAREER READING' };
   const PRODUCTS = ((window.STARMAP_CONFIG || {}).products || [{ id: 'life', name: '서월의 인생 지도 리포트' }]);
   PRODUCTS.forEach((p) => {
     const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; $('f-product').appendChild(o);
@@ -25,7 +26,7 @@
   $('pw').addEventListener('input', () => sessionStorage.setItem('starmap-admin-pw', $('pw').value));
 
   /* 주문과 초안은 이 브라우저에만 저장돼요 */
-  const fields = ['product', 'target', 'partner', 'name', 'gender', 'date', 'cal', 'leap', 'time', 'mbti', 'year', 'worry'];
+  const fields = ['product', 'target', 'partner', 'name', 'gender', 'date', 'cal', 'leap', 'time', 'mbti', 'year', 'worry', 'pgender', 'pdate', 'pcal', 'pleap', 'ptime'];
   const readForm = () => Object.fromEntries(fields.map((k) => {
     const node = $(`f-${k}`);
     return [k, node.type === 'checkbox' ? node.checked : node.value.trim()];
@@ -47,12 +48,17 @@
   const syncLeap = () => { $('leap-wrap').hidden = $('f-cal').value !== '음력'; };
   syncLeap();
   $('f-cal').addEventListener('change', syncLeap);
-  const partnerMode = () => $('f-product').value === 'flirt' && $('f-target').value === '상대방';
+  const isMatch = () => $('f-product').value === 'match';
+  const partnerMode = () => ($('f-product').value === 'flirt' && $('f-target').value === '상대방') || isMatch();
+  const syncPLeap = () => { $('pleap-wrap').hidden = $('f-pcal').value !== '음력'; };
+  syncPLeap();
+  $('f-pcal').addEventListener('change', syncPLeap);
   const syncProduct = () => {
     const flirt = $('f-product').value === 'flirt';
     $('target-wrap').hidden = !flirt;
     $('partner-wrap').hidden = !partnerMode();
-    $('target-hint').hidden = !partnerMode();
+    $('target-hint').hidden = !(partnerMode() && !isMatch());
+    $('match-wrap').hidden = !isMatch();
     $('mbti-label').textContent = $('f-product').value === 'mbti' ? '손님이 알고 있는 MBTI (꼭 넣기)' : 'MBTI (모르면 비워 두기)';
   };
   if (!PRODUCTS.some((p) => p.id === $('f-product').value)) $('f-product').value = PRODUCTS[0].id;
@@ -69,7 +75,7 @@
     fields.forEach((k) => { const n = $(`f-${k}`); if (n.type === 'checkbox') n.checked = false; else n.value = ''; });
     $('f-gender').value = '여성'; $('f-cal').value = '양력'; $('f-year').value = defaultYear;
     $('f-product').value = PRODUCTS[0].id; $('f-target').value = '나'; syncProduct();
-    $('draft').value = ''; saju = null; facts = '';
+    $('draft').value = ''; saju = null; saju2 = null; facts = '';
     $('chart-card').hidden = true; $('draft-card').hidden = true; syncLeap();
   });
 
@@ -78,13 +84,32 @@
   const gzText = (gz) => { const p = S.pillarOf(gz); return `${p.hanja}(${p.ko})`; };
   const godsOf = (dm, gz) => `${S.tenGod(dm, gz[0])}/${S.tenGod(dm, S.ZHI_MAIN[gz[1]])}`;
 
-  const buildFacts = (s, f) => {
+  /* 도화: 년지·일지의 삼합으로 정해지는 글자 (인오술→묘, 신자진→유, 사유축→오, 해묘미→자) */
+  const DOHWA = { 寅: '卯', 午: '卯', 戌: '卯', 申: '酉', 子: '酉', 辰: '酉', 巳: '午', 酉: '午', 丑: '午', 亥: '子', 卯: '子', 未: '子' };
+  const ZHI_KO = { 子: '자', 丑: '축', 寅: '인', 卯: '묘', 辰: '진', 巳: '사', 午: '오', 未: '미', 申: '신', 酉: '유', 戌: '술', 亥: '해' };
+  const dohwaLines = (s, f) => {
+    const out = [];
+    const where = { year: '년지', month: '월지', day: '일지', hour: '시지' };
+    [['year', '년지'], ['day', '일지']].forEach(([k, label]) => {
+      const base = s.pillars[k].zhi.hanja;
+      const z = DOHWA[base];
+      const inChart = Object.keys(where).filter((w) => s.pillars[w] && s.pillars[w].zhi.hanja === z).map((w) => where[w]);
+      const inLuck = s.luck ? s.luck.list.filter((d) => d.ganzhi.hanja[1] === z).map((d) => `${d.index}대운(${d.startYear}년 무렵부터)`) : [];
+      const inYears = [];
+      for (let y = f.year; y < f.year + 10; y += 1) if (S.yearGanzhi(y)[1] === z) inYears.push(`${y}년`);
+      const inMonths = S.monthsOfYear(f.year).filter((m) => m.gz[1] === z).map((m) => m.span);
+      out.push(`- ${label} ${base}(${ZHI_KO[base]}) 기준 도화는 ${z}(${ZHI_KO[z]}): 원국${inChart.length ? ` ${inChart.join('·')}에 있음` : '에는 없음'} / 대운 ${inLuck.join(', ') || '없음'} / 세운 ${inYears.join(', ') || '10년 안에 없음'} / ${f.year}년 월운 ${inMonths.join(', ') || '없음'}`);
+    });
+    return out;
+  };
+
+  const buildFacts = (s, f, owner) => {
     const dm = s.pillars.day.gan.hanja;
     const gods = S.tenGodsOf(s);
     const lines = [];
     const partner = f.product === 'flirt' && f.target === '상대방';
     lines.push(`리포트: ${productOf(f.product).name}`);
-    lines.push(`이 원국의 주인: ${partner ? `상대방 (${f.partner || '상대방'})` : '손님 본인'}`);
+    lines.push(`이 원국의 주인: ${owner || (partner ? `상대방 (${f.partner || '상대방'})` : '손님 본인')}`);
     const basis = f.cal === '음력' ? `음력 ${f.leap ? '윤달 ' : ''}${f.date} → 양력 ${s.solar.text}` : `양력 ${s.solar.text}`;
     lines.push(`계산 기준: ${basis}, ${s.timeKnown ? `태어난 시각 ${f.time} (서울)` : '태어난 시간 모름 (시주 없음)'}`);
     lines.push('계산 방식: 년주·월주는 절입 시각 기준, 일주·시주는 서울 경도(자시 23:30 시작) 기준, 옛 서머타임 반영');
@@ -117,6 +142,9 @@
     lines.push('');
     lines.push(`${f.year}년 월운 (절기 달, 날짜는 대략):`);
     S.monthsOfYear(f.year).forEach((m) => lines.push(`- ${m.span}: ${gzText(m.gz)} ${godsOf(dm, m.gz)}`));
+    lines.push('');
+    lines.push('도화 (년지·일지 기준 삼합으로 정하는 글자, 이 계산 결과만 근거로 써요):');
+    dohwaLines(s, f).forEach((l) => lines.push(l));
     if (s.notes.length) {
       lines.push('');
       lines.push('참고:');
@@ -156,8 +184,23 @@
       $('calc-error').textContent = err.message;
       return;
     }
-    facts = buildFacts(saju, f);
-    $('chart-view').innerHTML = chartTable(saju) + saju.notes.map((n) => `<p class="hint">${esc(n)}</p>`).join('');
+    saju2 = null;
+    if (f.product === 'match') {
+      try {
+        if (!f.partner) throw new Error('궁합 사주는 상대방 이름을 넣어 주세요.');
+        if (!f.pdate) throw new Error('궁합 사주는 상대방 생년월일을 넣어 주세요.');
+        saju2 = S.compute({ date: f.pdate, calendar: f.pcal, leap: f.pcal === '음력' && f.pleap, time: f.ptime || null, gender: f.pgender });
+      } catch (err) {
+        saju = null;
+        $('calc-error').textContent = err.message;
+        return;
+      }
+    }
+    facts = saju2
+      ? `${buildFacts(saju, f, `손님 본인 (${f.name || '손님'})`)}\n\n==========\n\n${buildFacts(saju2, { ...f, cal: f.pcal, leap: f.pleap, date: f.pdate, time: f.ptime }, `상대방 (${f.partner})`)}`
+      : buildFacts(saju, f);
+    $('chart-view').innerHTML = (saju2 ? `<p class="hint">${esc(f.name || '손님')} 님</p>` : '') + chartTable(saju) + saju.notes.map((n) => `<p class="hint">${esc(n)}</p>`).join('')
+      + (saju2 ? `<p class="hint">${esc(f.partner)} 님</p>${chartTable(saju2)}${saju2.notes.map((n) => `<p class="hint">${esc(n)}</p>`).join('')}` : '');
     $('facts').textContent = facts;
     $('chart-card').hidden = false;
     $('draft-card').hidden = false;
@@ -182,7 +225,7 @@
         headers: { 'content-type': 'application/json', authorization: `Bearer ${pw}` },
         body: JSON.stringify({
           product: f.product,
-          target: f.product === 'flirt' ? f.target : '나',
+          target: f.product === 'flirt' ? f.target : (f.product === 'match' ? '상대방' : '나'),
           customer: { name: f.name, partner: f.partner, gender: f.gender, mbti: f.mbti.toUpperCase(), worry: f.worry },
           chart: facts,
         }),
@@ -259,8 +302,9 @@
   const buildPaper = (f, body) => {
     const p = productOf(f.product);
     const partner = f.product === 'flirt' && f.target === '상대방';
+    const match = f.product === 'match' && saju2;
     const name = f.name || '손님';
-    const subject = partner ? (f.partner || '상대방') : name;
+    const subject = match ? `${name} 님과 ${f.partner || '상대방'}` : (partner ? (f.partner || '상대방') : name);
     const basis = f.cal === '음력' ? `음력 ${f.leap ? '윤달 ' : ''}${f.date}` : `양력 ${f.date}`;
     const chs = chapters(body);
     const chapterHtml = chs.map((c, i) => {
@@ -287,6 +331,7 @@
           <p class="for">${esc(name)} 님을 위한 기록</p>
           ${partner ? `<p class="meta">풀이한 사주: ${esc(subject)} 님</p>` : ''}
           <p class="meta">${esc(basis)}${f.time ? ` ${esc(f.time)}` : ' · 태어난 시간 모름'} · ${esc(f.gender)}${f.mbti ? ` · ${esc(f.mbti.toUpperCase())}` : ''}</p>
+          ${match ? `<p class="meta">함께 본 사주: ${esc(f.partner || '상대방')} 님 · ${esc(f.pcal)} ${esc(f.pdate)}${f.ptime ? ` ${esc(f.ptime)}` : ' · 시간 모름'} · ${esc(f.pgender)}</p>` : ''}
           <p class="cover-foot">서월이 별빛 아래에서 읽은 ${esc(subject)} 님의 지도</p>
         </div>
       </section>
@@ -297,7 +342,9 @@
           <p class="ornament" aria-hidden="true"><span></span>✦<span></span></p>
         </header>
         <div class="ch-body">
+          ${match ? `<p class="chart-who">${esc(name)} 님</p>` : ''}
           ${chartTable(saju)}
+          ${match ? `<p class="chart-who">${esc(f.partner || '상대방')} 님</p>${chartTable(saju2)}` : ''}
           <p class="small">년주·월주는 절기가 바뀌는 시각, 일주·시주는 서울의 실제 해 시간(자시는 밤 11시 30분부터)으로 계산했어요. 옛 서머타임 기간도 반영했어요.</p>
           ${saju.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
           ${f.worry ? `<blockquote class="worry"><span>적어 주신 이야기</span>“${esc(f.worry)}”</blockquote>` : ''}

@@ -55,6 +55,20 @@
           <label class="field"><span id="mbti-label">MBTI (모르면 비워 두기)</span><input id="f-mbti" maxlength="4" placeholder="예: INFJ"></label>
           <label class="field"><span>풀이 기준 해</span><input id="f-year" type="number" min="2020" max="2040"></label>
         </div>
+        <div id="match-wrap" hidden>
+          <p class="hint">궁합 사주: 아래에 <b>상대방</b> 정보를 넣어요. 위 이름 칸의 '상대방 이름'도 채워 주세요.</p>
+          <div class="grid">
+            <label class="field"><span>상대방 성별</span>
+              <select id="f-pgender"><option value="남성">남성</option><option value="여성">여성</option></select>
+            </label>
+            <label class="field"><span>상대방 생년월일</span><input id="f-pdate" type="date" min="1930-01-01" max="2030-12-31"></label>
+            <label class="field"><span>달력</span>
+              <select id="f-pcal"><option value="양력">양력</option><option value="음력">음력</option></select>
+            </label>
+            <label class="field check" id="pleap-wrap" hidden><input id="f-pleap" type="checkbox"><span>윤달이에요</span></label>
+            <label class="field"><span>상대방 태어난 시간 (모르면 비워 두기)</span><input id="f-ptime" type="time"></label>
+          </div>
+        </div>
         <label class="field"><span>고민·궁금한 점 (손님이 적은 그대로)</span><textarea id="f-worry" rows="3" maxlength="1000"></textarea></label>
         <div class="actions">
           <button id="btn-calc" type="button" class="btn">원국 계산</button>
