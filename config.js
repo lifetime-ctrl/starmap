@@ -52,7 +52,7 @@ window.STARMAP_CONFIG = {
       id: 'love',
       name: '연애 사주 리포트',
       short: '연애',
-      price: null,           // 가격을 정하면 숫자로 바꿔요
+      price: 9900,          // 원
       pages: '약 10쪽',
       payappUrl: '',
     },
@@ -60,7 +60,7 @@ window.STARMAP_CONFIG = {
       id: 'match',
       name: '궁합 사주 리포트',
       short: '궁합',
-      price: null,           // 가격을 정하면 숫자로 바꿔요
+      price: 14900,          // 원
       pages: '약 10쪽',
       payappUrl: '',
       needsPartner: true,    // 두 사람의 생년월일이 필요해요
@@ -69,7 +69,7 @@ window.STARMAP_CONFIG = {
       id: 'money',
       name: '금전 사주 리포트',
       short: '금전',
-      price: null,           // 가격을 정하면 숫자로 바꿔요
+      price: 9900,          // 원
       pages: '약 10쪽',
       payappUrl: '',
     },
@@ -77,7 +77,7 @@ window.STARMAP_CONFIG = {
       id: 'people',
       name: '인간관계 사주 리포트',
       short: '인간관계',
-      price: null,           // 가격을 정하면 숫자로 바꿔요
+      price: 9900,          // 원
       pages: '약 10쪽',
       payappUrl: '',
     },
@@ -85,7 +85,7 @@ window.STARMAP_CONFIG = {
       id: 'dohwa',
       name: '도화 사주 리포트',
       short: '도화',
-      price: null,           // 가격을 정하면 숫자로 바꿔요
+      price: 9900,          // 원
       pages: '약 9쪽',
       payappUrl: '',
     },
@@ -93,8 +93,16 @@ window.STARMAP_CONFIG = {
       id: 'career',
       name: '직업·진로 사주 리포트',
       short: '직업·진로',
-      price: null,           // 가격을 정하면 숫자로 바꿔요
+      price: 9900,          // 원
       pages: '약 10쪽',
+      payappUrl: '',
+    },
+    {
+      id: 'health',
+      name: '건강 사주 리포트',
+      short: '건강',
+      price: null,           // 가격을 정하면 숫자로 바꿔요
+      pages: '약 9쪽',
       payappUrl: '',
     },
   ],

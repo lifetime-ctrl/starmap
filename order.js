@@ -41,6 +41,7 @@
     document.querySelector('#partner-wrap').hidden = !partner;
     document.querySelector('#partner-agree-wrap').hidden = !(partner || matchMode());
     document.querySelector('#partner-birth').hidden = !matchMode();
+    document.querySelector('#health-note').hidden = p.id !== 'health';
     document.querySelector('#birth-legend').textContent = partner ? '02 · 상대방이 태어난 순간' : '02 · 태어난 순간';
     if (matchMode()) document.querySelector('#birth-legend').textContent = '02 · 내가 태어난 순간';
     document.querySelector('#mbti-label').textContent = p.needsMbti ? '지금 알고 있는 내 MBTI (필수)' : (partner ? '상대방 MBTI' : 'MBTI');

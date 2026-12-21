@@ -14,7 +14,7 @@
   let facts = '';
 
   /* 상품: 이름과 가격은 config.js, 표지 영문 문구는 여기서 정해요 */
-  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI', love: 'LOVE READING', match: 'MATCH READING', money: 'MONEY READING', people: 'RELATIONSHIP READING', dohwa: 'DOHWA READING', career: 'CAREER READING' };
+  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI', love: 'LOVE READING', match: 'MATCH READING', money: 'MONEY READING', people: 'RELATIONSHIP READING', dohwa: 'DOHWA READING', career: 'CAREER READING', health: 'BALANCE READING' };
   const PRODUCTS = ((window.STARMAP_CONFIG || {}).products || [{ id: 'life', name: '서월의 인생 지도 리포트' }]);
   PRODUCTS.forEach((p) => {
     const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; $('f-product').appendChild(o);
@@ -349,6 +349,7 @@
           ${saju.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
           ${f.worry ? `<blockquote class="worry"><span>적어 주신 이야기</span>“${esc(f.worry)}”</blockquote>` : ''}
           <div class="toc"><p class="toc-title">이 리포트에 담긴 이야기</p><ol>${toc}</ol></div>
+          ${p.id === 'health' ? '<p class="notice">이 리포트는 사주 명리로 본 생활 참고 자료이며 의학적 진단이 아니에요. 몸이 불편하거나 건강이 걱정되면 꼭 전문의와 상담해 주세요.</p>' : ''}
         </div>
       </section>
       ${chapterHtml}
@@ -356,6 +357,7 @@
         <div class="cover-frame">
           <p class="brand">별의지도 · STAR MAP</p>
           <p class="back-line">별과 오행의 흐름을 기록하고,<br>당신만의 인생 지도를 함께 살펴봅니다.</p>
+          ${p.id === 'health' ? '<p class="back-fine">건강 사주는 의학적 진단이 아니에요. 건강 문제는 전문의와 상담해 주세요.</p>' : ''}
           <p class="back-fine">이 리포트는 사주 명리의 해석을 바탕으로 한 참고 자료예요. 미래나 특정 결과를 보장하지 않으며, 삶의 선택은 언제나 ${esc(name)} 님의 몫이에요.</p>
         </div>
       </section>`;
