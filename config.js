@@ -112,7 +112,7 @@ window.STARMAP_CONFIG = {
   web3formsKey: 'eaea3991-9db7-40b6-aadf-78383dc538a2',
 
   /* 페이앱 공통 결제 링크: 판매자 심사가 끝나면 받는 결제 링크(https://...)를 붙여 넣어요. 상품마다 금액이 다르면 위 상품별 payappUrl 을 채워요. */
-  payappUrl: '',
+  payappUrl: 'https://www.payapp.kr/L/z4qqqC', // 결제 화면에서 손님이 9,900 / 12,900 / 14,900원 중 상품 금액을 골라요
 
   /* 사업자 정보: 사업자등록증이 나오면 채워요. 빈칸은 화면에 "등록 후 기재"로 보여요. */
   business: {
