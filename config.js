@@ -52,7 +52,7 @@ window.STARMAP_CONFIG = {
   deliveryDays: 3,           // 결제 확인 후 영업일
 
   /* 신청서 메일 받기: web3forms.com 에서 받을 이메일을 넣으면 Access Key가 메일로 와요. 그 키를 붙여 넣어요. */
-  web3formsKey: '',
+  web3formsKey: 'eaea3991-9db7-40b6-aadf-78383dc538a2',
 
   /* 페이앱 공통 결제 링크: 판매자 심사가 끝나면 받는 결제 링크(https://...)를 붙여 넣어요. 상품마다 금액이 다르면 위 상품별 payappUrl 을 채워요. */
   payappUrl: '',
