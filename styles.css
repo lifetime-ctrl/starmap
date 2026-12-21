@@ -297,6 +297,39 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .reading-sec h4 { margin: 0 0 8px; color: var(--gold); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
 .reading-sec p { margin: 0; }
 .reading-sec .locked { position: relative; margin-top: 6px; filter: blur(5px); opacity: .7; user-select: none; -webkit-user-select: none; pointer-events: none; }
+
+/* ---------- 사주원국 표 ---------- */
+.leap-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--muted); font-size: 15px; cursor: pointer; }
+.leap-toggle[hidden] { display: none; }
+.leap-toggle input { width: 18px; height: 18px; accent-color: var(--gold); }
+.saju-chart { margin: 4px 0 8px; padding: 18px 0 4px; border-top: 1px solid var(--line); }
+.saju-chart h4 { margin: 0 0 14px; color: var(--gold); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+.pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pillar { display: grid; gap: 6px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 14px; background: rgba(7, 12, 26, .45); text-align: center; }
+.pillar.is-day { border-color: var(--line-gold); background: rgba(216, 191, 138, .07); }
+.pillar.is-empty { opacity: .55; border-style: dashed; }
+.pillar-label { color: var(--muted); font-size: 12px; }
+.gz { display: grid; place-items: center; gap: 2px; min-height: 70px; padding: 6px 2px; border-radius: 10px; background: var(--el-bg, rgba(201, 209, 222, .06)); }
+.gz b { color: var(--el, var(--white)); font-family: 'Noto Serif KR', serif; font-size: 30px; font-weight: 600; line-height: 1.1; }
+.gz small { color: var(--muted); font-size: 12px; }
+.el-wood { --el: #8fd19e; --el-bg: rgba(110, 190, 130, .12); }
+.el-fire { --el: #ff9b8a; --el-bg: rgba(240, 110, 95, .12); }
+.el-earth { --el: #e6c27a; --el-bg: rgba(216, 178, 100, .12); }
+.el-metal { --el: #e4e8f0; --el-bg: rgba(220, 226, 238, .1); }
+.el-water { --el: #8fb3ff; --el-bg: rgba(110, 150, 255, .12); }
+.el-bars { display: grid; gap: 6px; margin: 16px 0 10px; padding: 0; list-style: none; }
+.el-bars li { display: grid; grid-template-columns: 24px 1fr 20px; align-items: center; gap: 10px; color: var(--el); font-size: 14px; }
+.el-bars i { position: relative; height: 8px; border-radius: 99px; background: rgba(201, 209, 222, .1); overflow: hidden; }
+.el-bars i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--el); opacity: .8; }
+.el-bars em { color: var(--text); font-style: normal; text-align: right; }
+.reading-card .chart-basis, .reading-card .chart-note { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.reading-card .chart-note { color: var(--gold-bright); }
+@media (max-width: 420px) {
+  .pillars { gap: 5px; }
+  .gz { min-height: 60px; }
+  .gz b { font-size: 24px; }
+  .gz small { font-size: 11px; }
+}
 .worry-quote { margin-bottom: 8px !important; color: var(--white); font-family: var(--serif); font-size: 17px; }
 .reading-worry { border-top-color: var(--line-gold); }
 .unlock { margin-top: 8px; padding: 20px; border-radius: 14px; background: linear-gradient(135deg, rgba(216, 191, 138, .12), rgba(125, 108, 208, .14)); text-align: center; }
