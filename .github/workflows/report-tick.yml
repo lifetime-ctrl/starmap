@@ -1,0 +1,22 @@
+# 별의지도 자동 발송: 10분마다 홈페이지의 /api/tick 을 불러서, 다 쓴 리포트를 검사하고 손님에게 완성 메일을 보내요.
+# 저장소 Settings > Secrets and variables > Actions 에 두 가지를 넣어야 돌아요. 없으면 아무 일도 하지 않고 끝나요.
+#   Secret   TICK_SECRET  Cloudflare에 넣은 TICK_SECRET 과 같은 값
+#   Variable SITE_URL     예: https://starmap-9xp.pages.dev
+name: report-tick
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check finished reports
+        env:
+          TICK_SECRET: ${{ secrets.TICK_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$TICK_SECRET" ] || [ -z "$SITE_URL" ]; then echo "TICK_SECRET or SITE_URL not set, skipping"; exit 0; fi
+          curl -fsS --max-time 600 -X POST "$SITE_URL/api/tick" -H "Authorization: Bearer $TICK_SECRET"

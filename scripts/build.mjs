@@ -2,7 +2,7 @@
 // (서버 코드 functions/, 테스트, node_modules 는 올리지 않아요)
 import { cpSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 
-const SKIP = new Set(['.git', '.github', 'node_modules', 'dist', 'functions', 'tests', 'scripts', 'docs',
+const SKIP = new Set(['.git', '.github', 'node_modules', 'dist', 'functions', 'server', 'tests', 'scripts', 'docs',
   'package.json', 'package-lock.json', '.gitignore', 'README.md']);
 
 rmSync('dist', { recursive: true, force: true });
@@ -13,6 +13,10 @@ for (const name of readdirSync('.')) {
 writeFileSync('dist/_headers', [
   '/admin*',
   '  X-Robots-Tag: noindex, nofollow',
+  '  Cache-Control: no-store',
+  '/report*',
+  '  X-Robots-Tag: noindex, nofollow',
+  '  Referrer-Policy: no-referrer',
   '  Cache-Control: no-store',
   '',
 ].join('\n'));

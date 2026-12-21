@@ -9,10 +9,16 @@
   const errorEl = document.querySelector('#form-error');
   const submit = document.querySelector('#order-submit');
 
+  /* 자동 발송: config.js 의 autoDelivery 가 true 이거나, 테스트 주문(order.html?auto=test)일 때
+     신청서가 은채 님 메일 대신 별의지도 서버(/api/order)로 가고, 결제가 확인되면 리포트가 자동으로 손님 메일로 가요. */
+  const params = new URLSearchParams(location.search);
+  const testOrder = params.get('auto') === 'test';
+  const autoMode = Boolean(C.autoDelivery) || testOrder;
+
   /* 상품 고르기: order.html?product=charm 처럼 들어오면 그 상품이 골라져 있어요 */
   const products = site.products;
   const pick = document.querySelector('#product-pick');
-  const wanted = new URLSearchParams(location.search).get('product');
+  const wanted = params.get('product');
   const first = site.findProduct(wanted) || products[0];
   products.forEach((p) => {
     const label = document.createElement('label');
@@ -79,7 +85,7 @@
   syncProduct();
 
   /* 오픈 전(키 없음)에는 신청서를 닫아 둬요 */
-  if (!site.acceptsOrders()) {
+  if (!autoMode && !site.acceptsOrders()) {
     form.hidden = true;
     document.querySelector('#order-closed').hidden = false;
     return;
@@ -122,6 +128,8 @@
     const problem = check();
     errorEl.textContent = problem;
     if (problem) return;
+
+    if (autoMode) { await submitAuto(); return; }
 
     const f = new FormData(form);
     const p = current();
@@ -185,4 +193,109 @@
     }
     done.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+
+  /* ---------- 자동 발송 신청 ---------- */
+  const formBody = () => {
+    const f = new FormData(form);
+    const p = current();
+    const get = (k) => (f.get(k) === null ? '' : String(f.get(k)));
+    return {
+      product: p.id,
+      target: p.target ? (partnerMode() ? '상대방' : '나') : '나',
+      partner_name: get('partner_name').trim(),
+      name: get('name').trim(),
+      email: get('email').trim(),
+      birth_date: get('birth_date'),
+      calendar: get('calendar'),
+      leap: Boolean(f.get('leap')),
+      birth_time: get('birth_time'),
+      time_unknown: Boolean(f.get('time_unknown')),
+      gender: get('gender'),
+      mbti: get('mbti') === '모름' ? '' : get('mbti'),
+      worry: get('worry').trim(),
+      p_name: get('p_name').trim(),
+      p_birth_date: get('p_birth_date'),
+      p_calendar: get('p_calendar'),
+      p_leap: Boolean(f.get('p_leap')),
+      p_birth_time: get('p_birth_time'),
+      p_time_unknown: Boolean(f.get('p_time_unknown')),
+      p_gender: get('p_gender'),
+      agree: {
+        privacy: Boolean(f.get('agree_privacy')),
+        custom: Boolean(f.get('agree_custom')),
+        terms: Boolean(f.get('agree_terms')),
+        partner: Boolean(f.get('agree_partner')),
+      },
+      botcheck: f.get('botcheck') ? '1' : '',
+    };
+  };
+
+  /* 페이앱 결제 창 (공식 JS: https://docs.payapp.kr/dev_center01.html) */
+  const loadPayApp = () => new Promise((resolve, reject) => {
+    if (window.PayApp) { resolve(window.PayApp); return; }
+    const sc = document.createElement('script');
+    sc.src = 'https://lite.payapp.kr/public/api/v2/payapp-lite.js';
+    sc.onload = () => (window.PayApp ? resolve(window.PayApp) : reject(new Error('no PayApp')));
+    sc.onerror = () => reject(new Error('load failed'));
+    document.head.appendChild(sc);
+  });
+
+  const openPay = async (o) => {
+    const err = document.querySelector('#auto-pay-error');
+    err.textContent = '';
+    if (!C.payappUserid) { err.textContent = '결제 설정이 아직 끝나지 않았어요. 잠시 뒤 다시 시도해 주세요.'; return; }
+    try {
+      const PayApp = await loadPayApp();
+      PayApp.setParam('userid', C.payappUserid);
+      PayApp.setParam('shopname', (C.business && C.business.tradeName) || '별의지도');
+      PayApp.setParam('goodname', o.goodname);
+      PayApp.setParam('price', String(o.price));
+      PayApp.setParam('feedbackurl', o.feedbackUrl);
+      PayApp.setParam('var1', o.orderNo);
+      PayApp.setParam('returnurl', o.reportUrl);
+      PayApp.setParam('smsuse', 'n');
+      PayApp.setParam('checkretry', 'y');
+      PayApp.setParam('skip_cstpage', 'y');
+      if (typeof PayApp.payrequest === 'function') PayApp.payrequest();
+      else PayApp.call();
+    } catch (e) {
+      console.error(e);
+      err.textContent = '결제 창을 열지 못했어요. 광고 차단 기능을 끄고 다시 눌러 주세요.';
+    }
+  };
+
+  async function submitAuto() {
+    const body = formBody();
+    if (testOrder) {
+      let key = sessionStorage.getItem('starmap-test-key');
+      if (!key) { key = window.prompt('테스트 주문이에요. 관리자 비밀번호를 넣어 주세요.') || ''; sessionStorage.setItem('starmap-test-key', key); }
+      body.testKey = key;
+    }
+    submit.disabled = true;
+    submit.textContent = '보내는 중...';
+    let o;
+    try {
+      const res = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      o = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(o.error || '신청서를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    } catch (err) {
+      if (testOrder && /비밀번호/.test(err.message)) sessionStorage.removeItem('starmap-test-key');
+      errorEl.textContent = err.message;
+      submit.disabled = false;
+      submit.textContent = '신청서 보내고 결제하기';
+      return;
+    }
+    form.hidden = true;
+    const done = document.querySelector('#order-done');
+    done.hidden = false;
+    document.querySelector('#order-no').textContent = o.orderNo;
+    document.querySelector('#pay-box').hidden = true;
+    document.querySelector('#manual-delivery-hint').hidden = true;
+    document.querySelector('#auto-pay').hidden = false;
+    document.querySelector('#auto-price').textContent = site.won(o.price);
+    document.querySelector('#auto-email').textContent = body.email;
+    document.querySelector('#auto-report-link').href = o.reportUrl;
+    document.querySelector('#auto-pay-btn').addEventListener('click', () => openPay(o));
+    done.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 })();

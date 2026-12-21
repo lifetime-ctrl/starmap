@@ -145,7 +145,17 @@
               <a class="button button-gold button-block" id="pay-link" target="_blank" rel="noopener">결제하러 가기</a>
             </div>
             <p class="pay-pending" id="pay-pending" hidden>결제 링크는 적어 주신 이메일로 따로 보내 드릴게요.</p>
-            <p class="field-hint">결제가 확인되면 <span data-config="deliveryDays"></span>영업일 안에 <b id="done-email"></b>로 리포트를 보내 드려요. 메일이 보이지 않으면 스팸함도 확인해 주세요.</p>
+            <div class="pay-box" id="auto-pay" hidden>
+              <ol class="pay-steps">
+                <li>아래 <b>결제하기</b>를 누르면 페이앱 결제 창이 열려요. 금액이 <b id="auto-price"></b>인지 확인해요.</li>
+                <li>결제가 확인되면 서월이 바로 리포트를 쓰기 시작해요. 보통 한 시간 안에 완성돼요.</li>
+                <li>완성되면 <b id="auto-email"></b>로 메일을 보내 드려요. 아래 내 리포트 링크에서도 볼 수 있어요.</li>
+              </ol>
+              <button class="button button-gold button-block" type="button" id="auto-pay-btn">결제하기</button>
+              <p class="form-error" id="auto-pay-error" role="alert"></p>
+              <p class="field-hint">내 리포트 링크: <a id="auto-report-link" href="#" rel="noopener">여기를 눌러 저장해 두세요</a> · 이 링크는 본인만 볼 수 있어요.</p>
+            </div>
+            <p class="field-hint" id="manual-delivery-hint">결제가 확인되면 <span data-config="deliveryDays"></span>영업일 안에 <b id="done-email"></b>로 리포트를 보내 드려요. 메일이 보이지 않으면 스팸함도 확인해 주세요.</p>
           </div>
         </div>
       </section>

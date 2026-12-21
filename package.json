@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node tests/saju-check.js"
+    "test": "node tests/saju-check.js",
+    "test:auto": "npx --yes esbuild@0.25.0 tests/auto-entry.js --bundle --platform=node --format=esm --outfile=tests/.auto-bundle.mjs --log-level=warning && node tests/auto-delivery-check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0"

@@ -1,0 +1,87 @@
+/* 손님 리포트 페이지 (화면). 인쇄·PDF 모양은 paper.css */
+:root {
+  --navy: #0a1124; --panel: #111a33; --gold: #d8bf8a; --gold-deep: #a88a52;
+  --text: #d6dbe5; --muted: #98a3b8; --line: rgba(201, 209, 222, .16);
+  --serif: 'Noto Serif KR', serif;
+  --sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+* { box-sizing: border-box; }
+
+@media screen {
+  body.report-page { margin: 0; background: #070c1a; color: var(--text); font: 16px/1.8 var(--sans); }
+  .report-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; background: rgba(7, 12, 26, .92); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .report-brand { color: var(--gold); text-decoration: none; font: 600 13px 'Cormorant Garamond', serif; letter-spacing: .3em; }
+  .report-save { font: 700 14px var(--sans); background: var(--gold); color: #1a1406; border: 0; padding: 10px 18px; border-radius: 999px; cursor: pointer; }
+  .save-hint { max-width: 760px; margin: 14px auto 0; padding: 0 18px; color: var(--muted); font-size: 13px; }
+
+  .report-status { display: flex; justify-content: center; padding: 60px 18px; }
+  .status-card { max-width: 460px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 34px 26px; }
+  .status-fox { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-deep); box-shadow: 0 0 40px rgba(241, 226, 184, .25); animation: glow 3s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 60px rgba(241, 226, 184, .45); } }
+  @media (prefers-reduced-motion: reduce) { .status-fox { animation: none; } }
+  .status-card h1 { margin: 18px 0 10px; font: 700 21px/1.45 var(--serif); color: #fff8e6; }
+  .status-card p { margin: 0 0 8px; }
+  .status-small { color: var(--muted); font-size: 13px; }
+
+  /* 화면에서 보는 리포트 종이 */
+  body.report-page .paper { display: block; max-width: 760px; margin: 0 auto; padding: 18px 14px 80px; }
+  .paper:empty { display: none; }
+  .paper .stars { display: none; }
+  .paper .cover, .paper .back { position: relative; text-align: center; color: #f3f1ec; border-radius: 22px; margin: 0 0 22px; padding: 26px 16px;
+    background: radial-gradient(420px 320px at 50% 30%, rgba(125, 108, 208, .45), transparent 70%), linear-gradient(180deg, #070c1a, #111a3d 55%, #0a1124); border: 1px solid rgba(216, 191, 138, .5); }
+  .paper .cover-frame { border: 1px solid rgba(216, 191, 138, .35); border-radius: 16px; padding: 30px 16px 26px; }
+  .paper .brand { margin: 0 0 22px; font: 600 12px 'Cormorant Garamond', serif; letter-spacing: .4em; color: var(--gold); }
+  .paper .halo { width: 170px; height: 170px; margin: 0 auto 22px; border-radius: 50%; padding: 5px; background: conic-gradient(from 200deg, #a88a52, #f1e2b8, #a88a52, #f1e2b8, #a88a52); }
+  .paper .halo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #0a1124; display: block; }
+  .paper .kicker { margin: 0; font: 600 12px 'Cormorant Garamond', serif; letter-spacing: .45em; color: var(--gold); }
+  .paper .cover h1 { margin: 10px 0 4px; font: 700 26px/1.35 var(--serif); color: #fff8e6; }
+  .paper .ornament { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 14px; color: var(--gold); font-size: 12px; }
+  .paper .ornament span { width: 70px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .paper .for { margin: 0 0 8px; font: 600 18px var(--serif); color: #f1e2b8; }
+  .paper .meta { margin: 0 0 4px; font-size: 13px; color: #b7c0d3; }
+  .paper .cover-foot { margin: 18px 0 0; font: italic 500 14px 'Cormorant Garamond', var(--serif); color: var(--muted); }
+  .paper .back-line { margin: 0 0 14px; font: 600 17px/1.8 var(--serif); color: #f1e2b8; }
+  .paper .back-fine { margin: 0 auto 8px; max-width: 440px; font-size: 13px; color: var(--muted); }
+
+  .paper .chapter { background: #fbf8f1; color: #1d2333; border-radius: 22px; padding: 0 0 26px; margin: 0 0 22px; overflow: hidden; }
+  .paper .ch-head { text-align: center; color: #f3f1ec; padding: 26px 18px 18px; background: radial-gradient(300px 160px at 80% 0%, rgba(125, 108, 208, .55), transparent 70%), linear-gradient(135deg, #0a1124, #1b2350 60%, #2a2266); }
+  .paper .ch-no { margin: 0 0 6px; font: 600 12px 'Cormorant Garamond', serif; letter-spacing: .4em; color: var(--gold); }
+  .paper .ch-head h2 { margin: 0; font: 700 22px/1.4 var(--serif); color: #fff8e6; }
+  .paper .ch-head .ornament { margin: 10px 0 0; }
+  .paper .ch-body { padding: 22px 20px 0; }
+  .paper .ch-body > p:first-child { margin: 0 0 16px; padding: 14px 16px; font: 600 17px/1.75 var(--serif); color: #2a2266; background: linear-gradient(90deg, rgba(216, 191, 138, .25), rgba(216, 191, 138, .05)); border-left: 4px solid #c9a45c; border-radius: 0 12px 12px 0; }
+  .paper .ch-body p { margin: 0 0 14px; word-break: keep-all; }
+  .paper .ch-body h3 { margin: 22px 0 8px; font: 700 17px/1.45 var(--serif); color: #3a2f78; }
+  .paper .ch-body h3:before { content: "✦ "; color: #c9a45c; font-size: 13px; }
+  .paper .ch-body ul { list-style: none; margin: 0 0 14px; padding: 10px 16px; background: #f3ecdb; border-radius: 12px; }
+  .paper .ch-body li { position: relative; padding: 4px 0 4px 18px; }
+  .paper .ch-body li:before { content: "✦"; position: absolute; left: 0; color: #c9a45c; font-size: 11px; top: 8px; }
+  .paper strong { color: #2a2266; background: linear-gradient(transparent 58%, rgba(216, 191, 138, .55) 58%); }
+
+  .paper table.chart { width: 100%; border-collapse: separate; border-spacing: 6px; text-align: center; margin: 0 0 8px; }
+  .paper table.chart th { font: 600 12px var(--sans); color: #6e7a92; }
+  .paper table.chart td { border: 1px solid #d9cba5; border-radius: 12px; padding: 10px 2px; background: #fff; }
+  .paper table.chart td b { display: block; font: 700 26px/1.2 var(--serif); }
+  .paper table.chart td small, .paper table.chart td em { display: block; font-size: 11.5px; font-style: normal; color: #6e7a92; }
+  .paper .el-wood b, .paper .els .el-wood { color: #2f8a55; }
+  .paper .el-fire b, .paper .els .el-fire { color: #c2483a; }
+  .paper .el-earth b, .paper .els .el-earth { color: #a07a2c; }
+  .paper .el-metal b, .paper .els .el-metal { color: #6b7690; }
+  .paper .el-water b, .paper .els .el-water { color: #2f5fb3; }
+  .paper .els { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .paper .els span { padding: 3px 12px; border-radius: 99px; background: #f1e9d6; font-weight: 600; font-size: 13px; }
+  .paper .small { font-size: 13px; color: #6e7a92; }
+  .paper .worry { margin: 16px 0; padding: 14px 16px; border-left: 4px solid #c9a45c; background: #f6efde; border-radius: 0 12px 12px 0; font: 500 15px/1.8 var(--serif); color: #2a2266; }
+  .paper .worry span { display: block; font: 600 11px var(--sans); letter-spacing: .12em; color: #a88a52; }
+  .paper .toc { margin-top: 18px; padding: 14px 18px; border: 1px solid #d9cba5; border-radius: 12px; }
+  .paper .toc-title { margin: 0 0 6px; font: 700 15px var(--serif); color: #3a2f78; }
+  .paper .toc ol { list-style: none; margin: 0; padding: 0; }
+  .paper .toc li { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #e3d8bd; font-size: 14px; }
+  .paper .toc li span { min-width: 24px; font: 600 14px 'Cormorant Garamond', serif; color: #a88a52; }
+  .paper .ch-body > p.chart-who { margin: 14px 0 0; padding: 0; background: none; border: 0; font: 700 15px var(--serif); color: #3a2f78; text-align: center; }
+  .paper .notice { margin: 16px 0 0; padding: 12px 16px; border: 1px solid #c9a45c; border-radius: 12px; background: #fbf6ea; font-size: 14px; color: #3a2f78; }
+  .paper .letter .ch-body { font: 500 16px/2 var(--serif); }
+  .paper .letter .ch-body > p:first-child { background: none; border: 0; padding: 0; font: inherit; }
+  .paper .sign { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 16px 20px 0; font: 600 15px var(--serif); color: #3a2f78; }
+  .paper .sign img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid #c9a45c; }
+}
