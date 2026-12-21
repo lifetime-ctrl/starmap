@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070c1a">
+    <meta name="description" content="서월의 인생 지도 리포트 신청서">
+    <title>리포트 신청 | 별의지도</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js" defer></script>
+    <script src="site-common.js" defer></script>
+    <script src="order.js" defer></script>
+  </head>
+  <body class="subpage">
+    <a class="skip-link" href="#main">본문 바로가기</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html" aria-label="별의지도 홈">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 4 26.4 21.6 44 24 26.4 26.4 24 44 21.6 26.4 4 24 21.6 21.6Z" fill="currentColor"/><circle cx="24" cy="24" r="2.4" fill="#070c1a"/></svg>
+          <span class="brand-text"><strong>별의지도</strong><small>STAR MAP</small></span>
+        </a>
+        <a class="header-cta header-back" href="index.html">홈으로</a>
+      </div>
+    </header>
+    <main id="main">
+      <section class="section order-section">
+        <div class="wrap order-wrap">
+          <header class="section-head">
+            <p class="kicker"><span class="kicker-rule"></span>ORDER</p>
+            <h1 class="page-title"><span data-config="productName"></span> 신청</h1>
+            <p class="section-lead">신청서를 보내고 결제하면, 결제 확인 후 <b><span data-config="deliveryDays"></span>영업일 안에</b> 이메일로 PDF(<span data-config="pages"></span>)를 보내 드려요.</p>
+          </header>
+
+          <div class="order-closed" id="order-closed" hidden>
+            <strong>지금은 오픈 준비 중이에요</strong>
+            <p>곧 신청을 받을 수 있어요. 그동안 홈에서 서월의 무료 풀이를 먼저 받아 보세요.</p>
+            <a class="button button-ghost" href="index.html#report">무료 풀이 받기</a>
+          </div>
+
+          <form class="order-form" id="order-form" novalidate>
+            <fieldset>
+              <legend>01 · 받는 분</legend>
+              <label class="field"><span>이름 또는 닉네임 <em>필수</em></span>
+                <input name="name" autocomplete="name" maxlength="30" required></label>
+              <label class="field"><span>리포트를 받을 이메일 <em>필수</em></span>
+                <input name="email" type="email" autocomplete="email" maxlength="80" required></label>
+              <label class="field"><span>이메일 한 번 더 <em>필수</em></span>
+                <input name="email_confirm" type="email" autocomplete="off" maxlength="80" required></label>
+            </fieldset>
+
+            <fieldset>
+              <legend>02 · 태어난 순간</legend>
+              <div class="field-row">
+                <label class="field"><span>생년월일 <em>필수</em></span>
+                  <input name="birth_date" type="date" min="1930-01-01" max="2030-12-31" required></label>
+                <label class="field"><span>달력</span>
+                  <select name="calendar"><option>양력</option><option>음력</option></select></label>
+              </div>
+              <label class="check" id="leap-wrap" hidden><input type="checkbox" name="leap"> 음력 윤달이에요</label>
+              <div class="field-row">
+                <label class="field"><span>태어난 시간</span>
+                  <input name="birth_time" type="time"></label>
+                <label class="check check-inline"><input type="checkbox" name="time_unknown"> 시간을 몰라요</label>
+              </div>
+              <div class="field-row">
+                <label class="field"><span>성별 <em>필수</em></span>
+                  <select name="gender" required><option value="">선택해 주세요</option><option>여성</option><option>남성</option></select></label>
+                <label class="field"><span>MBTI</span>
+                  <select name="mbti"><option>모름</option></select></label>
+              </div>
+              <p class="field-hint">성별은 10년마다 바뀌는 큰 흐름(대운)의 방향을 계산하는 데만 써요. 태어난 시간을 모르면 시주 없이 풀어 드려요.</p>
+            </fieldset>
+
+            <fieldset>
+              <legend>03 · 서월에게 묻고 싶은 고민</legend>
+              <label class="field"><span>요즘 가장 큰 고민을 적어 주세요 <em>필수</em></span>
+                <textarea name="worry" rows="6" maxlength="500" required placeholder="예: 지금 하는 일을 계속해도 될지, 올해 이직해도 괜찮을지 궁금해요."></textarea></label>
+              <p class="field-hint"><span id="worry-count">0</span> / 500자 · 건강, 투자, 법률 판단은 다루지 않아요.</p>
+            </fieldset>
+
+            <fieldset class="agree">
+              <legend>04 · 확인해 주세요</legend>
+              <label class="check"><input type="checkbox" name="agree_privacy" required> <span><b>[필수]</b> 개인정보 수집·이용에 동의해요. 수집 항목: 이름(닉네임), 이메일, 생년월일·양음력·태어난 시간, 성별, MBTI, 고민 내용 / 목적: 리포트 작성과 발송, 문의 응대 / 보유: 발송 후 90일 뒤 파기(거래 기록은 법에 따라 5년). <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
+              <label class="check"><input type="checkbox" name="agree_custom" required> <span><b>[필수]</b> 이 리포트는 제 정보로 개별 작성되는 상품이라, <b>작성을 시작한 뒤에는 단순 변심으로 취소·환불할 수 없음</b>을 확인했어요. <a href="refund.html" target="_blank" rel="noopener">환불 규정</a></span></label>
+              <label class="check"><input type="checkbox" name="agree_terms" required> <span><b>[필수]</b> <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의하고, 만 14세 이상이에요.</span></label>
+            </fieldset>
+
+            <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="order-total"><span>결제 금액</span><strong data-config="price"></strong></div>
+            <button class="button button-gold button-block" type="submit" id="order-submit">신청서 보내고 결제하기</button>
+            <p class="form-error" id="form-error" role="alert"></p>
+          </form>
+
+          <div class="order-done" id="order-done" hidden>
+            <p class="kicker"><span class="kicker-rule"></span>STEP 2 · 결제</p>
+            <h2>신청서가 잘 도착했어요</h2>
+            <p>주문번호 <b id="order-no"></b> · 이 번호를 메모해 두세요.</p>
+            <div class="pay-box" id="pay-box">
+              <p>아래 버튼으로 <b data-config="price"></b>을 결제해 주세요. 결제할 때 <b>이름과 연락처를 신청서와 같게</b> 적어 주시면 주문을 빨리 찾을 수 있어요.</p>
+              <a class="button button-gold button-block" id="pay-link" target="_blank" rel="noopener">결제하기</a>
+            </div>
+            <p class="pay-pending" id="pay-pending" hidden>결제 링크는 적어 주신 이메일로 따로 보내 드릴게요.</p>
+            <p class="field-hint">결제가 확인되면 <span data-config="deliveryDays"></span>영업일 안에 <b id="done-email"></b>로 리포트를 보내 드려요. 메일이 보이지 않으면 스팸함도 확인해 주세요.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-main">
+        <a class="brand" href="index.html" aria-label="별의지도 홈">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 4 26.4 21.6 44 24 26.4 26.4 24 44 21.6 26.4 4 24 21.6 21.6Z" fill="currentColor"/><circle cx="24" cy="24" r="2.4" fill="#070c1a"/></svg>
+          <span class="brand-text"><strong>별의지도</strong><small>STAR MAP</small></span>
+        </a>
+        <p>별과 오행의 흐름을 기록하고, 당신만의 인생 지도를 함께 살펴봅니다.</p>
+        <nav class="footer-links" aria-label="정책 및 안내">
+          <a href="terms.html">이용약관</a>
+          <a href="privacy.html"><b>개인정보처리방침</b></a>
+          <a href="refund.html">환불 규정</a>
+        </nav>
+      </div>
+      <div class="wrap footer-business">
+        <dl class="business-info">
+          <div><dt>상호</dt><dd data-config="tradeName"></dd></div>
+          <div><dt>대표자</dt><dd data-config="owner"></dd></div>
+          <div><dt>사업자등록번호</dt><dd data-config="regNo"></dd></div>
+          <div><dt>통신판매업 신고</dt><dd data-config="mailOrderNo"></dd></div>
+          <div><dt>주소</dt><dd data-config="address"></dd></div>
+          <div><dt>문의</dt><dd data-config="email"></dd></div>
+          <div data-hide-if-empty="phone"><dt>전화</dt><dd data-config="phone"></dd></div>
+        </dl>
+        <p class="footer-fine">별의지도의 모든 풀이는 전통 명리학에 기반한 자기 이해와 참고를 위한 자료이며, 미래나 특정 결과를 보장하지 않아요.</p>
+        <p class="copyright">© <span id="current-year">2026</span> STAR MAP. All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>
