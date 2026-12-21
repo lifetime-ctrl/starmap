@@ -77,28 +77,15 @@ if (cinematicIntro && introSkip && introVideo) {
   }
 }
 
-/* ---------- 리포트 구매 버튼 ----------
-   index.html의 #buy-report 에 페이앱 링크(https://...)를 넣으면 버튼이 열려요.
-   #report-price 의 "가격 확정 전"을 실제 가격으로 바꾸면 가격이 표시돼요. */
+/* ---------- 리포트 신청 버튼 ----------
+   버튼은 신청서(order.html)로 가요. 가격·결제 링크·신청서 키는 config.js 에서 바꿔요.
+   신청서 키(web3formsKey)가 비어 있으면 "오픈 준비 중"으로 보여요. */
 const buyButton = document.querySelector('#buy-report');
 const buyNote = document.querySelector('#buy-note');
-const priceEl = document.querySelector('#report-price');
 
-if (priceEl && priceEl.textContent.trim() === '가격 확정 전') priceEl.classList.add('is-blank');
-
-if (buyButton) {
-  const link = (buyButton.getAttribute('href') || '').trim();
-  if (/^https:\/\//.test(link)) {
-    buyButton.setAttribute('target', '_blank');
-    buyButton.setAttribute('rel', 'noopener');
-    if (buyNote) buyButton.addEventListener('click', () => { buyNote.textContent = '결제 창이 새 탭에서 열려요.'; });
-    if (buyNote) buyNote.textContent = '';
-  } else {
-    buyButton.removeAttribute('href');
-    buyButton.setAttribute('aria-disabled', 'true');
-    buyButton.setAttribute('role', 'link');
-    buyButton.textContent = '리포트 신청 준비 중';
-  }
+if (buyButton && window.StarmapSite && !window.StarmapSite.acceptsOrders()) {
+  buyButton.textContent = '리포트 신청 오픈 준비 중';
+  if (buyNote) buyNote.textContent = '곧 신청을 받아요. 지금은 무료 풀이를 먼저 받아 보세요.';
 }
 
 /* ---------- 서월과의 대화 (무료 풀이 입력) ---------- */
