@@ -26,12 +26,13 @@
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
       </div>
       <video class="intro-video" id="intro-video" autoplay muted playsinline webkit-playsinline preload="auto" aria-label="별의지도 오프닝 영상">
-        <source src="kling_20261215_VIDEO_어두운_화면에서_밝_3767_0.mp4" type="video/mp4">
+        <source src="assets/intro.mp4" type="video/mp4">
       </video>
       <button class="intro-skip" id="intro-skip" type="button">건너뛰기 <span aria-hidden="true">→</span></button>
-      <!-- 직접 합성한 배경음(assets/intro-sound.mp3). 기본은 켜짐, 브라우저가 막으면 첫 터치 때 켜져요 -->
+      <!-- 소리: 영상 속 소리 그대로 → 끝날 무렵 직접 합성한 배경음악(assets/ambient.mp3, 160초 반복)이 이어지고 사이트에서도 계속 흘러요.
+           기본은 켜짐, 브라우저가 막으면 첫 터치 때 켜져요 -->
       <button class="intro-sound is-on" id="intro-sound" type="button" aria-pressed="true"><span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">소리 끄기</span></button>
-      <audio id="intro-audio" preload="auto" src="assets/intro-sound.mp3"></audio>
+      <audio id="intro-audio" preload="auto" loop src="assets/ambient.mp3"></audio>
       <!-- 영상이 끝나면 서월의 짧은 이야기가 이어지고, 바로 사주 입력으로 넘어가요 -->
       <div class="intro-story" id="intro-story" aria-live="polite" hidden>
         <p class="story-line">당신이 태어난 그 순간,<br>하늘은 당신만을 위한 <em>지도</em>를 한 장 그려 두었어요.</p>
@@ -634,5 +635,7 @@
         <p class="copyright">© <span id="current-year">2026</span> STAR MAP. All rights reserved.</p>
       </div>
     </footer>
+    <!-- 오프닝이 끝난 뒤에도 배경음악을 켜고 끌 수 있는 작은 버튼 -->
+    <button class="site-sound is-on" id="site-sound" type="button" aria-pressed="true" hidden><span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">소리 끄기</span></button>
   </body>
 </html>

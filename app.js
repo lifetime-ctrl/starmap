@@ -25,6 +25,115 @@ document.querySelector('#current-year').textContent = String(new Date().getFullY
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ---------- 소리: 영상 속 소리 그대로 → 끝날 무렵 배경음악이 이어지고, 사이트에서도 계속 흘러요 ----------
+   기본은 "켜짐". 브라우저는 손님이 화면을 처음 누르기 전에는 소리를 막아서, 막히면 첫 터치·클릭·키 입력 때 바로 켜요.
+   끄기를 누르면 꺼지고 그 선택을 기억해요. 배경음악(assets/ambient.mp3)은 160초가 끊김 없이 반복돼요. */
+const starmapSound = (() => {
+  const music = document.querySelector('#intro-audio');
+  const video = document.querySelector('#intro-video');
+  const intro = document.querySelector('#cinematic-intro');
+  const siteBtn = document.querySelector('#site-sound');
+  const buttons = [...document.querySelectorAll('#intro-sound, #site-sound')];
+  const INTRO_VOL = 0.75;
+  const SITE_VOL = 0.45; /* 사이트를 둘러볼 때는 조금 작게 */
+  let wanted = true;
+  try { wanted = localStorage.getItem('starmap-sound') !== 'off'; } catch { /* 넘어가요 */ }
+  let musicDue = false;
+  let allowed = false;
+  let target = INTRO_VOL;
+  let fadeTimer;
+  let resumeOnShow = false;
+  /* 아이폰처럼 음량을 바꿀 수 없는 기기인지 */
+  const volumeLocked = (() => {
+    if (!music) return true;
+    try { const v = music.volume; music.volume = 0.5; const locked = Math.abs(music.volume - 0.5) > 0.01; music.volume = v; return locked; } catch { return true; }
+  })();
+  const setVol = (v) => { try { music.volume = Math.min(1, Math.max(0, v)); } catch { /* 음량 조절이 안 되는 기기 */ } };
+  const fadeTo = (vol, ms) => {
+    window.clearInterval(fadeTimer);
+    const steps = Math.max(1, Math.round(ms / 80));
+    const from = music.volume;
+    let i = 0;
+    fadeTimer = window.setInterval(() => { i += 1; setVol(from + (vol - from) * (i / steps)); if (i >= steps) window.clearInterval(fadeTimer); }, 80);
+  };
+  const setUi = () => buttons.forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(wanted));
+    btn.classList.toggle('is-on', wanted);
+    const label = btn.querySelector('.sound-label');
+    if (label) label.textContent = wanted ? '소리 끄기' : '소리 켜기';
+  });
+  const introOn = () => intro && !intro.hidden && !intro.classList.contains('is-exiting');
+  const videoPlaying = () => video && introOn() && !video.paused && !video.ended;
+  const unlockEvents = ['pointerdown', 'touchend', 'keydown'];
+  function onFirstTouch(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target && target.closest('#intro-sound, #site-sound')) return; /* 소리 버튼은 스스로 켜고 꺼요 */
+    enable(true);
+  }
+  const arm = () => unlockEvents.forEach((type) => document.addEventListener(type, onFirstTouch, true));
+  const disarm = () => unlockEvents.forEach((type) => document.removeEventListener(type, onFirstTouch, true));
+  const playMusic = () => {
+    setVol(0);
+    return music.play().then(() => { fadeTo(target, 1800); });
+  };
+  /* 소리를 낼 수 있으면 영상 소리를 켜고, 배경음악은 차례가 되면 틀어요 */
+  function enable(inTouch) {
+    if (!wanted || !music) return;
+    /* 손님이 누른 바로 그 순간에 영상 소리를 켜야 아이폰에서도 영상이 멈추지 않아요 */
+    if (inTouch && videoPlaying()) video.muted = false;
+    if (volumeLocked && !inTouch && !allowed) { arm(); return; }
+    let attempt;
+    if (musicDue) {
+      attempt = playMusic();
+    } else {
+      /* 아직 영상 중이면 소리 없이 한 번 틀었다 멈춰서, 나중에 음악을 틀 수 있게 해 둬요 */
+      if (volumeLocked) music.muted = true;
+      setVol(0);
+      attempt = music.play().then(() => { music.pause(); music.muted = false; });
+    }
+    attempt.then(() => {
+      allowed = true;
+      disarm();
+      if (video) { if (videoPlaying()) { video.muted = false; try { video.volume = 1; } catch { /* 넘어가요 */ } } }
+    }).catch(() => { music.muted = false; arm(); });
+  }
+  /* 영상 끝 무렵부터 음악 차례 */
+  function due() {
+    if (musicDue) return;
+    musicDue = true;
+    if (!wanted || !music) return;
+    if (allowed) playMusic().catch(arm); else enable(false);
+  }
+  /* 오프닝이 끝나면 음악은 계속, 조금 작게. 사이트용 소리 버튼이 나타나요 */
+  function introDone() {
+    if (video) video.muted = true;
+    target = SITE_VOL;
+    if (siteBtn) siteBtn.hidden = false;
+    if (music && !music.paused) fadeTo(SITE_VOL, 1500);
+    due();
+  }
+  buttons.forEach((btn) => btn.addEventListener('click', () => {
+    wanted = !wanted;
+    try { localStorage.setItem('starmap-sound', wanted ? 'on' : 'off'); } catch { /* 저장 못 해도 괜찮아요 */ }
+    setUi();
+    if (wanted) { enable(true); return; }
+    window.clearInterval(fadeTimer);
+    disarm();
+    if (music) music.pause();
+    if (video) video.muted = true;
+  }));
+  /* 다른 탭으로 가면 잠시 멈췄다가 돌아오면 이어서 */
+  document.addEventListener('visibilitychange', () => {
+    if (!music) return;
+    if (document.hidden) { if (!music.paused) { music.pause(); resumeOnShow = true; } return; }
+    if (resumeOnShow && wanted) { resumeOnShow = false; music.play().catch(arm); }
+  });
+  /* 영상이 늦게 시작돼도, 소리가 허락된 상태면 영상 소리를 켜요 */
+  if (video) video.addEventListener('playing', () => { if (wanted && allowed && introOn()) video.muted = false; });
+  setUi();
+  return { enable, due, introDone };
+})();
+
 /* ---------- 오프닝 영상 → 서월의 짧은 이야기 → 바로 입력 ---------- */
 const cinematicIntro = document.querySelector('#cinematic-intro');
 const introSkip = document.querySelector('#intro-skip');
@@ -41,77 +150,11 @@ if (cinematicIntro && introSkip && introVideo) {
   let introTimer;
   let storyStarted = false;
   let toQuickStart = false;
-  /* 배경음: 밝고 신비로운 우주 소리와 방문 손잡이 "달칵". 기본값은 "켜짐"이에요.
-     브라우저는 손님이 화면을 처음 누르기 전에는 소리를 막아서, 막히면 첫 터치·클릭·키 입력 때 바로 틀어요 */
-  const introAudio = document.querySelector('#intro-audio');
-  const soundBtn = document.querySelector('#intro-sound');
-  const introStart = Date.now();
-  let fadeTimer;
-  let soundWanted = true;
-  try { soundWanted = localStorage.getItem('starmap-sound') !== 'off'; } catch { /* 넘어가요 */ }
-  const setSoundUi = (on) => {
-    if (!soundBtn) return;
-    soundBtn.setAttribute('aria-pressed', String(on));
-    soundBtn.classList.toggle('is-on', on);
-    soundBtn.querySelector('.sound-label').textContent = on ? '소리 끄기' : '소리 켜기';
-  };
-  const unlockEvents = ['pointerdown', 'touchend', 'keydown'];
-  const disarmUnlock = () => unlockEvents.forEach((type) => document.removeEventListener(type, unlockSound, true));
-  const armUnlock = () => unlockEvents.forEach((type) => document.addEventListener(type, unlockSound, true));
-  const introGone = () => cinematicIntro.hidden || cinematicIntro.classList.contains('is-exiting');
-  const playSound = (fromUser) => {
-    if (!introAudio) return Promise.resolve(false);
-    window.clearInterval(fadeTimer);
-    introAudio.volume = 0.8;
-    /* 영상과 이야기가 이미 지나간 만큼 앞으로 옮겨서 틀어요 */
-    if (fromUser) introAudio.currentTime = Math.min((Date.now() - introStart) / 1000, 24);
-    return introAudio.play().then(() => { disarmUnlock(); setSoundUi(true); return true; })
-      .catch(() => { if (soundWanted) armUnlock(); return false; });
-  };
-  /* 화면 어디든 처음 누르는 순간 소리를 켜요. 소리 버튼·건너뛰기·Esc는 각자 하는 일이 있어서 빼요 */
-  function unlockSound(event) {
-    if (!soundWanted || introGone()) { disarmUnlock(); return; }
-    const target = event.target instanceof Element ? event.target : null;
-    if (target && (target.closest('#intro-sound') || target.closest('#intro-skip'))) return;
-    if (event.type === 'keydown' && event.key === 'Escape') return;
-    disarmUnlock();
-    playSound(true);
-  }
-  const fadeOutSound = () => {
-    disarmUnlock();
-    if (!introAudio || introAudio.paused) return;
-    window.clearInterval(fadeTimer);
-    /* 아이폰은 음량을 바꿀 수 없어서, 정해진 횟수가 지나면 그냥 멈춰요 */
-    let steps = 12;
-    fadeTimer = window.setInterval(() => {
-      steps -= 1;
-      try { introAudio.volume = Math.max(0, introAudio.volume - 0.07); } catch { /* 음량 조절이 안 되는 기기 */ }
-      if (steps <= 0) { window.clearInterval(fadeTimer); introAudio.pause(); }
-    }, 80);
-  };
-  if (soundBtn && introAudio) {
-    setSoundUi(soundWanted);
-    soundBtn.addEventListener('click', () => {
-      if (soundWanted) {
-        soundWanted = false;
-        disarmUnlock();
-        introAudio.pause();
-        setSoundUi(false);
-        try { localStorage.setItem('starmap-sound', 'off'); } catch { /* 저장 못 해도 괜찮아요 */ }
-        return;
-      }
-      soundWanted = true;
-      setSoundUi(true);
-      try { localStorage.setItem('starmap-sound', 'on'); } catch { /* 저장 못 해도 괜찮아요 */ }
-      playSound(true);
-    });
-  }
-
   const finishIntro = () => {
     if (cinematicIntro.hidden || cinematicIntro.classList.contains('is-exiting')) return;
     window.clearTimeout(introTimer);
     introVideo.pause();
-    fadeOutSound();
+    starmapSound.introDone();
     cinematicIntro.classList.add('is-exiting');
     document.removeEventListener('keydown', handleIntroKeydown);
     window.setTimeout(() => {
@@ -131,6 +174,7 @@ if (cinematicIntro && introSkip && introVideo) {
   const playStory = () => {
     if (!introStory || storyStarted || cinematicIntro.classList.contains('is-exiting')) { if (!introStory) finishIntro(); return; }
     storyStarted = true;
+    starmapSound.due();
     window.clearTimeout(introTimer);
     introVideo.pause();
     introStory.hidden = false;
@@ -158,6 +202,8 @@ if (cinematicIntro && introSkip && introVideo) {
 
   if (reduceMotion) {
     cinematicIntro.hidden = true;
+    starmapSound.introDone();
+    starmapSound.enable(false);
   } else {
     introSkip.addEventListener('click', finishIntro);
     document.addEventListener('keydown', handleIntroKeydown);
@@ -168,8 +214,10 @@ if (cinematicIntro && introSkip && introVideo) {
     }, { once: true });
     introSkip.focus();
     startIntroVideo();
-    /* 전에 소리를 꺼 두지 않았다면 소리와 함께 시작해요. 브라우저가 막으면 첫 터치 때 켜져요 */
-    if (soundWanted) playSound(false);
+    /* 영상 끝 무렵(4초)부터 배경음악이 영상 소리 뒤를 이어요 */
+    introVideo.addEventListener('timeupdate', () => { if (introVideo.currentTime >= 4) starmapSound.due(); });
+    introVideo.addEventListener('ended', () => starmapSound.due());
+    starmapSound.enable(false);
   }
 }
 
