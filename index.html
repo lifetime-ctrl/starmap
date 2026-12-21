@@ -29,8 +29,8 @@
         <source src="kling_20261215_VIDEO_어두운_화면에서_밝_3767_0.mp4" type="video/mp4">
       </video>
       <button class="intro-skip" id="intro-skip" type="button">건너뛰기 <span aria-hidden="true">→</span></button>
-      <!-- 직접 합성한 배경음(assets/intro-sound.mp3). 브라우저가 소리 자동재생을 막으면 버튼을 눌러 켜요 -->
-      <button class="intro-sound" id="intro-sound" type="button" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">소리 켜기</span></button>
+      <!-- 직접 합성한 배경음(assets/intro-sound.mp3). 기본은 켜짐, 브라우저가 막으면 첫 터치 때 켜져요 -->
+      <button class="intro-sound is-on" id="intro-sound" type="button" aria-pressed="true"><span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">소리 끄기</span></button>
       <audio id="intro-audio" preload="auto" src="assets/intro-sound.mp3"></audio>
       <!-- 영상이 끝나면 서월의 짧은 이야기가 이어지고, 바로 사주 입력으로 넘어가요 -->
       <div class="intro-story" id="intro-story" aria-live="polite" hidden>
