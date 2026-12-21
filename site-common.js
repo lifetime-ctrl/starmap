@@ -52,6 +52,6 @@
   window.StarmapSite = {
     values, won, products: PRODUCTS, findProduct, priceText,
     acceptsOrders: () => Boolean(C.web3formsKey),
-    payUrl: (p) => https(p && p.payappUrl) || https(C.payappUrl),
+    payUrl: (p) => https(p && p.payappUrl) || https(p && (C.payappLinks || {})[p.price]) || https(C.payappUrl),
   };
 })();

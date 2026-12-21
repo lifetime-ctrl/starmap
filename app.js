@@ -41,10 +41,49 @@ if (cinematicIntro && introSkip && introVideo) {
   let introTimer;
   let storyStarted = false;
   let toQuickStart = false;
+  /* 배경음: 우주로 빨려 들어가는 소리. 자동재생이 막히면 "소리 켜기" 버튼으로 켜요 */
+  const introAudio = document.querySelector('#intro-audio');
+  const soundBtn = document.querySelector('#intro-sound');
+  const introStart = Date.now();
+  let fadeTimer;
+  const setSoundUi = (on) => {
+    if (!soundBtn) return;
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.classList.toggle('is-on', on);
+    soundBtn.querySelector('.sound-label').textContent = on ? '소리 끄기' : '소리 켜기';
+  };
+  const playSound = (fromUser) => {
+    if (!introAudio) return Promise.resolve(false);
+    window.clearInterval(fadeTimer);
+    introAudio.volume = 0.8;
+    /* 영상과 이야기가 이미 지나간 만큼 앞으로 옮겨서 틀어요 */
+    if (fromUser) introAudio.currentTime = Math.min((Date.now() - introStart) / 1000, 24);
+    return introAudio.play().then(() => { setSoundUi(true); return true; }).catch(() => { setSoundUi(false); return false; });
+  };
+  const fadeOutSound = () => {
+    if (!introAudio || introAudio.paused) return;
+    window.clearInterval(fadeTimer);
+    /* 아이폰은 음량을 바꿀 수 없어서, 정해진 횟수가 지나면 그냥 멈춰요 */
+    let steps = 12;
+    fadeTimer = window.setInterval(() => {
+      steps -= 1;
+      try { introAudio.volume = Math.max(0, introAudio.volume - 0.07); } catch { /* 음량 조절이 안 되는 기기 */ }
+      if (steps <= 0) { window.clearInterval(fadeTimer); introAudio.pause(); }
+    }, 80);
+  };
+  if (soundBtn && introAudio) {
+    soundBtn.addEventListener('click', () => {
+      if (!introAudio.paused) { introAudio.pause(); setSoundUi(false); try { localStorage.setItem('starmap-sound', 'off'); } catch { /* 저장 못 해도 괜찮아요 */ } return; }
+      try { localStorage.setItem('starmap-sound', 'on'); } catch { /* 저장 못 해도 괜찮아요 */ }
+      playSound(true);
+    });
+  }
+
   const finishIntro = () => {
     if (cinematicIntro.hidden || cinematicIntro.classList.contains('is-exiting')) return;
     window.clearTimeout(introTimer);
     introVideo.pause();
+    fadeOutSound();
     cinematicIntro.classList.add('is-exiting');
     document.removeEventListener('keydown', handleIntroKeydown);
     window.setTimeout(() => {
@@ -101,6 +140,10 @@ if (cinematicIntro && introSkip && introVideo) {
     }, { once: true });
     introSkip.focus();
     startIntroVideo();
+    /* 전에 소리를 꺼 두지 않았다면 소리와 함께 시작해 봐요. 브라우저가 막으면 버튼만 보여요 */
+    let pref = null;
+    try { pref = localStorage.getItem('starmap-sound'); } catch { /* 넘어가요 */ }
+    if (pref !== 'off') playSound(false);
   }
 }
 
