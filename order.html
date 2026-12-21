@@ -137,8 +137,12 @@
             <h2>신청서가 잘 도착했어요</h2>
             <p>주문번호 <b id="order-no"></b> · 이 번호를 메모해 두세요.</p>
             <div class="pay-box" id="pay-box">
-              <p>아래 버튼으로 <b id="pay-price"></b>을 결제해 주세요. 결제할 때 <b>이름과 연락처를 신청서와 같게</b> 적어 주시면 주문을 빨리 찾을 수 있어요.</p>
-              <a class="button button-gold button-block" id="pay-link" target="_blank" rel="noopener">결제하기</a>
+              <ol class="pay-steps">
+                <li>아래 <b>결제하러 가기</b>를 누르면 페이앱 결제 화면이 새 창으로 열려요.</li>
+                <li>금액 선택지에서 신청한 상품 금액 <b id="pay-price"></b>을 골라요.</li>
+                <li>이름과 연락처를 <b>신청서와 같게</b> 적고 결제해요. 그래야 주문을 빨리 찾을 수 있어요.</li>
+              </ol>
+              <a class="button button-gold button-block" id="pay-link" target="_blank" rel="noopener">결제하러 가기</a>
             </div>
             <p class="pay-pending" id="pay-pending" hidden>결제 링크는 적어 주신 이메일로 따로 보내 드릴게요.</p>
             <p class="field-hint">결제가 확인되면 <span data-config="deliveryDays"></span>영업일 안에 <b id="done-email"></b>로 리포트를 보내 드려요. 메일이 보이지 않으면 스팸함도 확인해 주세요.</p>
