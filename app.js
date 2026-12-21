@@ -41,7 +41,7 @@ if (cinematicIntro && introSkip && introVideo) {
   let introTimer;
   let storyStarted = false;
   let toQuickStart = false;
-  /* 배경음: 우주로 빨려 들어가는 소리. 기본값은 "켜짐"이에요.
+  /* 배경음: 밝고 신비로운 우주 소리와 방문 손잡이 "달칵". 기본값은 "켜짐"이에요.
      브라우저는 손님이 화면을 처음 누르기 전에는 소리를 막아서, 막히면 첫 터치·클릭·키 입력 때 바로 틀어요 */
   const introAudio = document.querySelector('#intro-audio');
   const soundBtn = document.querySelector('#intro-sound');
