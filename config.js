@@ -18,7 +18,7 @@ window.STARMAP_CONFIG = {
       id: 'charm',
       name: '내 숨은 매력 리포트',
       short: '숨은 매력',
-      price: null,           // 가격을 정하면 숫자로 바꿔요. 예: 9900
+      price: 9900,           // 원
       pages: '약 11쪽',
       payappUrl: '',
     },
@@ -26,7 +26,7 @@ window.STARMAP_CONFIG = {
       id: 'image',
       name: '내 숨은 이미지 리포트',
       short: '숨은 이미지',
-      price: null,
+      price: 9900,           // 원
       pages: '약 11쪽',
       payappUrl: '',
     },
@@ -34,7 +34,7 @@ window.STARMAP_CONFIG = {
       id: 'flirt',
       name: '숨은 바람기 리포트',
       short: '숨은 바람기',
-      price: null,
+      price: 9900,           // 원
       pages: '약 10쪽',
       payappUrl: '',
       target: true,          // 나 또는 상대방의 사주로 풀어요
@@ -43,7 +43,7 @@ window.STARMAP_CONFIG = {
       id: 'mbti',
       name: '나의 진짜 MBTI 리포트',
       short: '진짜 MBTI',
-      price: null,
+      price: 12900,          // 원
       pages: '약 12쪽',
       payappUrl: '',
       needsMbti: true,       // 지금 알고 있는 MBTI가 꼭 필요해요
