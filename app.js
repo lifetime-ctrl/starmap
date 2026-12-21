@@ -83,9 +83,19 @@ if (cinematicIntro && introSkip && introVideo) {
 const buyButton = document.querySelector('#buy-report');
 const buyNote = document.querySelector('#buy-note');
 
-if (buyButton && window.StarmapSite && !window.StarmapSite.acceptsOrders()) {
-  buyButton.textContent = '리포트 신청 오픈 준비 중';
-  if (buyNote) buyNote.textContent = '곧 신청을 받아요. 지금은 무료 풀이를 먼저 받아 보세요.';
+if (window.StarmapSite) {
+  const site = window.StarmapSite;
+  const open = site.acceptsOrders();
+  if (buyButton && !open) {
+    buyButton.textContent = '리포트 신청 오픈 준비 중';
+    if (buyNote) buyNote.textContent = '곧 신청을 받아요. 지금은 무료 풀이를 먼저 받아 보세요.';
+  }
+  /* 숨은 나 리포트: 가격이 비어 있거나 신청서가 닫혀 있으면 "준비 중" */
+  document.querySelectorAll('.sig-card [data-buy]').forEach((a) => {
+    const id = new URL(a.href, location.href).searchParams.get('product');
+    const p = site.findProduct(id);
+    if (!open || !p || !p.price) a.textContent = '오픈 준비 중';
+  });
 }
 
 /* ---------- 서월과의 대화 (무료 풀이 입력) ---------- */

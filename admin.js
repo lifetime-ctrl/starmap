@@ -12,12 +12,20 @@
   let saju = null;
   let facts = '';
 
+  /* 상품: 이름과 가격은 config.js, 표지 영문 문구는 여기서 정해요 */
+  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI' };
+  const PRODUCTS = ((window.STARMAP_CONFIG || {}).products || [{ id: 'life', name: '서월의 인생 지도 리포트' }]);
+  PRODUCTS.forEach((p) => {
+    const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; $('f-product').appendChild(o);
+  });
+  const productOf = (id) => PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
+
   /* 비밀번호는 이 탭에만 둬요 */
   $('pw').value = sessionStorage.getItem('starmap-admin-pw') || '';
   $('pw').addEventListener('input', () => sessionStorage.setItem('starmap-admin-pw', $('pw').value));
 
   /* 주문과 초안은 이 브라우저에만 저장돼요 */
-  const fields = ['name', 'gender', 'date', 'cal', 'leap', 'time', 'mbti', 'year', 'worry'];
+  const fields = ['product', 'target', 'partner', 'name', 'gender', 'date', 'cal', 'leap', 'time', 'mbti', 'year', 'worry'];
   const readForm = () => Object.fromEntries(fields.map((k) => {
     const node = $(`f-${k}`);
     return [k, node.type === 'checkbox' ? node.checked : node.value.trim()];
@@ -39,6 +47,19 @@
   const syncLeap = () => { $('leap-wrap').hidden = $('f-cal').value !== '음력'; };
   syncLeap();
   $('f-cal').addEventListener('change', syncLeap);
+  const partnerMode = () => $('f-product').value === 'flirt' && $('f-target').value === '상대방';
+  const syncProduct = () => {
+    const flirt = $('f-product').value === 'flirt';
+    $('target-wrap').hidden = !flirt;
+    $('partner-wrap').hidden = !partnerMode();
+    $('target-hint').hidden = !partnerMode();
+    $('mbti-label').textContent = $('f-product').value === 'mbti' ? '손님이 알고 있는 MBTI (꼭 넣기)' : 'MBTI (모르면 비워 두기)';
+  };
+  if (!PRODUCTS.some((p) => p.id === $('f-product').value)) $('f-product').value = PRODUCTS[0].id;
+  if (!$('f-target').value) $('f-target').value = '나';
+  syncProduct();
+  $('f-product').addEventListener('change', syncProduct);
+  $('f-target').addEventListener('change', syncProduct);
   document.querySelectorAll('.card input, .card select, .card textarea').forEach((n) => n.addEventListener('change', save));
   $('draft').addEventListener('input', save);
 
@@ -47,6 +68,7 @@
     localStorage.removeItem(STORE);
     fields.forEach((k) => { const n = $(`f-${k}`); if (n.type === 'checkbox') n.checked = false; else n.value = ''; });
     $('f-gender').value = '여성'; $('f-cal').value = '양력'; $('f-year').value = defaultYear;
+    $('f-product').value = PRODUCTS[0].id; $('f-target').value = '나'; syncProduct();
     $('draft').value = ''; saju = null; facts = '';
     $('chart-card').hidden = true; $('draft-card').hidden = true; syncLeap();
   });
@@ -60,6 +82,9 @@
     const dm = s.pillars.day.gan.hanja;
     const gods = S.tenGodsOf(s);
     const lines = [];
+    const partner = f.product === 'flirt' && f.target === '상대방';
+    lines.push(`리포트: ${productOf(f.product).name}`);
+    lines.push(`이 원국의 주인: ${partner ? `상대방 (${f.partner || '상대방'})` : '손님 본인'}`);
     const basis = f.cal === '음력' ? `음력 ${f.leap ? '윤달 ' : ''}${f.date} → 양력 ${s.solar.text}` : `양력 ${s.solar.text}`;
     lines.push(`계산 기준: ${basis}, ${s.timeKnown ? `태어난 시각 ${f.time} (서울)` : '태어난 시간 모름 (시주 없음)'}`);
     lines.push('계산 방식: 년주·월주는 절입 시각 기준, 일주·시주는 서울 경도(자시 23:30 시작) 기준, 옛 서머타임 반영');
@@ -124,6 +149,7 @@
     try {
       if (!f.date) throw new Error('생년월일을 넣어 주세요.');
       if (f.mbti && !/^[EI][NS][TF][JP]$/i.test(f.mbti)) throw new Error('MBTI는 INFJ처럼 네 글자로 넣어 주세요.');
+      if (f.product === 'mbti' && !f.mbti) throw new Error('진짜 MBTI 리포트는 손님이 알고 있는 MBTI를 꼭 넣어야 해요.');
       saju = S.compute({ date: f.date, calendar: f.cal, leap: f.cal === '음력' && f.leap, time: f.time || null, gender: f.gender });
     } catch (err) {
       saju = null;
@@ -154,7 +180,12 @@
       const res = await fetch('/api/draft', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${pw}` },
-        body: JSON.stringify({ customer: { name: f.name, gender: f.gender, mbti: f.mbti.toUpperCase(), worry: f.worry }, chart: facts }),
+        body: JSON.stringify({
+          product: f.product,
+          target: f.product === 'flirt' ? f.target : '나',
+          customer: { name: f.name, partner: f.partner, gender: f.gender, mbti: f.mbti.toUpperCase(), worry: f.worry },
+          chart: facts,
+        }),
       });
       if (!res.ok || !res.body) {
         let msg = `요청이 실패했어요 (${res.status}).`;
@@ -202,7 +233,7 @@
     const flushList = () => { if (list) { out.push(`<ul>${list.map((li) => `<li>${inline(li)}</li>`).join('')}</ul>`); list = null; } };
     md.replace(/\r/g, '').split('\n').forEach((raw) => {
       const line = raw.trimEnd();
-      if (/^#{1,3}\s+/.test(line)) { flushPara(); flushList(); out.push(`<h2>${inline(line.replace(/^#{1,3}\s+/, ''))}</h2>`); }
+      if (/^#{3,}\s+/.test(line)) { flushPara(); flushList(); out.push(`<h3>${inline(line.replace(/^#{3,}\s+/, ''))}</h3>`); }
       else if (/^[-*]\s+/.test(line)) { flushPara(); (list = list || []).push(line.replace(/^[-*]\s+/, '')); }
       else if (!line.trim()) { flushPara(); flushList(); }
       else { flushList(); para.push(line); }
@@ -210,33 +241,87 @@
     flushPara(); flushList();
     return out.join('\n');
   };
+  /* '## 제목' 하나가 한 쪽(챕터)이 돼요 */
+  const chapters = (md) => {
+    const list = [];
+    let cur = null;
+    md.replace(/\r/g, '').split('\n').forEach((line) => {
+      const m = /^#{1,2}\s+(.+)$/.exec(line.trim());
+      if (m) { cur = { title: m[1].trim(), lines: [] }; list.push(cur); return; }
+      if (!cur) { if (!line.trim()) return; cur = { title: '', lines: [] }; list.push(cur); }
+      cur.lines.push(line);
+    });
+    return list.filter((c) => c.title || c.lines.join('').trim());
+  };
+  const STARS = '<span class="stars" aria-hidden="true"></span>';
+  const num = (i) => String(i + 1).padStart(2, '0');
+
+  const buildPaper = (f, body) => {
+    const p = productOf(f.product);
+    const partner = f.product === 'flirt' && f.target === '상대방';
+    const name = f.name || '손님';
+    const subject = partner ? (f.partner || '상대방') : name;
+    const basis = f.cal === '음력' ? `음력 ${f.leap ? '윤달 ' : ''}${f.date}` : `양력 ${f.date}`;
+    const chs = chapters(body);
+    const chapterHtml = chs.map((c, i) => {
+      const letter = /편지/.test(c.title);
+      return `<section class="chapter${letter ? ' letter' : ''}">
+        <header class="ch-head">${STARS}
+          <p class="ch-no">${letter ? 'A LETTER FROM SEOWOL' : `CHAPTER ${num(i)}`}</p>
+          <h2>${inline(c.title)}</h2>
+          <p class="ornament" aria-hidden="true"><span></span>✦<span></span></p>
+        </header>
+        <div class="ch-body">${markdown(c.lines.join('\n'))}</div>
+        ${letter ? '<p class="sign"><img src="assets/seowol.jpg" alt="">별빛 아래에서, 서월</p>' : ''}
+      </section>`;
+    }).join('');
+    const toc = chs.map((c, i) => `<li><span>${/편지/.test(c.title) ? '✦' : num(i)}</span>${inline(c.title)}</li>`).join('');
+    return `
+      <section class="cover">${STARS}
+        <div class="cover-frame">
+          <p class="brand">별의지도 · STAR MAP</p>
+          <div class="halo"><img src="assets/seowol.jpg" alt=""></div>
+          <p class="kicker">${esc(KICKER[p.id] || 'STAR MAP REPORT')}</p>
+          <h1>${esc(p.name)}</h1>
+          <p class="ornament" aria-hidden="true"><span></span>✦<span></span></p>
+          <p class="for">${esc(name)} 님을 위한 기록</p>
+          ${partner ? `<p class="meta">풀이한 사주: ${esc(subject)} 님</p>` : ''}
+          <p class="meta">${esc(basis)}${f.time ? ` ${esc(f.time)}` : ' · 태어난 시간 모름'} · ${esc(f.gender)}${f.mbti ? ` · ${esc(f.mbti.toUpperCase())}` : ''}</p>
+          <p class="cover-foot">서월이 별빛 아래에서 읽은 ${esc(subject)} 님의 지도</p>
+        </div>
+      </section>
+      <section class="chapter prologue">
+        <header class="ch-head">${STARS}
+          <p class="ch-no">PROLOGUE</p>
+          <h2>이렇게 계산했어요</h2>
+          <p class="ornament" aria-hidden="true"><span></span>✦<span></span></p>
+        </header>
+        <div class="ch-body">
+          ${chartTable(saju)}
+          <p class="small">년주·월주는 절기가 바뀌는 시각, 일주·시주는 서울의 실제 해 시간(자시는 밤 11시 30분부터)으로 계산했어요. 옛 서머타임 기간도 반영했어요.</p>
+          ${saju.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
+          ${f.worry ? `<blockquote class="worry"><span>적어 주신 이야기</span>“${esc(f.worry)}”</blockquote>` : ''}
+          <div class="toc"><p class="toc-title">이 리포트에 담긴 이야기</p><ol>${toc}</ol></div>
+        </div>
+      </section>
+      ${chapterHtml}
+      <section class="back">${STARS}
+        <div class="cover-frame">
+          <p class="brand">별의지도 · STAR MAP</p>
+          <p class="back-line">별과 오행의 흐름을 기록하고,<br>당신만의 인생 지도를 함께 살펴봅니다.</p>
+          <p class="back-fine">이 리포트는 사주 명리의 해석을 바탕으로 한 참고 자료예요. 미래나 특정 결과를 보장하지 않으며, 삶의 선택은 언제나 ${esc(name)} 님의 몫이에요.</p>
+        </div>
+      </section>`;
+  };
 
   $('btn-print').addEventListener('click', () => {
     if (!saju) return;
     const f = readForm();
     const body = $('draft').value.trim();
     if (!body) { $('draft-status').textContent = '초안이 비어 있어요.'; return; }
-    const name = f.name || '손님';
-    const basis = f.cal === '음력' ? `음력 ${f.leap ? '윤달 ' : ''}${f.date}` : `양력 ${f.date}`;
-    $('paper').innerHTML = `
-      <section class="cover">
-        <img src="assets/seowol.jpg" alt="">
-        <p class="brand">별의지도 STAR MAP</p>
-        <h1>서월의 인생 지도 리포트</h1>
-        <p class="for">${esc(name)} 님을 위한 지도</p>
-        <p class="meta">${esc(basis)}${f.time ? ` ${esc(f.time)}` : ' · 태어난 시간 모름'} · ${esc(f.gender)}${f.mbti ? ` · ${esc(f.mbti.toUpperCase())}` : ''}</p>
-      </section>
-      <section class="sheet">
-        <h2>이렇게 계산했어요</h2>
-        ${chartTable(saju)}
-        <p class="small">년주·월주는 절기가 바뀌는 시각, 일주·시주는 서울의 실제 해 시간(자시는 밤 11시 30분부터)으로 계산했어요. 옛 서머타임 기간도 반영했어요.</p>
-        ${saju.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
-        ${f.worry ? `<p class="worry">적어 주신 고민: “${esc(f.worry)}”</p>` : ''}
-      </section>
-      <section class="sheet body">${markdown(body)}</section>
-      <p class="foot">이 리포트는 사주 명리의 해석을 바탕으로 한 참고 자료예요. 삶의 선택은 언제나 ${esc(name)} 님의 몫이에요.</p>`;
+    $('paper').innerHTML = buildPaper(f, body);
     const title = document.title;
-    document.title = `서월의 인생 지도 리포트 - ${name}`;
+    document.title = `${productOf(f.product).name} - ${f.name || '손님'}`;
     window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
     window.print();
   });

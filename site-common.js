@@ -1,14 +1,18 @@
 /* 모든 페이지 공통: 가격, 사업자 정보, 약관 빈칸을 config.js 값으로 채워요 */
 (function () {
   const C = window.STARMAP_CONFIG || {};
-  const P = C.product || {};
+  const PRODUCTS = Array.isArray(C.products) ? C.products : [];
+  const P = PRODUCTS[0] || {};
   const B = C.business || {};
   const won = (n) => `${Number(n).toLocaleString('ko-KR')}원`;
   const BLANK = '등록 후 기재';
+  const SOON = '가격 준비 중';
+  const priceText = (p) => (p && p.price ? won(p.price) : SOON);
+  const findProduct = (id) => PRODUCTS.find((p) => p.id === id) || null;
 
   const values = {
-    price: P.price ? won(P.price) : '',
-    deliveryDays: P.deliveryDays ? String(P.deliveryDays) : '',
+    price: priceText(P),
+    deliveryDays: C.deliveryDays ? String(C.deliveryDays) : '',
     pages: P.pages || '',
     productName: P.name || '',
     tradeName: B.tradeName || BLANK,
@@ -21,6 +25,13 @@
     privacyOfficer: B.privacyOfficer || BLANK,
     policyDate: C.policyDate || BLANK,
   };
+
+  /* 상품별 가격: data-product-price="charm" 처럼 상품 id를 적어요 */
+  document.querySelectorAll('[data-product-price]').forEach((el) => {
+    const p = findProduct(el.dataset.productPrice);
+    el.textContent = priceText(p);
+    el.classList.toggle('is-blank', !(p && p.price));
+  });
 
   document.querySelectorAll('[data-config]').forEach((el) => {
     const v = values[el.dataset.config];
@@ -37,9 +48,10 @@
   const year = document.querySelector('#current-year');
   if (year) year.textContent = String(new Date().getFullYear());
 
+  const https = (u) => (/^https:\/\//.test(u || '') ? u : '');
   window.StarmapSite = {
-    values, won,
+    values, won, products: PRODUCTS, findProduct, priceText,
     acceptsOrders: () => Boolean(C.web3formsKey),
-    payUrl: () => (/^https:\/\//.test(C.payappUrl || '') ? C.payappUrl : ''),
+    payUrl: (p) => https(p && p.payappUrl) || https(C.payappUrl),
   };
 })();
