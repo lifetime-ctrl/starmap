@@ -340,6 +340,26 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .product-list li { counter-increment: toc; grid-template-columns: 26px 128px 1fr; }
 .product-list li:before { content: counter(toc, decimal-leading-zero); color: var(--gold); font-family: var(--latin); font-weight: 600; }
 
+/* ---------- 숨은 나 리포트 ---------- */
+.signature { position: relative; }
+.signature:before { content: ""; position: absolute; inset: 10% 0 auto; height: 60%; background: radial-gradient(60% 50% at 50% 50%, rgba(125, 108, 208, .14), transparent 70%); pointer-events: none; }
+.sig-grid { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.sig-card { position: relative; display: flex; flex-direction: column; padding: 32px 30px 26px; border: 1px solid var(--line-gold); border-radius: 24px; background: linear-gradient(160deg, rgba(58, 47, 120, .38), rgba(12, 19, 40, .92) 55%); box-shadow: 0 24px 70px rgba(0, 0, 0, .3); overflow: hidden; transition: transform .25s, border-color .25s; }
+.sig-card:after { content: ""; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(241, 226, 184, .18), transparent 70%); pointer-events: none; }
+.sig-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+.sig-icon { display: grid; place-items: center; width: 50px; height: 50px; margin-bottom: 16px; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold-bright); font-size: 22px; box-shadow: 0 0 24px rgba(216, 191, 138, .25); }
+.sig-tag { margin: 0 0 6px; color: var(--gold); font-family: var(--latin); font-size: 13px; font-weight: 600; letter-spacing: .24em; }
+.sig-card h3 { margin: 0 0 10px; font-size: 23px; }
+.sig-desc { margin: 0 0 16px; color: var(--text); font-size: 15px; }
+.sig-list { list-style: none; margin: 0 0 22px; padding: 0; }
+.sig-list li { position: relative; padding: 7px 0 7px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.sig-list li:before { content: "✦"; position: absolute; left: 0; top: 7px; color: var(--gold); font-size: 12px; }
+.sig-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.sig-price { font-family: var(--serif); font-size: 22px; color: var(--gold-bright); }
+.sig-price.is-blank { font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--faint); padding: 4px 12px; border: 1px dashed var(--line-gold); border-radius: 8px; }
+.sig-fine { position: relative; margin: 22px 0 0; color: var(--faint); font-size: 13px; text-align: center; }
+@media (max-width: 820px) { .sig-grid { grid-template-columns: 1fr; } .sig-card { padding: 28px 22px 22px; } }
+
 /* ---------- 곧 열리는 깊은 풀이 ---------- */
 .deeper-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .deeper-card { position: relative; padding: 28px 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); transition: border-color .25s, transform .25s; }
@@ -526,6 +546,18 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .agree .check b { color: var(--gold-bright); font-weight: 600; }
 .field-hint { margin: -4px 0 10px; color: var(--faint); font-size: 13px; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.product-pick { display: grid; gap: 10px; }
+.pick-card { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 14px 18px; border: 1px solid rgba(201, 209, 222, .22); border-radius: 14px; background: rgba(7, 12, 26, .5); cursor: pointer; transition: border-color .2s, background .2s; }
+.pick-card input { position: absolute; opacity: 0; pointer-events: none; }
+.pick-card:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pick-card.is-on { border-color: var(--gold); background: rgba(216, 191, 138, .09); }
+.pick-name { color: var(--white); font-weight: 600; }
+.pick-meta { color: var(--gold-bright); font-size: 14px; }
+.pick-card.is-soon .pick-meta { color: var(--faint); }
+.target-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 16px; }
+.target-pick .check-inline { margin-bottom: 0; }
+.field-label { flex-basis: 100%; margin: 0; color: var(--white); font-weight: 500; }
+.field-label em { margin-left: 6px; color: var(--gold); font-size: 12px; font-style: normal; }
 .order-total { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 4px 16px; }
 .order-total span { color: var(--muted); }
 .order-total strong { font-family: var(--serif); font-size: 28px; color: var(--gold-bright); }

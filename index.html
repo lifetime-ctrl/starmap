@@ -112,6 +112,7 @@
         <nav class="primary-nav" id="primary-nav" aria-label="주요 메뉴">
           <a href="#story">별의지도 이야기</a>
           <a href="#report">서월의 리포트</a>
+          <a href="#signature">숨은 나 리포트</a>
           <a href="#services">살펴보는 흐름</a>
           <a href="#process">이용 방법</a>
           <a href="#faq">자주 묻는 질문</a>
@@ -194,6 +195,8 @@
           <h2 id="worry-title">요즘 어떤 흐름이 궁금하세요?</h2>
           <div class="worry-chips">
             <a class="chip chip-live" href="#report"><span>✦</span>내 인생 전반의 흐름<small>지금 열림</small></a>
+            <a class="chip chip-live" href="#signature"><span>✧</span>내 숨은 매력<small>새로 열림</small></a>
+            <a class="chip chip-live" href="#signature"><span>◐</span>나의 진짜 MBTI<small>새로 열림</small></a>
             <a class="chip" href="#deeper"><span>☯</span>궁합<small>준비 중</small></a>
             <a class="chip" href="#deeper"><span>♡</span>연애<small>준비 중</small></a>
             <a class="chip" href="#deeper"><span>◇</span>금전<small>준비 중</small></a>
@@ -228,7 +231,7 @@
             <aside class="product-card" id="product-card" aria-labelledby="product-name">
               <p class="product-tag">PAID REPORT · PDF</p>
               <h3 id="product-name">서월의 인생 지도 리포트</h3>
-              <p class="product-desc">정통 사주로 인생 전반을 살피고, 적어 주신 고민에 대한 답을 담아 드리는 종합 사주 리포트예요. PDF 10~12쪽.</p>
+              <p class="product-desc">정통 사주로 인생 전반을 살피고, 적어 주신 고민에 대한 답을 담아 드리는 종합 사주 리포트예요. 주제마다 한 쪽씩, PDF 약 13쪽.</p>
               <ol class="product-list">
                 <li><b>이렇게 계산했어요</b><span>사주 원국 8글자 표와 계산 기준</span></li>
                 <li><b>인생 전반의 흐름</b><span>원국과 대운으로 본 큰 그림</span></li>
@@ -244,14 +247,91 @@
               <div class="product-price">
                 <span>리포트 가격</span>
                 <!-- 가격은 config.js 의 product.price 에서 바꿔요 -->
-                <strong id="report-price" data-config="price">14,900원</strong>
+                <strong id="report-price" data-product-price="life">14,900원</strong>
               </div>
               <!-- 결제 링크는 config.js 의 payappUrl 에 넣어요. 이 버튼은 신청서(order.html)로 가요. -->
-                            <a class="button button-gold button-block" id="buy-report" href="order.html">리포트 신청하기</a>
+                            <a class="button button-gold button-block" id="buy-report" href="order.html?product=life" data-buy>리포트 신청하기</a>
               <p class="buy-note" id="buy-note">결제 확인 후 <span data-config="deliveryDays">3</span>영업일 안에 이메일로 PDF를 보내 드려요.</p>
               <p class="product-fine">모든 풀이는 자기 이해와 재미를 위한 참고 자료예요. 건강, 투자, 법률 판단은 다루지 않아요.</p>
             </aside>
           </div>
+        </div>
+      </section>
+
+
+      <!-- 별의지도에만 있는 풀이: 숨은 나 리포트 -->
+      <section class="signature section" id="signature" aria-labelledby="signature-title">
+        <div class="wrap">
+          <header class="section-head section-head-split">
+            <div>
+              <p class="kicker"><span class="kicker-rule"></span>ONLY AT STAR MAP</p>
+              <h2 id="signature-title">아무도 말해 주지 않은<br><em>숨은 나</em>를 읽는 리포트</h2>
+            </div>
+            <p class="section-lead">사주 원국에 숨어 있는 매력, 이미지, 마음의 흔들림, 그리고 진짜 성격까지.<br>별의지도의 서월만 들려 드리는 풀이예요. 주제마다 한 쪽씩, PDF로 보내 드려요.</p>
+          </header>
+          <div class="sig-grid">
+            <article class="sig-card" id="sig-charm">
+              <span class="sig-icon" aria-hidden="true">✧</span>
+              <p class="sig-tag">HIDDEN CHARM</p>
+              <h3>내 숨은 매력 리포트</h3>
+              <p class="sig-desc">나만 모르고 남들은 이미 느끼고 있는 매력을 원국에서 찾아 드려요.</p>
+              <ul class="sig-list">
+                <li>타고난 매력의 뿌리와 나도 모르는 매력</li>
+                <li>사람들이 끌리는 순간과 매력을 가리는 습관</li>
+                <li>매력이 피어나는 해와 달</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="charm">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=charm" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card" id="sig-image">
+              <span class="sig-icon" aria-hidden="true">◐</span>
+              <p class="sig-tag">HIDDEN IMAGE</p>
+              <h3>내 숨은 이미지 리포트</h3>
+              <p class="sig-desc">내가 아는 나와 남들이 보는 나, 그 사이의 이미지를 읽어요.</p>
+              <ul class="sig-list">
+                <li>첫인상의 분위기와 남들이 보는 나</li>
+                <li>일할 때, 연애할 때, 친구 사이의 이미지</li>
+                <li>오행으로 본 어울리는 색과 스타일</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="image">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=image" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card" id="sig-flirt">
+              <span class="sig-icon" aria-hidden="true">☾</span>
+              <p class="sig-tag">HIDDEN DESIRE</p>
+              <h3>숨은 바람기 리포트</h3>
+              <p class="sig-desc">나 또는 상대방의 사주로, 마음이 흔들리는 기질과 그 시기를 살펴요.</p>
+              <ul class="sig-list">
+                <li>끌림의 기질과 마음이 흔들리는 순간</li>
+                <li>흔들림이 커지는 시기</li>
+                <li>관계를 단단하게 지키는 방법</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="flirt">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=flirt" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card" id="sig-mbti">
+              <span class="sig-icon" aria-hidden="true">✦</span>
+              <p class="sig-tag">REAL MBTI</p>
+              <h3>나의 진짜 MBTI 리포트</h3>
+              <p class="sig-desc">되고 싶은 나로 고른 MBTI와, 사주가 말하는 진짜 MBTI를 나란히 놓아요.</p>
+              <ul class="sig-list">
+                <li>E·I, S·N, T·F, J·P 네 갈래를 원국으로 다시 읽기</li>
+                <li>서월이 찾은 진짜 MBTI 네 글자</li>
+                <li>두 MBTI 사이의 나를 잘 쓰는 법</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="mbti">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=mbti" data-buy>신청하기</a>
+              </div>
+            </article>
+          </div>
+          <p class="sig-fine">숨은 바람기 리포트는 기질과 경향에 대한 해석일 뿐, 누군가의 행동을 판단하는 근거가 아니에요. 진짜 MBTI는 사주를 MBTI의 네 갈래에 비춰 본 별의지도만의 해석이에요.</p>
         </div>
       </section>
 

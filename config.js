@@ -3,17 +3,58 @@
    여기 빈칸("")만 채우면 홈페이지 전체(가격, 신청서, 결제 버튼, 하단 사업자 정보, 약관)에 반영돼요.
    ========================================================== */
 window.STARMAP_CONFIG = {
-  product: {
-    name: '서월의 인생 지도 리포트',
-    price: 14900,            // 원
-    deliveryDays: 3,         // 결제 확인 후 영업일
-    pages: '10~12쪽',
-  },
+  /* 상품 목록: 가격(price)이 비어 있으면(null) 홈과 신청서에 "가격 준비 중"으로 보이고 신청을 받지 않아요.
+     payappUrl 은 상품마다 결제 링크가 다를 때 넣어요. 비어 있으면 아래 공통 payappUrl 을 써요. */
+  products: [
+    {
+      id: 'life',
+      name: '서월의 인생 지도 리포트',
+      short: '인생 지도',
+      price: 14900,          // 원
+      pages: '약 13쪽',
+      payappUrl: '',
+    },
+    {
+      id: 'charm',
+      name: '내 숨은 매력 리포트',
+      short: '숨은 매력',
+      price: null,           // 가격을 정하면 숫자로 바꿔요. 예: 9900
+      pages: '약 11쪽',
+      payappUrl: '',
+    },
+    {
+      id: 'image',
+      name: '내 숨은 이미지 리포트',
+      short: '숨은 이미지',
+      price: null,
+      pages: '약 11쪽',
+      payappUrl: '',
+    },
+    {
+      id: 'flirt',
+      name: '숨은 바람기 리포트',
+      short: '숨은 바람기',
+      price: null,
+      pages: '약 10쪽',
+      payappUrl: '',
+      target: true,          // 나 또는 상대방의 사주로 풀어요
+    },
+    {
+      id: 'mbti',
+      name: '나의 진짜 MBTI 리포트',
+      short: '진짜 MBTI',
+      price: null,
+      pages: '약 12쪽',
+      payappUrl: '',
+      needsMbti: true,       // 지금 알고 있는 MBTI가 꼭 필요해요
+    },
+  ],
+  deliveryDays: 3,           // 결제 확인 후 영업일
 
   /* 신청서 메일 받기: web3forms.com 에서 받을 이메일을 넣으면 Access Key가 메일로 와요. 그 키를 붙여 넣어요. */
   web3formsKey: '',
 
-  /* 페이앱 결제 링크: 판매자 심사가 끝나면 받는 결제 링크(https://...)를 붙여 넣어요. */
+  /* 페이앱 공통 결제 링크: 판매자 심사가 끝나면 받는 결제 링크(https://...)를 붙여 넣어요. 상품마다 금액이 다르면 위 상품별 payappUrl 을 채워요. */
   payappUrl: '',
 
   /* 사업자 정보: 사업자등록증이 나오면 채워요. 빈칸은 화면에 "등록 후 기재"로 보여요. */

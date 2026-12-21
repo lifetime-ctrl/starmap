@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#070c1a">
-    <meta name="description" content="서월의 인생 지도 리포트 신청서">
+    <meta name="description" content="별의지도 리포트 신청서">
     <title>리포트 신청 | 별의지도</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,8 +31,8 @@
         <div class="wrap order-wrap">
           <header class="section-head">
             <p class="kicker"><span class="kicker-rule"></span>ORDER</p>
-            <h1 class="page-title"><span data-config="productName"></span> 신청</h1>
-            <p class="section-lead">신청서를 보내고 결제하면, 결제 확인 후 <b><span data-config="deliveryDays"></span>영업일 안에</b> 이메일로 PDF(<span data-config="pages"></span>)를 보내 드려요.</p>
+            <h1 class="page-title"><span id="order-product-name">리포트</span> 신청</h1>
+            <p class="section-lead">신청서를 보내고 결제하면, 결제 확인 후 <b><span data-config="deliveryDays"></span>영업일 안에</b> 이메일로 PDF(<span id="order-product-pages"></span>)를 보내 드려요.</p>
           </header>
 
           <div class="order-closed" id="order-closed" hidden>
@@ -42,6 +42,16 @@
           </div>
 
           <form class="order-form" id="order-form" novalidate>
+            <fieldset>
+              <legend>00 · 리포트 고르기</legend>
+              <div class="product-pick" id="product-pick" role="radiogroup" aria-label="리포트 고르기"></div>
+              <div class="target-pick" id="target-pick" hidden>
+                <p class="field-label">누구의 바람기를 볼까요? <em>필수</em></p>
+                <label class="check check-inline"><input type="radio" name="target" value="나" checked> 나</label>
+                <label class="check check-inline"><input type="radio" name="target" value="상대방"> 상대방</label>
+              </div>
+            </fieldset>
+
             <fieldset>
               <legend>01 · 받는 분</legend>
               <label class="field"><span>이름 또는 닉네임 <em>필수</em></span>
@@ -53,7 +63,12 @@
             </fieldset>
 
             <fieldset>
-              <legend>02 · 태어난 순간</legend>
+              <legend id="birth-legend">02 · 태어난 순간</legend>
+              <div id="partner-wrap" hidden>
+                <label class="field"><span>상대방 이름 또는 닉네임 <em>필수</em></span>
+                  <input name="partner_name" maxlength="30"></label>
+                <p class="field-hint">아래에는 <b>상대방</b>이 태어난 날과 시간을 적어 주세요.</p>
+              </div>
               <div class="field-row">
                 <label class="field"><span>생년월일 <em>필수</em></span>
                   <input name="birth_date" type="date" min="1930-01-01" max="2030-12-31" required></label>
@@ -69,7 +84,7 @@
               <div class="field-row">
                 <label class="field"><span>성별 <em>필수</em></span>
                   <select name="gender" required><option value="">선택해 주세요</option><option>여성</option><option>남성</option></select></label>
-                <label class="field"><span>MBTI</span>
+                <label class="field"><span id="mbti-label">MBTI</span>
                   <select name="mbti"><option>모름</option></select></label>
               </div>
               <p class="field-hint">성별은 10년마다 바뀌는 큰 흐름(대운)의 방향을 계산하는 데만 써요. 태어난 시간을 모르면 시주 없이 풀어 드려요.</p>
@@ -77,7 +92,7 @@
 
             <fieldset>
               <legend>03 · 서월에게 묻고 싶은 고민</legend>
-              <label class="field"><span>요즘 가장 큰 고민을 적어 주세요 <em>필수</em></span>
+              <label class="field"><span><span id="worry-label">요즘 가장 큰 고민을 적어 주세요</span> <em id="worry-required">필수</em></span>
                 <textarea name="worry" rows="6" maxlength="500" required placeholder="예: 지금 하는 일을 계속해도 될지, 올해 이직해도 괜찮을지 궁금해요."></textarea></label>
               <p class="field-hint"><span id="worry-count">0</span> / 500자 · 건강, 투자, 법률 판단은 다루지 않아요.</p>
             </fieldset>
@@ -86,11 +101,12 @@
               <legend>04 · 확인해 주세요</legend>
               <label class="check"><input type="checkbox" name="agree_privacy" required> <span><b>[필수]</b> 개인정보 수집·이용에 동의해요. 수집 항목: 이름(닉네임), 이메일, 생년월일·양음력·태어난 시간, 성별, MBTI, 고민 내용 / 목적: 리포트 작성과 발송, 문의 응대 / 보유: 발송 후 90일 뒤 파기(거래 기록은 법에 따라 5년). <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
               <label class="check"><input type="checkbox" name="agree_custom" required> <span><b>[필수]</b> 이 리포트는 제 정보로 개별 작성되는 상품이라, <b>작성을 시작한 뒤에는 단순 변심으로 취소·환불할 수 없음</b>을 확인했어요. <a href="refund.html" target="_blank" rel="noopener">환불 규정</a></span></label>
+              <label class="check" id="partner-agree-wrap" hidden><input type="checkbox" name="agree_partner"> <span><b>[필수]</b> 상대방의 정보는 이 리포트를 받는 데에만 쓰고, 리포트 내용이 상대방을 판단하는 증거가 아니라 <b>기질과 경향에 대한 해석</b>이라는 점을 이해했어요.</span></label>
               <label class="check"><input type="checkbox" name="agree_terms" required> <span><b>[필수]</b> <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의하고, 만 14세 이상이에요.</span></label>
             </fieldset>
 
             <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="order-total"><span>결제 금액</span><strong data-config="price"></strong></div>
+            <div class="order-total"><span>결제 금액</span><strong id="order-price"></strong></div>
             <button class="button button-gold button-block" type="submit" id="order-submit">신청서 보내고 결제하기</button>
             <p class="form-error" id="form-error" role="alert"></p>
           </form>
@@ -100,7 +116,7 @@
             <h2>신청서가 잘 도착했어요</h2>
             <p>주문번호 <b id="order-no"></b> · 이 번호를 메모해 두세요.</p>
             <div class="pay-box" id="pay-box">
-              <p>아래 버튼으로 <b data-config="price"></b>을 결제해 주세요. 결제할 때 <b>이름과 연락처를 신청서와 같게</b> 적어 주시면 주문을 빨리 찾을 수 있어요.</p>
+              <p>아래 버튼으로 <b id="pay-price"></b>을 결제해 주세요. 결제할 때 <b>이름과 연락처를 신청서와 같게</b> 적어 주시면 주문을 빨리 찾을 수 있어요.</p>
               <a class="button button-gold button-block" id="pay-link" target="_blank" rel="noopener">결제하기</a>
             </div>
             <p class="pay-pending" id="pay-pending" hidden>결제 링크는 적어 주신 이메일로 따로 보내 드릴게요.</p>
