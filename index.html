@@ -29,6 +29,15 @@
         <source src="kling_20261215_VIDEO_어두운_화면에서_밝_3767_0.mp4" type="video/mp4">
       </video>
       <button class="intro-skip" id="intro-skip" type="button">건너뛰기 <span aria-hidden="true">→</span></button>
+      <!-- 영상이 끝나면 서월의 짧은 이야기가 이어지고, 바로 사주 입력으로 넘어가요 -->
+      <div class="intro-story" id="intro-story" aria-live="polite" hidden>
+        <p class="story-line">당신이 태어난 그 순간,<br>하늘은 당신만을 위한 <em>지도</em>를 한 장 그려 두었어요.</p>
+        <p class="story-line">그런데 대부분의 사람은<br>평생 그 지도를 펼쳐 보지 못해요.</p>
+        <p class="story-line">같은 고민 앞에서 자꾸 멈춰 서는 데에도<br>지도에 적힌 이유가 있어요.</p>
+        <p class="story-line">오늘 밤, 제가 그 지도를 펼쳐 드릴게요.<br><b>태어난 날만 알려 주세요.</b></p>
+        <button class="button button-gold story-cta" id="story-cta" type="button">내 지도 펼치기</button>
+        <p class="story-sign">— 별의지도의 해석가, 서월</p>
+      </div>
       <div class="intro-scene">
         <div class="intro-copy">
           <span class="intro-kicker">STAR MAP · THE BEGINNING</span>
@@ -113,6 +122,7 @@
           <a href="#story">별의지도 이야기</a>
           <a href="#report">서월의 리포트</a>
           <a href="#signature">숨은 나 리포트</a>
+          <a href="#deeper">주제별 풀이</a>
           <a href="#services">살펴보는 흐름</a>
           <a href="#process">이용 방법</a>
           <a href="#faq">자주 묻는 질문</a>
@@ -144,13 +154,26 @@
             <p class="kicker"><span class="kicker-rule"></span>YOUR PERSONAL COSMIC MAP</p>
             <h1 id="hero-title">당신의 삶에도<br>저마다의 <em>별</em>이 있습니다</h1>
             <p class="hero-copy">태어난 순간의 별과 오행, 그리고 지금의 나를 말해 주는 MBTI.<br>두 개의 지도를 겹쳐, 당신만의 좌표를 찾아 드려요.</p>
-            <div class="hero-actions">
-              <a class="button button-gold" href="#report">서월에게 무료 풀이 받기</a>
-              <a class="button button-ghost" href="#story">별의지도 이야기</a>
-            </div>
+            <!-- 첫 화면 바로 입력: 보내면 아래 서월의 기록실에서 무료 풀이가 이어져요 -->
+            <form class="quick-start" id="quick-start" novalidate>
+              <p class="quick-title"><span>✦</span> 서월에게 태어난 날을 알려 주세요</p>
+              <div class="quick-row">
+                <label class="quick-field quick-date"><span>생년월일</span><input id="quick-date" name="date" type="date" min="1930-01-01" required></label>
+                <label class="quick-field"><span>달력</span><select name="calendar"><option>양력</option><option>음력</option></select></label>
+              </div>
+              <label class="quick-leap" id="quick-leap" hidden><input type="checkbox" name="leap"> 음력 윤달이에요</label>
+              <div class="quick-row">
+                <label class="quick-field"><span>태어난 시간</span><input name="time" type="time"></label>
+                <label class="quick-field"><span>성별</span><select name="gender"><option value="">선택</option><option>여성</option><option>남성</option></select></label>
+              </div>
+              <label class="quick-leap"><input type="checkbox" name="time_unknown"> 태어난 시간을 몰라요</label>
+              <button class="button button-gold button-block" type="submit">무료로 내 지도 펼치기</button>
+              <p class="quick-error" id="quick-error" role="alert"></p>
+              <p class="quick-note">입력한 정보는 이 화면 안에서만 계산되고 어디에도 저장되지 않아요. <a href="#story">별의지도 이야기</a></p>
+            </form>
             <dl class="hero-facts">
               <div><dt>무료 풀이</dt><dd>1~2분, 화면에서 바로</dd></div>
-              <div><dt>유료 리포트</dt><dd>10~12쪽 PDF</dd></div>
+              <div><dt>유료 리포트</dt><dd>주제마다 한 쪽, PDF</dd></div>
               <div><dt>해석가</dt><dd>여우 서월</dd></div>
             </dl>
           </div>
@@ -197,10 +220,10 @@
             <a class="chip chip-live" href="#report"><span>✦</span>내 인생 전반의 흐름<small>지금 열림</small></a>
             <a class="chip chip-live" href="#signature"><span>✧</span>내 숨은 매력<small>새로 열림</small></a>
             <a class="chip chip-live" href="#signature"><span>◐</span>나의 진짜 MBTI<small>새로 열림</small></a>
-            <a class="chip" href="#deeper"><span>☯</span>궁합<small>준비 중</small></a>
-            <a class="chip" href="#deeper"><span>♡</span>연애<small>준비 중</small></a>
-            <a class="chip" href="#deeper"><span>◇</span>금전<small>준비 중</small></a>
-            <a class="chip" href="#deeper"><span>✿</span>도화<small>준비 중</small></a>
+            <a class="chip chip-live" href="#sig-match"><span>☯</span>궁합<small>새로 열림</small></a>
+            <a class="chip chip-live" href="#sig-love"><span>♡</span>연애<small>새로 열림</small></a>
+            <a class="chip chip-live" href="#sig-money"><span>◇</span>금전<small>새로 열림</small></a>
+            <a class="chip chip-live" href="#sig-dohwa"><span>✿</span>도화<small>새로 열림</small></a>
           </div>
         </div>
       </section>
@@ -335,24 +358,109 @@
         </div>
       </section>
 
-      <!-- 곧 열리는 깊은 풀이 -->
+      <!-- 한 가지 주제를 깊이 읽는 풀이 -->
       <section class="deeper section" id="deeper" aria-labelledby="deeper-title">
         <div class="wrap">
           <header class="section-head section-head-split">
             <div>
-              <p class="kicker"><span class="kicker-rule"></span>COMING SOON</p>
+              <p class="kicker"><span class="kicker-rule"></span>DEEP READINGS</p>
               <h2 id="deeper-title">한 가지 고민을<br><em>더 깊이</em> 읽는 풀이</h2>
             </div>
-            <p class="section-lead">인생 지도 리포트가 전체 흐름을 본다면,<br>아래 풀이는 한 주제만 깊고 자세하게 다뤄요.</p>
+            <p class="section-lead">인생 지도 리포트가 전체 흐름을 본다면,<br>아래 풀이는 한 주제만 깊고 자세하게 다뤄요. 주제마다 한 쪽씩, PDF로 보내 드려요.</p>
           </header>
-          <div class="deeper-grid">
-            <article class="deeper-card"><span class="deeper-icon">☯</span><h3>궁합 사주</h3><p>두 사람의 원국을 겹쳐 서로를 채우는 점과 부딪히는 점을 읽어요.</p><span class="soon">준비 중</span></article>
-            <article class="deeper-card"><span class="deeper-icon">♡</span><h3>연애 사주</h3><p>인연이 들어오는 시기와 나에게 맞는 사람의 모습을 자세히 살펴요.</p><span class="soon">준비 중</span></article>
-            <article class="deeper-card"><span class="deeper-icon">◇</span><h3>금전 사주</h3><p>돈이 모이는 방식, 새는 지점, 재물이 커지는 시기를 짚어요.</p><span class="soon">준비 중</span></article>
-            <article class="deeper-card"><span class="deeper-icon">⌘</span><h3>인간관계 사주</h3><p>가족, 친구, 직장에서 반복되는 관계의 결과 지혜로운 거리를 읽어요.</p><span class="soon">준비 중</span></article>
-            <article class="deeper-card"><span class="deeper-icon">✿</span><h3>도화 사주</h3><p>사람을 끄는 매력의 기운이 언제, 어떻게 드러나는지 풀어요.</p><span class="soon">준비 중</span></article>
-            <article class="deeper-card"><span class="deeper-icon">↗</span><h3>직업·진로 사주</h3><p>강점이 빛나는 일과 환경, 움직이기 좋은 시기를 함께 찾아요.</p><span class="soon">준비 중</span></article>
+          <div class="sig-grid sig-grid-3">
+            <article class="sig-card sig-card-sm" id="sig-love">
+              <span class="sig-icon" aria-hidden="true">♡</span>
+              <p class="sig-tag">LOVE</p>
+              <h3>연애 사주</h3>
+              <p class="sig-desc">사랑을 대하는 나만의 방식과 인연이 들어오는 시기를 자세히 살펴요.</p>
+              <ul class="sig-list">
+                <li>끌리는 사람과 잘 맞는 사람</li>
+                <li>연애에서 되풀이되는 패턴</li>
+                <li>인연이 들어오는 해와 달</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="love">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=love" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card sig-card-sm" id="sig-match">
+              <span class="sig-icon" aria-hidden="true">☯</span>
+              <p class="sig-tag">MATCH</p>
+              <h3>궁합 사주</h3>
+              <p class="sig-desc">두 사람의 원국을 나란히 놓고, 서로를 채우는 점과 부딪히는 점을 읽어요.</p>
+              <ul class="sig-list">
+                <li>두 원국 나란히 보기</li>
+                <li>대화와 다툼의 방식</li>
+                <li>함께할 때 좋은 시기</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="match">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=match" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card sig-card-sm" id="sig-money">
+              <span class="sig-icon" aria-hidden="true">◇</span>
+              <p class="sig-tag">MONEY</p>
+              <h3>금전 사주</h3>
+              <p class="sig-desc">돈이 들어오는 길과 새는 길, 재물이 커지는 시기를 짚어요.</p>
+              <ul class="sig-list">
+                <li>돈을 대하는 타고난 성향</li>
+                <li>나에게 맞는 수입의 모양</li>
+                <li>재물이 커지는 시기와 조심할 시기</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="money">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=money" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card sig-card-sm" id="sig-people">
+              <span class="sig-icon" aria-hidden="true">⌘</span>
+              <p class="sig-tag">RELATIONSHIP</p>
+              <h3>인간관계 사주</h3>
+              <p class="sig-desc">가족, 친구, 직장에서 반복되는 관계의 결과 지혜로운 거리를 읽어요.</p>
+              <ul class="sig-list">
+                <li>가족과 친구 사이의 나</li>
+                <li>잘 맞는 사람, 부딪히는 사람</li>
+                <li>관계가 바뀌는 시기</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="people">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=people" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card sig-card-sm" id="sig-dohwa">
+              <span class="sig-icon" aria-hidden="true">✿</span>
+              <p class="sig-tag">DOHWA</p>
+              <h3>도화 사주</h3>
+              <p class="sig-desc">사람을 끄는 도화의 기운이 내 원국 어디에, 언제 드러나는지 풀어요.</p>
+              <ul class="sig-list">
+                <li>내 원국 속 도화</li>
+                <li>도화가 빛나는 자리</li>
+                <li>도화가 피어나는 시기</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="dohwa">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=dohwa" data-buy>신청하기</a>
+              </div>
+            </article>
+            <article class="sig-card sig-card-sm" id="sig-career">
+              <span class="sig-icon" aria-hidden="true">↗</span>
+              <p class="sig-tag">CAREER</p>
+              <h3>직업·진로 사주</h3>
+              <p class="sig-desc">강점이 빛나는 일과 환경, 움직이기 좋은 시기를 함께 찾아요.</p>
+              <ul class="sig-list">
+                <li>타고난 일의 기질</li>
+                <li>잘 맞는 일과 환경</li>
+                <li>움직이기 좋은 시기</li>
+              </ul>
+              <div class="sig-foot">
+                <strong class="sig-price" data-product-price="career">가격 준비 중</strong>
+                <a class="button button-ghost" href="order.html?product=career" data-buy>신청하기</a>
+              </div>
+            </article>
           </div>
+          <p class="sig-fine">궁합 사주는 두 사람의 생년월일이 필요해요. 상대방의 정보는 리포트를 쓰는 데에만 쓰고 정해진 기간이 지나면 파기해요.</p>
         </div>
       </section>
 

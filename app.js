@@ -25,13 +25,22 @@ document.querySelector('#current-year').textContent = String(new Date().getFullY
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- 오프닝 영상 (기존 동작 그대로) ---------- */
+/* ---------- 오프닝 영상 → 서월의 짧은 이야기 → 바로 입력 ---------- */
 const cinematicIntro = document.querySelector('#cinematic-intro');
 const introSkip = document.querySelector('#intro-skip');
 const introVideo = document.querySelector('#intro-video');
+const introStory = document.querySelector('#intro-story');
+const focusQuickStart = () => {
+  const q = document.querySelector('#quick-date');
+  if (!q) return;
+  q.closest('form').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  q.focus({ preventScroll: true });
+};
 
 if (cinematicIntro && introSkip && introVideo) {
   let introTimer;
+  let storyStarted = false;
+  let toQuickStart = false;
   const finishIntro = () => {
     if (cinematicIntro.hidden || cinematicIntro.classList.contains('is-exiting')) return;
     window.clearTimeout(introTimer);
@@ -41,6 +50,7 @@ if (cinematicIntro && introSkip && introVideo) {
     window.setTimeout(() => {
       cinematicIntro.hidden = true;
       const heroTitle = document.querySelector('#hero-title');
+      if (toQuickStart) { focusQuickStart(); return; }
       if (heroTitle && (document.activeElement === introSkip || document.activeElement === document.body)) {
         heroTitle.setAttribute('tabindex', '-1');
         heroTitle.focus({ preventScroll: true });
@@ -50,13 +60,30 @@ if (cinematicIntro && introSkip && introVideo) {
   const handleIntroKeydown = (event) => {
     if (event.key === 'Escape') finishIntro();
   };
+  /* 영상이 끝나면 마지막 장면 위로 서월의 이야기가 한 줄씩 떠올라요 */
+  const playStory = () => {
+    if (!introStory || storyStarted || cinematicIntro.classList.contains('is-exiting')) { if (!introStory) finishIntro(); return; }
+    storyStarted = true;
+    window.clearTimeout(introTimer);
+    introVideo.pause();
+    introStory.hidden = false;
+    cinematicIntro.classList.add('is-story');
+    const lines = [...introStory.querySelectorAll('.story-line')];
+    const cta = introStory.querySelector('#story-cta');
+    lines.forEach((line, i) => window.setTimeout(() => line.classList.add('is-on'), 300 + i * 2300));
+    window.setTimeout(() => {
+      introStory.classList.add('is-done');
+      cta.focus({ preventScroll: true });
+    }, 300 + lines.length * 2300);
+    cta.addEventListener('click', () => { toQuickStart = true; finishIntro(); }, { once: true });
+  };
   const startIntroVideo = () => {
     if (cinematicIntro.hidden || cinematicIntro.classList.contains('is-exiting')) return;
     introVideo.play().then(() => {
       cinematicIntro.classList.add('has-video');
       window.clearTimeout(introTimer);
       const duration = Number.isFinite(introVideo.duration) ? introVideo.duration * 1000 : 9000;
-      introTimer = window.setTimeout(finishIntro, duration + 1200);
+      introTimer = window.setTimeout(playStory, duration + 600);
     }).catch((error) => {
       console.warn('오프닝 동영상을 재생하지 못해 대체 오프닝을 표시합니다.', error);
     });
@@ -67,8 +94,8 @@ if (cinematicIntro && introSkip && introVideo) {
   } else {
     introSkip.addEventListener('click', finishIntro);
     document.addEventListener('keydown', handleIntroKeydown);
-    introTimer = window.setTimeout(finishIntro, 7000);
-    introVideo.addEventListener('ended', finishIntro);
+    introTimer = window.setTimeout(playStory, 8800);
+    introVideo.addEventListener('ended', playStory);
     introVideo.addEventListener('error', () => {
       console.error('별의지도 오프닝 영상을 불러오지 못했습니다.', introVideo.error);
     }, { once: true });
@@ -329,7 +356,7 @@ if (chatLog && chatInput) {
     if (!saju) {
       card.innerHTML = '<h3>지도를 펼치지 못했어요</h3><p>잠시 후 다시 시도해 주세요. 계속 안 되면 문의해 주세요.</p><div class="reading-actions"><button class="button button-ghost" type="button" data-restart>처음부터 다시</button></div>';
       chatLog.appendChild(card);
-      card.querySelector('[data-restart]').addEventListener('click', start);
+      card.querySelector('[data-restart]').addEventListener('click', () => start());
       scrollDown();
       return;
     }
@@ -355,7 +382,7 @@ if (chatLog && chatInput) {
         </div>
       </div>`;
     chatLog.appendChild(card);
-    card.querySelector('[data-restart]').addEventListener('click', start);
+    card.querySelector('[data-restart]').addEventListener('click', () => start());
     scrollDown();
   };
 
@@ -384,20 +411,35 @@ if (chatLog && chatInput) {
   });
 
   let running = false;
-  async function start() {
-    if (running) return;
+  let started = false;
+  let runId = 0;
+  const timeText = (t) => { const [h, mi] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${h % 12 === 0 ? 12 : h % 12}시 ${mi}분`; };
+  async function start(prefill) {
+    if (running && !prefill) return;
     running = true;
+    started = true;
+    const id = ++runId;
     Object.keys(answers).forEach((k) => delete answers[k]);
     chatLog.replaceChildren();
     chatInput.replaceChildren();
-    await say('어서 오세요. 별의지도 기록실이에요.');
-    await say('저는 이곳에서 별의 흐름을 읽는 서월이라고 해요.');
-    await say('당신의 별이 처음 뜬 날을 알려 주시겠어요?');
-    await askDate();
-    await say('몇 시쯤이었는지도 기억하세요? 모르셔도 괜찮아요.');
-    await askTime();
-    await say('기록을 위해 성별도 알려 주세요.');
-    answers.gender = await askChoice(['여성', '남성']);
+    if (prefill && prefill.birth) {
+      /* 첫 화면에서 받은 생년월일로 바로 이어가요 */
+      Object.assign(answers, { birth: prefill.birth, time: prefill.time, gender: prefill.gender });
+      const [y, m, d] = prefill.birth.date.split('-');
+      await say('기다리고 있었어요. 알려 주신 날로 지도를 펼쳐 볼게요.');
+      if (id !== runId) return;
+      answer(`${prefill.birth.calendar} ${Number(y)}년 ${prefill.birth.leap ? '윤' : ''}${Number(m)}월 ${Number(d)}일 · ${prefill.time ? timeText(prefill.time) : '시간 모름'} · ${prefill.gender}`);
+    } else {
+      await say('어서 오세요. 별의지도 기록실이에요.');
+      await say('저는 이곳에서 별의 흐름을 읽는 서월이라고 해요.');
+      await say('당신의 별이 처음 뜬 날을 알려 주시겠어요?');
+      await askDate();
+      await say('몇 시쯤이었는지도 기억하세요? 모르셔도 괜찮아요.');
+      await askTime();
+      await say('기록을 위해 성별도 알려 주세요.');
+      answers.gender = await askChoice(['여성', '남성']);
+    }
+    if (id !== runId) return;
     await say('마지막으로, 요즘의 당신을 네 글자로 알려 주세요.');
     await askMbti();
     await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 리포트는 그 고민을 중심으로 풀어 드려요.');
@@ -412,14 +454,46 @@ if (chatLog && chatInput) {
 
   /* 화면에 기록실이 보일 때 대화를 시작해요 */
   const room = document.querySelector('#reading-room');
+  window.addEventListener('starmap:quickstart', (e) => {
+    running = false;
+    start(e.detail);
+  });
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); if (!started) start(); }
     }, { threshold: 0.35 });
     io.observe(room);
   } else {
     start();
   }
+}
+
+/* ---------- 첫 화면 바로 입력 ---------- */
+const quick = document.querySelector('#quick-start');
+if (quick) {
+  const qf = (n) => quick.elements[n];
+  qf('date').max = new Date().toISOString().slice(0, 10);
+  qf('calendar').addEventListener('change', () => { document.querySelector('#quick-leap').hidden = qf('calendar').value !== '음력'; });
+  qf('time_unknown').addEventListener('change', () => { qf('time').disabled = qf('time_unknown').checked; if (qf('time_unknown').checked) qf('time').value = ''; });
+  quick.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const err = document.querySelector('#quick-error');
+    const date = qf('date').value;
+    const calendar = qf('calendar').value;
+    const leap = calendar === '음력' && qf('leap').checked;
+    const time = qf('time_unknown').checked ? null : (qf('time').value || null);
+    const gender = qf('gender').value;
+    err.textContent = '';
+    if (!date) { err.textContent = '생년월일을 골라 주세요.'; return; }
+    if (!time && !qf('time_unknown').checked) { err.textContent = '태어난 시간을 넣거나 "시간을 몰라요"를 골라 주세요.'; return; }
+    if (!gender) { err.textContent = '성별을 골라 주세요.'; return; }
+    if (window.StarmapSaju) {
+      try { window.StarmapSaju.compute({ date, calendar, leap, time }); } catch (x) { err.textContent = x.message; return; }
+    }
+    window.dispatchEvent(new CustomEvent('starmap:quickstart', { detail: { birth: { date, calendar, leap }, time, gender } }));
+    const room = document.querySelector('#reading-room');
+    if (room) room.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  });
 }
 
 /* ---------- 첫 화면 서월: 살아 있는 초상 ----------
