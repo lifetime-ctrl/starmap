@@ -112,6 +112,12 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .cinematic-intro.has-video .intro-scene { visibility: hidden; opacity: 0; }
 .intro-skip { position: absolute; z-index: 5; top: 24px; right: max(24px, calc((100% - 1120px) / 2)); padding: 8px 14px; border: 1px solid rgba(220, 228, 240, .28); border-radius: 999px; background: rgba(8, 14, 29, .45); color: #e3e8f0; font-size: 11px; cursor: pointer; }
 .intro-skip span { margin-left: 9px; color: var(--gold); }
+.intro-sound { position: absolute; z-index: 5; top: 24px; left: max(24px, calc((100% - 1120px) / 2)); display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid rgba(216, 191, 138, .45); border-radius: 999px; background: rgba(8, 14, 29, .5); color: #f1e2b8; font-size: 14px; cursor: pointer; animation: sound-pulse 2.4s ease-in-out infinite; }
+.intro-sound.is-on { animation: none; border-color: rgba(220, 228, 240, .28); color: #e3e8f0; }
+.intro-sound .sound-icon { font-size: 15px; }
+.intro-sound.is-on .sound-icon { animation: sound-bob 1.2s ease-in-out infinite; }
+@keyframes sound-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(216, 191, 138, .35); } 50% { box-shadow: 0 0 0 8px rgba(216, 191, 138, 0); } }
+@keyframes sound-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 .intro-scene { position: relative; width: min(1120px, 100%); height: 100%; min-height: 540px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 60px 20px 34px; }
 .intro-scene .intro-copy { z-index: 2; text-align: center; animation: intro-title 1s .25s both; }
 .intro-kicker { color: #d7bd85; font-size: 9px; font-weight: 600; letter-spacing: .24em; }
@@ -531,6 +537,7 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
   .footer-links { margin-left: 0; }
   .footer-legal { grid-template-columns: 1fr; }
   .intro-skip { top: 16px; right: 16px; }
+  .intro-sound { top: 16px; left: 16px; }
   .intro-scene { min-height: 500px; padding: 65px 16px 27px; }
   .intro-video { object-fit: cover; object-position: center; }
   .intro-scene .intro-copy p { margin-top: 11px; font-size: 25px; }
