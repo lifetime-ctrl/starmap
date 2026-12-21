@@ -1,0 +1,11 @@
+{
+  "name": "starmap",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/saju-check.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}
