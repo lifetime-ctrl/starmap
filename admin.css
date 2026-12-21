@@ -143,6 +143,7 @@ table.chart td small, table.chart td em { display: block; font-size: 12px; font-
   .paper .toc li span { min-width: 7mm; font: 600 10pt 'Cormorant Garamond', serif; color: #a88a52; }
 
   .paper .ch-body > p.chart-who { margin: 4mm 0 0; padding: 0; background: none; border: 0; font: 700 11pt var(--serif); color: #3a2f78; text-align: center; }
+  .paper .notice { margin: 5mm 0 0; padding: 4mm 6mm; border: 0.35mm solid #c9a45c; border-radius: 3mm; background: #fbf6ea; font-size: 9.5pt; line-height: 1.75; color: #3a2f78; }
   /* 서월의 편지 */
   .paper .letter .ch-body { padding: 8mm 10mm; border-radius: 3mm; background: linear-gradient(180deg, #fbf6ea, #f6eed9); border: 0.35mm solid #d9cba5; font: 500 11pt/2 var(--serif); }
   .paper .letter .ch-body > p:first-child { background: none; border: 0; padding: 0; font: inherit; color: #2a2266; }
