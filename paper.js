@@ -7,7 +7,7 @@
   'use strict';
 
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI', love: 'LOVE READING', match: 'MATCH READING', money: 'MONEY READING', people: 'RELATIONSHIP READING', dohwa: 'DOHWA READING', career: 'CAREER READING', health: 'BALANCE READING' };
+  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI', love: 'LOVE READING', solo: 'SOLO & LOVE READING', match: 'MATCH READING', money: 'MONEY READING', people: 'RELATIONSHIP READING', dohwa: 'DOHWA READING', career: 'CAREER READING', health: 'BALANCE READING' };
   const EL_CLASS = { 목: 'el-wood', 화: 'el-fire', 토: 'el-earth', 금: 'el-metal', 수: 'el-water' };
 
   const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
