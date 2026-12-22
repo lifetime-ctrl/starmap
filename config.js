@@ -18,7 +18,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'charm',
       name: '내 숨은 매력 리포트',
       short: '숨은 매력',
-      price: 9900,           // 원
+      price: 10900,          // 원
       pages: '약 11쪽',
       payappUrl: '',
     },
@@ -26,7 +26,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'image',
       name: '내 숨은 이미지 리포트',
       short: '숨은 이미지',
-      price: 9900,           // 원
+      price: 10900,          // 원
       pages: '약 11쪽',
       payappUrl: '',
     },
@@ -34,7 +34,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'flirt',
       name: '숨은 바람기 리포트',
       short: '숨은 바람기',
-      price: 9900,           // 원
+      price: 10900,          // 원
       pages: '약 10쪽',
       payappUrl: '',
       target: true,          // 나 또는 상대방의 사주로 풀어요
@@ -52,7 +52,15 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'love',
       name: '연애 사주 리포트',
       short: '연애',
-      price: 9900,          // 원
+      price: 10900,         // 원
+      pages: '약 10쪽',
+      payappUrl: '',
+    },
+    {
+      id: 'solo',
+      name: '솔로일 때 빛나는 사람, 연애할 때 빛나는 사람',
+      short: '솔로 vs 연애',
+      price: 10900,         // 원
       pages: '약 10쪽',
       payappUrl: '',
     },
@@ -69,7 +77,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'money',
       name: '금전 사주 리포트',
       short: '금전',
-      price: 9900,          // 원
+      price: 10900,         // 원
       pages: '약 10쪽',
       payappUrl: '',
     },
@@ -77,7 +85,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'people',
       name: '인간관계 사주 리포트',
       short: '인간관계',
-      price: 9900,          // 원
+      price: 10900,         // 원
       pages: '약 10쪽',
       payappUrl: '',
     },
@@ -85,7 +93,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'dohwa',
       name: '도화 사주 리포트',
       short: '도화',
-      price: 9900,          // 원
+      price: 10900,         // 원
       pages: '약 9쪽',
       payappUrl: '',
     },
@@ -93,7 +101,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'career',
       name: '직업·진로 사주 리포트',
       short: '직업·진로',
-      price: 9900,          // 원
+      price: 10900,         // 원
       pages: '약 10쪽',
       payappUrl: '',
     },
@@ -101,7 +109,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       id: 'health',
       name: '건강 사주 리포트',
       short: '건강',
-      price: 9900,          // 원
+      price: 10900,         // 원
       pages: '약 9쪽',
       payappUrl: '',
     },
@@ -116,7 +124,8 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
   payappLinks: {
     14900: 'https://www.payapp.kr/L/z4qqyB',
     12900: 'https://www.payapp.kr/L/z4qqx4',
-    9900: 'https://www.payapp.kr/L/z4qqqC',
+    10900: '',             // 페이앱에서 10,900원 링크를 만들어 넣어요. 비어 있으면 "결제 링크는 이메일로 보내 드릴게요"가 나와요
+    9900: 'https://www.payapp.kr/L/z4qqqC', // 예전 9,900원 링크. 지금은 이 가격 상품이 없어요
   },
   payappUrl: '',             // (예전 방식) 모든 상품 공통 링크. 비워 두면 위 가격별 링크만 써요.
 
