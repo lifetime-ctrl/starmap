@@ -635,3 +635,7 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .legal-table th, .legal-table td { padding: 12px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.7; }
 .legal-table th { color: var(--gold); font-weight: 600; background: rgba(216, 191, 138, .06); }
 @media (max-width: 620px) { .legal-table { font-size: 13px; } .legal-table th, .legal-table td { padding: 10px 6px; } }
+
+/* 문의하기 */
+.contact-link { color: var(--gold-bright); text-decoration: underline; text-underline-offset: 3px; }
+.contact-form { margin-top: 28px; padding: 26px 26px 20px; border: 1px solid var(--line); border-radius: 20px; background: rgba(18, 27, 52, .55); }
