@@ -152,6 +152,7 @@ if (cinematicIntro && introSkip && introVideo) {
   let toQuickStart = false;
   const finishIntro = () => {
     if (cinematicIntro.hidden || cinematicIntro.classList.contains('is-exiting')) return;
+    try { localStorage.setItem('starmap-intro-seen', '1'); } catch { /* 저장 못 해도 괜찮아요 */ }
     window.clearTimeout(introTimer);
     introVideo.pause();
     starmapSound.introDone();
@@ -200,7 +201,12 @@ if (cinematicIntro && introSkip && introVideo) {
     });
   };
 
-  if (reduceMotion) {
+  if (document.documentElement.classList.contains('intro-seen')) {
+    /* 다시 온 손님: 오프닝 없이 바로 본문, 소리는 첫 터치 때부터 */
+    cinematicIntro.hidden = true;
+    starmapSound.introDone();
+    starmapSound.enable(false);
+  } else if (reduceMotion) {
     cinematicIntro.hidden = true;
     starmapSound.introDone();
     starmapSound.enable(false);
@@ -466,6 +472,17 @@ if (chatLog && chatInput) {
     }
   };
 
+  /* 무료 풀이에서 받은 정보를 이 탭 안에만 잠시 담아 두었다가, 신청서에 미리 채워요.
+     sessionStorage 라서 창을 닫으면 지워지고, 서버로는 보내지 않아요. */
+  const saveForOrder = () => {
+    try {
+      sessionStorage.setItem('starmap-reading', JSON.stringify({
+        birth: answers.birth, time: answers.time || null, gender: answers.gender || '',
+        mbti: answers.mbti || null, worry: answers.worry || '',
+      }));
+    } catch { /* 저장이 막힌 브라우저면 신청서에서 다시 적어요 */ }
+  };
+
   const renderReading = () => {
     const saju = window.StarmapSaju ? computeSaju() : null;
     answers.saju = saju;
@@ -494,12 +511,14 @@ if (chatLog && chatInput) {
       <div class="unlock">
         <p>가려진 내용은 <b>서월의 인생 지도 리포트</b>에서 이어서 볼 수 있어요.</p>
         <div class="reading-actions">
-          <a class="button button-gold" href="#product-card">리포트로 이어서 보기</a>
+          <a class="button button-gold" href="order.html?product=life&amp;from=reading">적어 주신 정보로 리포트 신청하기</a>
+          <a class="button button-ghost" href="#product-card">리포트에 담기는 것 보기</a>
           <button class="button button-ghost" type="button" data-restart>처음부터 다시</button>
         </div>
       </div>`;
     chatLog.appendChild(card);
     card.querySelector('[data-restart]').addEventListener('click', () => start());
+    saveForOrder();
     scrollDown();
   };
 
@@ -557,7 +576,7 @@ if (chatLog && chatInput) {
       answers.gender = await askChoice(['여성', '남성']);
     }
     if (id !== runId) return;
-    await say('마지막으로, 요즘의 당신을 네 글자로 알려 주세요.');
+    await say('그리고 요즘의 당신을 MBTI 네 글자로 알려 주세요.');
     await askMbti();
     await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 리포트는 그 고민을 중심으로 풀어 드려요.');
     await askWorry();
@@ -708,3 +727,51 @@ if (bubble) {
     }, 4200);
   }
 }
+
+/* ---------- 상품 카드: 목차 보기 ----------
+   각 카드 아래에 리포트 목차(장 제목)를 접어서 붙여요. 목차는 toc.js (server/prompts.js 에서 만든 것)에서 와요. */
+(function addTocs() {
+  const toc = window.STARMAP_TOC || {};
+  document.querySelectorAll('.sig-card[data-product]').forEach((card) => {
+    const list = toc[card.dataset.product];
+    const foot = card.querySelector('.sig-foot');
+    if (!list || !foot) return;
+    const box = document.createElement('details');
+    box.className = 'sig-toc';
+    const summary = document.createElement('summary');
+    summary.textContent = `목차 보기 · ${list.length}개 장, 한 장에 한 쪽`;
+    const ol = document.createElement('ol');
+    list.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    box.append(summary, ol);
+    card.insertBefore(box, foot);
+  });
+})();
+
+/* ---------- 주제별 풀이: 처음엔 3개만, 나머지는 "더 보기" ----------
+   위쪽 고민 칩이나 메뉴로 숨은 카드를 부르면 저절로 펼쳐요. */
+(function collapseDeeper() {
+  const grid = document.querySelector('#deeper-grid');
+  if (!grid) return;
+  const cards = [...grid.querySelectorAll('.sig-card')];
+  const SHOW = 3;
+  if (cards.length <= SHOW) return;
+  const extra = cards.slice(SHOW);
+  extra.forEach((c) => c.classList.add('is-more'));
+  grid.classList.add('is-collapsed');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'button button-ghost deeper-more';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.textContent = `주제별 풀이 ${extra.length}개 더 보기`;
+  const open = () => { grid.classList.remove('is-collapsed'); btn.remove(); };
+  btn.addEventListener('click', () => { open(); extra[0].querySelector('h3').setAttribute('tabindex', '-1'); extra[0].querySelector('h3').focus({ preventScroll: true }); });
+  grid.after(btn);
+  const reveal = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (target && extra.includes(target)) { open(); target.scrollIntoView({ block: 'start' }); }
+  };
+  window.addEventListener('hashchange', reveal);
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^="#sig-"]')) window.setTimeout(reveal, 0); });
+  reveal();
+})();

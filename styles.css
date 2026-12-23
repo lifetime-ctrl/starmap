@@ -639,3 +639,43 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 /* 문의하기 */
 .contact-link { color: var(--gold-bright); text-decoration: underline; text-underline-offset: 3px; }
 .contact-form { margin-top: 28px; padding: 26px 26px 20px; border: 1px solid var(--line); border-radius: 20px; background: rgba(18, 27, 52, .55); }
+
+/* ---------- 서월의 한 줄, 알 수 있는 것, 목차 ---------- */
+.sig-hook { margin: 6px 0 12px; color: var(--gold-bright); font-family: var(--serif); font-size: 15.5px; line-height: 1.6; }
+.product-card .sig-hook { margin: 8px 0 4px; font-size: 16px; }
+.learn-box { margin: 16px 0 18px; padding: 16px 18px 12px; border: 1px solid var(--line-gold, rgba(216, 191, 138, .35)); border-radius: 14px; background: rgba(216, 191, 138, .06); }
+.learn-title { margin: 0 0 8px; color: var(--gold); font-size: 14px; font-weight: 600; }
+.learn-list { list-style: none; margin: 0; padding: 0; }
+.learn-list li { position: relative; padding: 5px 0 5px 20px; color: var(--text); font-size: 14.5px; line-height: 1.55; }
+.learn-list li:before { content: "✓"; position: absolute; left: 0; top: 5px; color: var(--gold); font-size: 13px; }
+.product-toc-title { margin: 0 0 6px; color: var(--muted); font-size: 13px; letter-spacing: .04em; }
+.sig-toc { margin: -8px 0 18px; border-top: 1px solid var(--line); }
+.sig-toc summary { padding: 10px 0 4px; color: var(--gold); font-size: 14px; cursor: pointer; list-style: none; }
+.sig-toc summary::-webkit-details-marker { display: none; }
+.sig-toc summary:after { content: " ▾"; font-size: 12px; }
+.sig-toc[open] summary:after { content: " ▴"; }
+.sig-toc ol { margin: 6px 0 0; padding-left: 22px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+
+/* ---------- 주제별 풀이: 더 보기 ---------- */
+#deeper-grid.is-collapsed .is-more { display: none; }
+.deeper-more { display: flex; margin: 26px auto 0; }
+
+/* ---------- 신청서: 고른 리포트만 보이기, 미리 채운 안내 ---------- */
+.product-pick.is-collapsed .pick-card:not(.is-on) { display: none; }
+.pick-more { margin-top: 12px; padding: 8px 0; border: 0; background: none; color: var(--gold); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.prefill-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: rgba(216, 191, 138, .09); color: #f1e2b8; font-size: 14px; }
+
+/* ---------- 휴대폰 화면 다듬기 ---------- */
+.input-row .field-area { flex: 1 1 100%; width: 100%; min-width: 0; }
+@media (max-width: 640px) {
+  /* 소리 버튼은 아래 입력칸을 가리지 않게 머리글 오른쪽, 메뉴 옆으로 */
+  .site-sound { top: 14px; bottom: auto; left: auto; right: 64px; padding: 8px 10px; }
+  .site-sound .sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .input-row .pill-send, .input-row .pill-send + .pill { flex: 1 1 calc(50% - 5px); }
+}
+
+/* 두 번째 방문부터는 오프닝 영상을 건너뛰어요 */
+.intro-seen .cinematic-intro { display: none; }
+
+/* hidden 속성을 단 요소는 다른 display 규칙이 있어도 숨겨요 (신청서의 '누구의 바람기' 칸이 다른 상품에서도 보이던 문제) */
+[hidden] { display: none !important; }
