@@ -105,6 +105,27 @@
         <p class="hint">인쇄 창에서 대상을 'PDF로 저장'으로 고르고, 배경 그래픽을 켜 주세요.</p>
       </section>
 
+      <section class="card" id="coupon-card">
+        <h2>이벤트 코드</h2>
+        <p class="hint">할인 코드는 어떤 리포트든 9,900원, 당첨 코드는 결제 없이 신청돼요. 코드는 한 번만 쓸 수 있고, 목록은 이 서버에만 있어요.</p>
+        <div class="grid">
+          <label class="field"><span>종류</span>
+            <select id="cp-kind"><option value="discount">할인 코드 (9,900원)</option><option value="free">당첨 코드 (무료)</option></select>
+          </label>
+          <label class="field"><span>개수 (한 번에 최대 200개)</span><input id="cp-count" type="number" min="1" max="200" value="10"></label>
+          <label class="field"><span>사용 기한 (그날 밤 11시 59분까지)</span><input id="cp-expires" type="date"></label>
+          <label class="field"><span>메모 (예: 12월 팔로우 이벤트)</span><input id="cp-label" maxlength="40"></label>
+        </div>
+        <div class="actions">
+          <button id="btn-cp-make" type="button" class="btn">코드 만들기</button>
+          <button id="btn-cp-list" type="button" class="btn ghost">목록 보기</button>
+          <button id="btn-cp-copy" type="button" class="btn ghost" hidden>새 코드 복사</button>
+          <span class="status" id="cp-status" aria-live="polite"></span>
+        </div>
+        <pre id="cp-new" hidden></pre>
+        <div id="cp-list"></div>
+      </section>
+
       <section class="card">
         <h2>자동 발송 테스트</h2>
         <p class="hint">테스트 모드(DELIVERY_MODE=test)에서만 돼요. 먼저 <a href="order.html?auto=test" target="_blank" rel="noopener">테스트 신청서</a>로 신청하고, 나온 주문번호를 넣으면 실제 결제 없이 결제가 확인된 것처럼 처리해요. 메일은 OPERATOR_EMAIL로만 가요.</p>

@@ -42,6 +42,8 @@
     more.addEventListener('click', () => { pick.classList.remove('is-collapsed'); more.remove(); });
     pick.after(more);
   }
+  /* 이벤트 코드: 적용하면 { code, kind, price } 가 들어가요. 실제 사용 처리는 신청서를 보낼 때 서버가 해요 */
+  let coupon = null;
   const current = () => site.findProduct(($('input[name="product"]:checked') || {}).value) || first;
   const partnerMode = () => current().target && ($('input[name="target"]:checked') || {}).value === '상대방';
   const matchMode = () => Boolean(current().needsPartner);
@@ -51,8 +53,16 @@
     const partner = partnerMode();
     document.querySelector('#order-product-name').textContent = p.name;
     document.querySelector('#order-product-pages').textContent = p.pages || '';
-    document.querySelector('#order-price').textContent = site.priceText(p);
-    document.querySelector('#pay-price').textContent = site.priceText(p);
+    const was = document.querySelector('#order-price-was');
+    if (coupon && p.price) {
+      document.querySelector('#order-price').textContent = coupon.price ? site.won(coupon.price) : '0원 (당첨)';
+      was.textContent = site.priceText(p);
+      was.hidden = coupon.price >= p.price;
+    } else {
+      document.querySelector('#order-price').textContent = site.priceText(p);
+      was.hidden = true;
+    }
+    document.querySelector('#pay-price').textContent = coupon && coupon.price ? site.won(coupon.price) : site.priceText(p);
     document.querySelector('#target-pick').hidden = !p.target;
     document.querySelector('#partner-wrap').hidden = !partner;
     document.querySelector('#partner-agree-wrap').hidden = !(partner || matchMode());
@@ -93,6 +103,48 @@
 
   form.addEventListener('change', (e) => { if (e.target.name === 'product' || e.target.name === 'target') syncProduct(); });
   syncProduct();
+
+  /* ---------- 이벤트 코드 ---------- */
+  const couponBox = document.querySelector('#coupon-box');
+  const couponInput = document.querySelector('#coupon-input');
+  const couponMsg = document.querySelector('#coupon-msg');
+  const couponHint = couponMsg.textContent;
+  const couponState = (cls, msg) => {
+    couponBox.classList.toggle('is-ok', cls === 'ok');
+    couponBox.classList.toggle('is-bad', cls === 'bad');
+    couponMsg.textContent = msg;
+  };
+  const askCoupon = async (body) => {
+    const res = await fetch('/api/coupon', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || '코드를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    return data;
+  };
+  const applyCoupon = async () => {
+    const code = couponInput.value.trim();
+    coupon = null;
+    syncProduct();
+    if (!code) { couponState('', couponHint); return true; }
+    couponState('', '코드를 확인하는 중이에요…');
+    try {
+      const d = await askCoupon({ action: 'check', code });
+      coupon = { code, kind: d.kind, price: d.price };
+      const until = d.expiresAt ? new Date(d.expiresAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }) : '';
+      couponState('ok', d.kind === 'free'
+        ? '당첨 코드가 적용됐어요. 결제 없이 신청할 수 있어요.'
+        : `코드가 적용됐어요. 어떤 리포트든 ${site.won(d.price)}이에요${until ? ` (${until}까지)` : ''}.`);
+      syncProduct();
+      return true;
+    } catch (err) {
+      couponState('bad', err.message);
+      return false;
+    }
+  };
+  document.querySelector('#coupon-apply').addEventListener('click', applyCoupon);
+  couponInput.addEventListener('input', () => {
+    if (coupon) { coupon = null; syncProduct(); couponState('', couponHint); }
+  });
+  couponInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
 
   /* 무료 풀이에서 알려 주신 정보가 있으면 미리 채워요 (빈 칸만, 고칠 수 있어요) */
   (function prefillFromReading() {
@@ -160,6 +212,11 @@
     const problem = check();
     errorEl.textContent = problem;
     if (problem) return;
+    /* 코드를 적고 '적용'을 안 눌렀으면 여기서 확인해요 */
+    if (couponInput.value.trim() && !coupon && !(await applyCoupon())) {
+      errorEl.textContent = '이벤트 코드를 확인해 주세요. 코드 없이 신청하려면 칸을 비워 주세요.';
+      return;
+    }
 
     if (autoMode) { await submitAuto(); return; }
 
@@ -167,14 +224,35 @@
     const p = current();
     const partner = partnerMode();
     const no = orderNo();
+
+    /* 코드는 신청서를 보내기 직전에 '사용함'으로 바꾸고, 결제 링크를 받아요 */
+    let used = null;
+    if (coupon) {
+      submit.disabled = true;
+      submit.textContent = '코드 확인 중...';
+      try {
+        used = await askCoupon({ action: 'redeem', code: coupon.code, product: p.id, orderNo: no });
+      } catch (err) {
+        errorEl.textContent = err.message;
+        couponState('bad', err.message);
+        coupon = null; syncProduct();
+        submit.disabled = false;
+        submit.textContent = '신청서 보내고 결제하기';
+        return;
+      }
+    }
+    const priceLine = used
+      ? (used.kind === 'free' ? `${p.name} / 0원 (당첨 코드 ${used.code}, 정가 ${site.priceText(p)})` : `${p.name} / ${site.won(used.price)} (할인 코드 ${used.code}, 정가 ${site.priceText(p)})`)
+      : `${p.name} / ${site.priceText(p)}`;
     const payload = {
       access_key: C.web3formsKey,
-      subject: `[별의지도 신청] ${no} ${p.short || p.name} ${String(f.get('name')).trim()}`,
+      subject: `[별의지도 신청]${used ? (used.kind === 'free' ? ' [당첨]' : ' [할인코드]') : ''} ${no} ${p.short || p.name} ${String(f.get('name')).trim()}`,
       from_name: '별의지도 신청서',
       replyto: String(f.get('email')).trim(),
       botcheck: f.get('botcheck') ? true : '',
       주문번호: no,
-      상품: `${p.name} / ${site.priceText(p)}`,
+      상품: priceLine,
+      ...(used ? { 이벤트코드: `${used.code} (${used.kind === 'free' ? '당첨, 결제 없음' : `${site.won(used.price)} 할인`})` } : {}),
       상품코드: p.id,
       풀이대상: p.target ? (partner ? `상대방 (${String(f.get('partner_name')).trim()})` : '나') : '나',
       이름: String(f.get('name')).trim(),
@@ -206,6 +284,10 @@
     } catch (err) {
       console.error(err);
       errorEl.textContent = '신청서를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+      if (used) {
+        // 신청서가 안 갔으니 코드를 되돌려서 다시 쓸 수 있게 해요
+        askCoupon({ action: 'release', code: coupon.code, orderNo: no }).catch(() => {});
+      }
       submit.disabled = false;
       submit.textContent = '신청서 보내고 결제하기';
       return;
@@ -216,8 +298,11 @@
     done.hidden = false;
     document.querySelector('#order-no').textContent = no;
     document.querySelector('#done-email').textContent = payload.이메일;
-    const url = site.payUrl(p);
-    if (url) {
+    const url = used ? used.payUrl : site.payUrl(p);
+    if (used && used.kind === 'free') {
+      document.querySelector('#pay-box').hidden = true;
+      document.querySelector('#pay-free').hidden = false;
+    } else if (url) {
       document.querySelector('#pay-link').href = url;
     } else {
       document.querySelector('#pay-box').hidden = true;
@@ -259,6 +344,7 @@
         partner: Boolean(f.get('agree_partner')),
       },
       botcheck: f.get('botcheck') ? '1' : '',
+      coupon: coupon ? coupon.code : '',
     };
   };
 

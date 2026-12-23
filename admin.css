@@ -45,3 +45,11 @@ table.chart td small, table.chart td em { display: block; font-size: 12px; font-
 .el-metal b, .els .el-metal { color: #c9d1de; }
 .el-water b, .els .el-water { color: #7fa6e8; }
 
+
+/* 이벤트 코드 목록 */
+.cp-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.cp-table th, .cp-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cp-table th { color: var(--muted); font-weight: 500; }
+.cp-table code { color: var(--gold); letter-spacing: .04em; }
+.cp-table tr.is-used td { color: var(--muted); }
+.cp-table small { color: var(--muted); }

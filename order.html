@@ -129,7 +129,16 @@
             </fieldset>
 
             <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="order-total"><span>결제 금액</span><strong id="order-price"></strong></div>
+            <div class="coupon-box" id="coupon-box">
+              <label class="field"><span>이벤트 코드 <em>선택</em></span>
+                <span class="coupon-row">
+                  <input type="text" name="coupon" id="coupon-input" placeholder="SW-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
+                  <button class="button button-ghost" type="button" id="coupon-apply">적용</button>
+                </span>
+              </label>
+              <p class="field-hint" id="coupon-msg" aria-live="polite">별의지도 이벤트로 받은 코드가 있으면 넣어 주세요. 코드는 한 번만 쓸 수 있어요.</p>
+            </div>
+            <div class="order-total"><span>결제 금액</span><strong><s id="order-price-was" hidden></s> <b id="order-price"></b></strong></div>
             <button class="button button-gold button-block" type="submit" id="order-submit">신청서 보내고 결제하기</button>
             <p class="form-error" id="form-error" role="alert"></p>
           </form>
@@ -147,6 +156,7 @@
               <a class="button button-gold button-block" id="pay-link" target="_blank" rel="noopener">결제하러 가기</a>
             </div>
             <p class="pay-pending" id="pay-pending" hidden>결제 링크는 적어 주신 이메일로 따로 보내 드릴게요.</p>
+            <p class="pay-pending" id="pay-free" hidden>당첨 코드로 접수됐어요. <b>결제는 필요 없어요.</b> 리포트가 완성되면 메일로 보내 드릴게요.</p>
             <div class="pay-box" id="auto-pay" hidden>
               <ol class="pay-steps">
                 <li>아래 <b>결제하기</b>를 누르면 페이앱 결제 창이 열려요. 금액이 <b id="auto-price"></b>인지 확인해요.</li>

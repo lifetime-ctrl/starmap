@@ -679,3 +679,13 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 
 /* hidden 속성을 단 요소는 다른 display 규칙이 있어도 숨겨요 (신청서의 '누구의 바람기' 칸이 다른 상품에서도 보이던 문제) */
 [hidden] { display: none !important; }
+
+/* 이벤트 코드 */
+.coupon-box { margin: 4px 0 6px; }
+.coupon-row { display: flex; gap: 8px; }
+.coupon-row input { flex: 1; min-width: 0; letter-spacing: .06em; text-transform: uppercase; }
+.coupon-row .button { flex: none; padding-left: 18px; padding-right: 18px; }
+.coupon-box.is-ok #coupon-msg { color: var(--gold-bright); }
+.coupon-box.is-bad #coupon-msg { color: #f2a7a7; }
+.order-total strong b { font-weight: inherit; }
+.order-total strong s { font-size: 17px; color: var(--faint); margin-right: 6px; }

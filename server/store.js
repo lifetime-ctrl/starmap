@@ -78,6 +78,7 @@ export const minimal = (order, extra = {}) => ({
   createdAt: order.createdAt,
   paidAt: order.paidAt || null,
   mulNo: order.mulNo || null,
+  coupon: order.coupon || null,
   test: Boolean(order.test),
   ...extra,
 });

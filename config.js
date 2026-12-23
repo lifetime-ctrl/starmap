@@ -125,9 +125,10 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
     14900: 'https://www.payapp.kr/L/z4qqyB',
     12900: 'https://www.payapp.kr/L/z4qqx4',
     10900: 'https://www.payapp.kr/L/z4qBjA',
-    9900: 'https://www.payapp.kr/L/z4qqqC', // 예전 9,900원 링크. 지금은 이 가격 상품이 없어요
   },
   payappUrl: '',             // (예전 방식) 모든 상품 공통 링크. 비워 두면 위 가격별 링크만 써요.
+  /* 이벤트 코드(9,900원) 결제 링크는 여기에 적지 않아요. 누구나 볼 수 있는 곳이라서요.
+     Cloudflare 설정의 COUPON_PAYAPP_URL 에만 넣으면, 맞는 코드를 넣은 손님에게만 보여요. (docs/event-coupons.md) */
 
   /* 자동 발송: true 로 바꾸면 신청서가 별의지도 서버로 가고, 페이앱 결제가 확인되는 순간
      서월이 리포트를 쓰고 손님 메일로 보내요. 은채 님은 손님 정보를 보지 않아요.

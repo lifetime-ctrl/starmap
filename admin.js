@@ -196,6 +196,55 @@
     window.print();
   });
 
+  /* ---------- 이벤트 코드 (/api/coupons) ---------- */
+  const cpDefault = new Date(Date.now() + 25 * 24 * 60 * 60 * 1000);
+  $('cp-expires').value = cpDefault.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  const cpCall = async (body) => {
+    const pw = $('pw').value;
+    if (!pw) throw new Error('맨 위에 관리자 비밀번호를 넣어 주세요.');
+    const res = await fetch('/api/coupons', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${pw}` }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `실패했어요 (${res.status})`);
+    return data;
+  };
+  const kst = (iso) => (iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+  const cpList = async () => {
+    $('cp-status').textContent = '불러오는 중이에요…';
+    try {
+      const { coupons } = await cpCall({ action: 'list' });
+      const used = coupons.filter((c) => c.s === 'used').length;
+      $('cp-status').textContent = `전체 ${coupons.length}개 · 사용 ${used}개 · 남은 코드 ${coupons.length - used}개`;
+      const rows = coupons.map((c) => `<tr class="${c.s === 'used' ? 'is-used' : ''}"><td><code>${esc(c.code)}</code></td><td>${c.k === 'free' ? '당첨' : '할인'}</td><td>${esc(c.l || '')}</td><td>${c.s === 'used' ? `사용 ${esc(kst(c.u))}<br><small>${esc(c.p)} · ${esc(c.o)}</small>` : '안 씀'}</td><td>${esc(kst(c.e))}까지</td></tr>`).join('');
+      $('cp-list').innerHTML = coupons.length ? `<table class="cp-table"><thead><tr><th>코드</th><th>종류</th><th>메모</th><th>상태</th><th>기한</th></tr></thead><tbody>${rows}</tbody></table>` : '';
+    } catch (err) {
+      $('cp-status').textContent = err.message;
+    }
+  };
+  $('btn-cp-list').addEventListener('click', cpList);
+  $('btn-cp-make').addEventListener('click', async () => {
+    const count = Number($('cp-count').value);
+    const kind = $('cp-kind').value;
+    if (!(count >= 1 && count <= 200)) { $('cp-status').textContent = '개수는 1에서 200 사이로 넣어 주세요.'; return; }
+    if (!confirm(`${kind === 'free' ? '당첨(무료)' : '할인(9,900원)'} 코드 ${count}개를 만들까요?`)) return;
+    $('btn-cp-make').disabled = true;
+    $('cp-status').textContent = '만드는 중이에요…';
+    try {
+      const d = await cpCall({ action: 'create', count, kind, label: $('cp-label').value.trim(), expires: $('cp-expires').value });
+      $('cp-new').textContent = d.codes.join('\n');
+      $('cp-new').hidden = false;
+      $('btn-cp-copy').hidden = false;
+      await cpList();
+      $('cp-status').textContent = `새 코드 ${d.codes.length}개를 만들었어요. ${$('cp-status').textContent}`;
+    } catch (err) {
+      $('cp-status').textContent = err.message;
+    } finally {
+      $('btn-cp-make').disabled = false;
+    }
+  });
+  $('btn-cp-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('cp-new').textContent); $('cp-status').textContent = '새 코드를 복사했어요.'; } catch { $('cp-status').textContent = '복사하지 못했어요. 위 목록을 직접 골라 복사해 주세요.'; }
+  });
+
   /* ---------- 자동 발송 테스트 ---------- */
   $('btn-test-pay').addEventListener('click', async () => {
     const pw = $('pw').value;
