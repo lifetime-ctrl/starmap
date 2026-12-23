@@ -32,6 +32,16 @@
     if (!p.price) label.classList.add('is-soon');
     pick.appendChild(label);
   });
+  /* 상품을 골라서 들어왔으면 그 상품만 보여 주고, 버튼을 누르면 전체 목록을 펼쳐요 */
+  if (site.findProduct(wanted)) {
+    pick.classList.add('is-collapsed');
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'pick-more';
+    more.textContent = `다른 리포트로 바꾸기 (${products.length - 1}개 더 보기)`;
+    more.addEventListener('click', () => { pick.classList.remove('is-collapsed'); more.remove(); });
+    pick.after(more);
+  }
   const current = () => site.findProduct(($('input[name="product"]:checked') || {}).value) || first;
   const partnerMode = () => current().target && ($('input[name="target"]:checked') || {}).value === '상대방';
   const matchMode = () => Boolean(current().needsPartner);
@@ -83,6 +93,28 @@
 
   form.addEventListener('change', (e) => { if (e.target.name === 'product' || e.target.name === 'target') syncProduct(); });
   syncProduct();
+
+  /* 무료 풀이에서 알려 주신 정보가 있으면 미리 채워요 (빈 칸만, 고칠 수 있어요) */
+  (function prefillFromReading() {
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('starmap-reading') || 'null'); } catch { saved = null; }
+    if (!saved || !saved.birth || !saved.birth.date) return;
+    const setIfEmpty = (el, value) => { if (el && value && !el.value) el.value = value; };
+    setIfEmpty($('input[name="birth_date"]'), saved.birth.date);
+    if (saved.birth.calendar) { cal.value = saved.birth.calendar; leapWrap.hidden = cal.value !== '음력'; }
+    const leap = $('input[name="leap"]');
+    if (leap) leap.checked = Boolean(saved.birth.leap);
+    if (saved.time) { setIfEmpty(timeInput, saved.time); timeUnknown.checked = false; timeInput.disabled = false; }
+    else { timeUnknown.checked = true; timeInput.value = ''; timeInput.disabled = true; }
+    setIfEmpty($('select[name="gender"]'), saved.gender);
+    if (saved.mbti && mbti.value === '모름') mbti.value = saved.mbti;
+    if (saved.worry && !worry.value) { worry.value = saved.worry; count.textContent = String(worry.value.length); }
+    const note = document.createElement('p');
+    note.className = 'prefill-note';
+    note.textContent = '무료 풀이에서 알려 주신 생년월일과 고민을 미리 채워 두었어요. 다르면 고쳐 주세요.';
+    const birthSet = document.querySelector('#birth-legend');
+    if (birthSet && birthSet.parentNode) birthSet.parentNode.insertBefore(note, birthSet.nextSibling);
+  })();
 
   /* 오픈 전(키 없음)에는 신청서를 닫아 둬요 */
   if (!autoMode && !site.acceptsOrders()) {
