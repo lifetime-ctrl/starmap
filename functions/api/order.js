@@ -5,7 +5,7 @@
  * 신청서를 확인하고 원국을 계산해서, 결제 전 주문으로 저장해요(3일 뒤 저절로 지워져요).
  * 손님 정보는 은채 님 메일로 가지 않고 이 저장소에만 있어요.
  */
-import { readIntake, IntakeError } from '../../server/intake.js';
+import { readIntake, IntakeError, priceNow } from '../../server/intake.js';
 import { putOrder, putToken, newOrderNo, newToken } from '../../server/store.js';
 import { isLive } from '../../server/mail.js';
 import { json, siteUrl, sameSecret } from '../../server/html.js';
@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
   const token = newToken();
 
   /* 이벤트 코드: 할인 코드만 자동 접수에서 써요 (당첨 코드는 결제가 없어서 운영자가 직접 받아요) */
-  let price = intake.product.price;
+  let price = priceNow(intake.product);
   let couponCode = null;
   if (body.coupon) {
     const st = stateOf(await getCoupon(env, body.coupon));

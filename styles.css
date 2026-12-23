@@ -687,5 +687,10 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .coupon-row .button { flex: none; padding-left: 18px; padding-right: 18px; }
 .coupon-box.is-ok #coupon-msg { color: var(--gold-bright); }
 .coupon-box.is-bad #coupon-msg { color: #f2a7a7; }
-.order-total strong b { font-weight: inherit; }
-.order-total strong s { font-size: 17px; color: var(--faint); margin-right: 6px; }
+
+/* 오픈 특가: 이벤트가, 기간 표시, 정가(작게). 줄 긋는 가격은 없어요 */
+.price-now { color: var(--gold-bright); }
+.price-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--line-gold); border-radius: 999px; font: 500 11px/1.5 var(--sans); font-style: normal; color: var(--gold); vertical-align: middle; }
+.price-next { display: block; margin-top: 4px; font: 400 12px/1.4 var(--sans); color: var(--faint); }
+.sig-price.is-sale, #report-price.is-sale { line-height: 1.25; }
+.order-total strong .price-tag { font-size: 11px; }

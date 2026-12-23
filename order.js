@@ -53,14 +53,10 @@
     const partner = partnerMode();
     document.querySelector('#order-product-name').textContent = p.name;
     document.querySelector('#order-product-pages').textContent = p.pages || '';
-    const was = document.querySelector('#order-price-was');
     if (coupon && p.price) {
-      document.querySelector('#order-price').textContent = coupon.price ? site.won(coupon.price) : '0원 (당첨)';
-      was.textContent = site.priceText(p);
-      was.hidden = coupon.price >= p.price;
+      document.querySelector('#order-price').textContent = coupon.price ? `${site.won(coupon.price)} (이벤트 코드)` : '0원 (당첨 코드)';
     } else {
-      document.querySelector('#order-price').textContent = site.priceText(p);
-      was.hidden = true;
+      document.querySelector('#order-price').innerHTML = site.priceHtml(p);
     }
     document.querySelector('#pay-price').textContent = coupon && coupon.price ? site.won(coupon.price) : site.priceText(p);
     document.querySelector('#target-pick').hidden = !p.target;
@@ -242,8 +238,11 @@
       }
     }
     const priceLine = used
-      ? (used.kind === 'free' ? `${p.name} / 0원 (당첨 코드 ${used.code}, 정가 ${site.priceText(p)})` : `${p.name} / ${site.won(used.price)} (할인 코드 ${used.code}, 정가 ${site.priceText(p)})`)
-      : `${p.name} / ${site.priceText(p)}`;
+      ? (used.kind === 'free' ? `${p.name} / 0원 (당첨 코드 ${used.code}, 코드 없을 때 ${site.priceText(p)})` : `${p.name} / ${site.won(used.price)} (할인 코드 ${used.code}, 코드 없을 때 ${site.priceText(p)})`)
+      : (() => {
+        const x = site.pricing(p);
+        return x.sale ? `${p.name} / ${site.priceText(p)} (${x.sale.name}, 정가 ${site.won(x.regular)}${x.regularFrom ? ` ${x.regularFrom}부터` : ''})` : `${p.name} / ${site.priceText(p)}`;
+      })();
     const payload = {
       access_key: C.web3formsKey,
       subject: `[별의지도 신청]${used ? (used.kind === 'free' ? ' [당첨]' : ' [할인코드]') : ''} ${no} ${p.short || p.name} ${String(f.get('name')).trim()}`,
