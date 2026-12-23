@@ -286,6 +286,16 @@ await test('짝사랑: 두 원국과 상대방 이름', async () => {
   assert.ok(r.html.includes('별님 님'));
 });
 
+await test('연애 사주: 상대방 생년월일이 없으면 받지 않고, 있으면 두 원국', async () => {
+  const env = baseEnv(fakeClient({ results: [ok(goodBody('love'))] }));
+  const res = await M.orderFn.onRequestPost(ctx(env, post('/api/order', orderBody({ product: 'love', worry: '' }))));
+  assert.equal(res.status, 400);
+  const o = await placeOrder(env, { product: 'love', worry: '', p_name: '달님', p_birth_date: '1996-05-20', p_calendar: '양력', p_birth_time: '', p_time_unknown: true, p_gender: '남성', agree: { privacy: true, custom: true, terms: true, partner: true } });
+  const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
+  assert.ok(saved.chart.includes('=========='));
+  assert.ok(saved.partnerMode && saved.partner === '달님');
+});
+
 await test('지금의 나는?: 신청한 날부터 한 달의 월운이 원국 자료에 들어가요', async () => {
   const client = fakeClient({ results: [ok(goodBody('now'))] });
   const env = baseEnv(client);
