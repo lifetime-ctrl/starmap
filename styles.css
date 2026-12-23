@@ -719,10 +719,11 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .wheel-actions .button { flex: 1; min-height: 44px; padding-left: 10px; padding-right: 10px; font-size: 14px; }
 
 /* 자바스크립트가 켜지면: 원판처럼 둥글게 돌아가요 */
+.wheel.is-wheel { overflow: clip; }
 .wheel.is-wheel .wheel-stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .wheel.is-wheel .wheel-track { display: block; position: relative; height: 100%; padding: 0; overflow: visible; }
 .wheel.is-wheel .wheel-card { position: absolute; left: 50%; top: 14px; width: min(300px, 76%); transform-origin: 50% 50%; transition: transform .65s cubic-bezier(.22, .8, .24, 1), opacity .5s ease; will-change: transform; }
-.wheel.is-wheel .wheel-card.is-side { cursor: pointer; filter: brightness(.72) saturate(.8); }
+.wheel.is-wheel .wheel-card.is-side { cursor: pointer; filter: brightness(.6) saturate(.75); }
 .wheel.is-wheel .wheel-card.is-side .wheel-actions { pointer-events: none; }
 .wheel.is-wheel .wheel-card.is-center { border-color: var(--gold); box-shadow: 0 26px 70px rgba(0, 0, 0, .55), 0 0 0 1px rgba(241, 226, 184, .12), 0 0 46px rgba(216, 191, 138, .16); }
 .wheel.is-dragging .wheel-card, .wheel.is-dragging .wheel-dial, .wheel.is-still .wheel-card, .wheel.is-still .wheel-dial { transition: none; }

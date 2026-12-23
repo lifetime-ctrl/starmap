@@ -42,6 +42,9 @@
   const wrap = (d) => { let x = ((d % n) + n) % n; if (x > n / 2) x -= n; return x; };
 
   const render = () => {
+    /* #wheel-love 같은 주소로 오면 브라우저가 원판 상자를 옆으로 밀어 둘 수 있어서 되돌려요 */
+    if (wheel.scrollLeft) wheel.scrollLeft = 0;
+    if (stage.scrollLeft) stage.scrollLeft = 0;
     const pos = index - drag;
     cards.forEach((card, i) => {
       const d = wrap(i - pos);
@@ -51,7 +54,7 @@
       const y = (1 - Math.cos(a)) * radius;
       const s = Math.max(0.7, 1 - far * 0.09);
       card.style.transform = `translate(-50%, 0) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(d * STEP).toFixed(2)}deg) scale(${s.toFixed(3)})`;
-      card.style.opacity = far > 2.4 ? '0' : String(Math.max(0, 1 - far * 0.32).toFixed(3));
+      card.style.opacity = far > 2.4 ? '0' : String(Math.max(0, 1 - far * 0.38).toFixed(3));
       card.style.zIndex = String(100 - Math.round(far * 10));
       const center = Math.round(far * 100) === 0;
       card.classList.toggle('is-center', center);
