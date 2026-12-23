@@ -37,6 +37,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       nextPrice: 14900,
       pages: '약 12쪽',
       payappUrl: '',
+      needsPartner: true,    // 연인(또는 상대방)의 생년월일이 필요해요
     },
     {
       id: 'lead',
