@@ -6,127 +6,81 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
   /* 상품 목록: 가격(price)이 비어 있으면(null) 홈과 신청서에 "가격 준비 중"으로 보이고 신청을 받지 않아요.
      payappUrl 은 상품마다 결제 링크가 다를 때 넣어요. 비어 있으면 아래 가격별 링크(payappLinks)를 써요. */
   products: [
+    /* 정가는 nextPrice(1월 5일부터)예요. 오픈 이벤트(12/23~1/4) 동안은 아래 sale.price(9,900원)로 팔아요.
+       needsWorry: 고민 칸 필수 / healthNote: 건강·컨디션 이야기가 있어 '의학적 진단 아님' 안내를 붙여요
+       needsMbti: 지금 알고 있는 MBTI 필수 / needsPartner: 상대방 생년월일도 받아요 / monthly: 신청일부터 한 달을 풀어요 */
     {
       id: 'life',
-      name: '서월의 인생 지도 리포트',
-      short: '인생 지도',
-      price: 14900,          // 원
+      name: '인생 전반 리포트',
+      short: '인생 전반',
+      price: 19900,          // 원
       nextPrice: 19900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 13쪽',
+      pages: '약 14쪽',
+      payappUrl: '',
+      needsWorry: true,
+      healthNote: true,
+    },
+    {
+      id: 'hidden',
+      name: '숨은 나 리포트',
+      short: '숨은 나',
+      price: 14900,
+      nextPrice: 14900,
+      pages: '약 12쪽',
       payappUrl: '',
     },
     {
-      id: 'charm',
-      name: '내 숨은 매력 리포트',
-      short: '숨은 매력',
-      price: 10900,          // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 11쪽',
+      id: 'love',
+      name: '연애 사주 리포트',
+      short: '연애 사주',
+      price: 14900,
+      nextPrice: 14900,
+      pages: '약 12쪽',
       payappUrl: '',
     },
     {
-      id: 'image',
-      name: '내 숨은 이미지 리포트',
-      short: '숨은 이미지',
-      price: 10900,          // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 11쪽',
+      id: 'lead',
+      name: '내가 갑이 되는 법',
+      short: '내가 갑',
+      price: 14900,
+      nextPrice: 14900,
+      pages: '약 12쪽',
       payappUrl: '',
     },
     {
-      id: 'flirt',
-      name: '숨은 바람기 리포트',
-      short: '숨은 바람기',
-      price: 10900,          // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 10쪽',
-      payappUrl: '',
-      target: true,          // 나 또는 상대방의 사주로 풀어요
-    },
-    {
-      id: 'mbti',
-      name: '나의 진짜 MBTI 리포트',
-      short: '진짜 MBTI',
-      price: 12900,          // 원
-      nextPrice: 19900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
+      id: 'realme',
+      name: '진짜 나 리포트',
+      short: '진짜 나',
+      price: 14900,
+      nextPrice: 14900,
       pages: '약 12쪽',
       payappUrl: '',
       needsMbti: true,       // 지금 알고 있는 MBTI가 꼭 필요해요
     },
     {
-      id: 'love',
-      name: '연애 사주 리포트',
-      short: '연애',
-      price: 10900,         // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 10쪽',
+      id: 'now',
+      name: '지금의 나는? 리포트',
+      short: '지금의 나',
+      price: 14900,
+      nextPrice: 14900,
+      pages: '약 12쪽',
       payappUrl: '',
+      monthly: true,         // 신청한 날부터 한 달
+      healthNote: true,
     },
     {
-      id: 'solo',
-      name: '솔로일 때 빛나는 사람, 연애할 때 빛나는 사람',
-      short: '솔로 vs 연애',
-      price: 10900,         // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 10쪽',
+      id: 'crush',
+      name: '짝사랑 사주 리포트',
+      short: '짝사랑',
+      price: 19900,
+      nextPrice: 19900,
+      pages: '약 12쪽',
       payappUrl: '',
-    },
-    {
-      id: 'match',
-      name: '궁합 사주 리포트',
-      short: '궁합',
-      price: 14900,          // 원
-      nextPrice: 19900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 10쪽',
-      payappUrl: '',
-      needsPartner: true,    // 두 사람의 생년월일이 필요해요
-    },
-    {
-      id: 'money',
-      name: '금전 사주 리포트',
-      short: '금전',
-      price: 10900,         // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 10쪽',
-      payappUrl: '',
-    },
-    {
-      id: 'people',
-      name: '인간관계 사주 리포트',
-      short: '인간관계',
-      price: 10900,         // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 10쪽',
-      payappUrl: '',
-    },
-    {
-      id: 'dohwa',
-      name: '도화 사주 리포트',
-      short: '도화',
-      price: 10900,         // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 9쪽',
-      payappUrl: '',
-    },
-    {
-      id: 'career',
-      name: '직업·진로 사주 리포트',
-      short: '직업·진로',
-      price: 10900,         // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 10쪽',
-      payappUrl: '',
-    },
-    {
-      id: 'health',
-      name: '건강 사주 리포트',
-      short: '건강',
-      price: 10900,         // 원
-      nextPrice: 14900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 9쪽',
-      payappUrl: '',
+      needsPartner: true,    // 그 사람의 생년월일이 필요해요
     },
   ],
+  /* 예전 상품 주소(order.html?product=charm 등)로 오면 가장 가까운 새 상품으로 보여요 */
+  oldProducts: { charm: 'hidden', image: 'hidden', flirt: 'love', match: 'love', solo: 'love', mbti: 'realme', money: 'life', people: 'life', dohwa: 'hidden', career: 'life', health: 'now' },
   /* 오픈 이벤트: 이 기간(한국 시간, 마지막 날 포함)에는 모든 상품이 price 원이에요.
      화면에는 '오픈 특가 9,900원 ~1월 4일'과 '정가 ○원 (1월 5일부터)'이 보여요. 줄 긋는 이전 가격은 쓰지 않아요
      (그 가격에 실제로 판 적이 없어서요). 기간이 끝나면 저절로 정가로 바뀌어요. */

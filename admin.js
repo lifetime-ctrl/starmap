@@ -8,12 +8,13 @@
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const now = new Date();
   const defaultYear = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+  const todayKst = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
   let saju = null;
   let saju2 = null;
   let facts = '';
 
-  const PRODUCTS = ((window.STARMAP_CONFIG || {}).products || [{ id: 'life', name: '서월의 인생 지도 리포트' }]);
+  const PRODUCTS = ((window.STARMAP_CONFIG || {}).products || [{ id: 'life', name: '인생 전반 리포트' }]);
   PRODUCTS.forEach((p) => {
     const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; $('f-product').appendChild(o);
   });
@@ -24,7 +25,7 @@
   $('pw').addEventListener('input', () => sessionStorage.setItem('starmap-admin-pw', $('pw').value));
 
   /* 주문과 초안은 이 브라우저에만 저장돼요 */
-  const fields = ['product', 'target', 'partner', 'name', 'gender', 'date', 'cal', 'leap', 'time', 'mbti', 'year', 'worry', 'pgender', 'pdate', 'pcal', 'pleap', 'ptime'];
+  const fields = ['product', 'target', 'partner', 'name', 'gender', 'date', 'cal', 'leap', 'time', 'mbti', 'year', 'period', 'worry', 'pgender', 'pdate', 'pcal', 'pleap', 'ptime'];
   const readForm = () => Object.fromEntries(fields.map((k) => {
     const node = $(`f-${k}`);
     return [k, node.type === 'checkbox' ? node.checked : node.value.trim()];
@@ -46,18 +47,20 @@
   const syncLeap = () => { $('leap-wrap').hidden = $('f-cal').value !== '음력'; };
   syncLeap();
   $('f-cal').addEventListener('change', syncLeap);
-  const isMatch = () => $('f-product').value === 'match';
-  const partnerMode = () => ($('f-product').value === 'flirt' && $('f-target').value === '상대방') || isMatch();
+  const cur = () => productOf($('f-product').value);
+  const isMatch = () => Boolean(cur().needsPartner);
+  const partnerMode = () => (Boolean(cur().target) && $('f-target').value === '상대방') || isMatch();
   const syncPLeap = () => { $('pleap-wrap').hidden = $('f-pcal').value !== '음력'; };
   syncPLeap();
   $('f-pcal').addEventListener('change', syncPLeap);
   const syncProduct = () => {
-    const flirt = $('f-product').value === 'flirt';
-    $('target-wrap').hidden = !flirt;
+    $('target-wrap').hidden = !cur().target;
     $('partner-wrap').hidden = !partnerMode();
     $('target-hint').hidden = !(partnerMode() && !isMatch());
     $('match-wrap').hidden = !isMatch();
-    $('mbti-label').textContent = $('f-product').value === 'mbti' ? '손님이 알고 있는 MBTI (꼭 넣기)' : 'MBTI (모르면 비워 두기)';
+    $('mbti-label').textContent = cur().needsMbti ? '손님이 알고 있는 MBTI (꼭 넣기)' : 'MBTI (모르면 비워 두기)';
+    $('period-wrap').hidden = !cur().monthly;
+    if (cur().monthly && !$('f-period').value) $('f-period').value = todayKst();
   };
   if (!PRODUCTS.some((p) => p.id === $('f-product').value)) $('f-product').value = PRODUCTS[0].id;
   if (!$('f-target').value) $('f-target').value = '나';
@@ -87,11 +90,15 @@
   $('btn-calc').addEventListener('click', () => {
     const f = readForm();
     f.year = Number(f.year) || defaultYear;
+    if (productOf(f.product).monthly) {
+      f.periodFrom = /^\d{4}-\d{2}-\d{2}$/.test(f.period) ? f.period : todayKst();
+      f.year = F.monthlyYear(f.periodFrom);
+    }
     $('calc-error').textContent = '';
     try {
       if (!f.date) throw new Error('생년월일을 넣어 주세요.');
       if (f.mbti && !/^[EI][NS][TF][JP]$/i.test(f.mbti)) throw new Error('MBTI는 INFJ처럼 네 글자로 넣어 주세요.');
-      if (f.product === 'mbti' && !f.mbti) throw new Error('진짜 MBTI 리포트는 손님이 알고 있는 MBTI를 꼭 넣어야 해요.');
+      if (productOf(f.product).needsMbti && !f.mbti) throw new Error('진짜 나 리포트는 손님이 알고 있는 MBTI를 꼭 넣어야 해요.');
       saju = S.compute({ date: f.date, calendar: f.cal, leap: f.cal === '음력' && f.leap, time: f.time || null, gender: f.gender });
     } catch (err) {
       saju = null;
@@ -99,10 +106,10 @@
       return;
     }
     saju2 = null;
-    if (f.product === 'match') {
+    if (productOf(f.product).needsPartner) {
       try {
-        if (!f.partner) throw new Error('궁합 사주는 상대방 이름을 넣어 주세요.');
-        if (!f.pdate) throw new Error('궁합 사주는 상대방 생년월일을 넣어 주세요.');
+        if (!f.partner) throw new Error('상대방 이름을 넣어 주세요.');
+        if (!f.pdate) throw new Error('상대방 생년월일을 넣어 주세요.');
         saju2 = S.compute({ date: f.pdate, calendar: f.pcal, leap: f.pcal === '음력' && f.pleap, time: f.ptime || null, gender: f.pgender });
       } catch (err) {
         saju = null;
@@ -139,7 +146,7 @@
         headers: { 'content-type': 'application/json', authorization: `Bearer ${pw}` },
         body: JSON.stringify({
           product: f.product,
-          target: f.product === 'flirt' ? f.target : (f.product === 'match' ? '상대방' : '나'),
+          target: productOf(f.product).target ? f.target : (productOf(f.product).needsPartner ? '상대방' : '나'),
           customer: { name: f.name, partner: f.partner, gender: f.gender, mbti: f.mbti.toUpperCase(), worry: f.worry },
           chart: facts,
         }),
@@ -182,7 +189,7 @@
   });
 
   /* ---------- PDF 미리보기 (paper.js) ---------- */
-  const buildPaper = (f, body) => P.buildPaper({ S, product: productOf(f.product), f, body, saju, saju2 });
+  const buildPaper = (f, body) => P.buildPaper({ S, product: productOf(f.product), f: productOf(f.product).monthly ? { ...f, periodFrom: f.period || todayKst() } : f, body, saju, saju2 });
 
   $('btn-print').addEventListener('click', () => {
     if (!saju) return;

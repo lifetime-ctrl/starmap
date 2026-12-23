@@ -29,18 +29,45 @@
     return out;
   };
 
+  /* 한 달 리포트: 신청한 날부터 30일 동안 걸치는 절기 달(월운)과 그해 세운 */
+  const periodLines = (S, dm, from) => {
+    const start = new Date(`${from}T00:00:00Z`);
+    const end = new Date(start.getTime() + 30 * 86400000);
+    const ymd = (d) => d.toISOString().slice(0, 10);
+    const y = start.getUTCFullYear();
+    const months = [];
+    [y - 1, y, y + 1].forEach((yy) => S.monthsOfYear(yy).forEach((m) => {
+      const mm = /(\d{4})년 (\d{1,2})월 (\d{1,2})일/.exec(m.span);
+      if (mm) months.push({ gz: m.gz, at: new Date(Date.UTC(+mm[1], +mm[2] - 1, +mm[3])), span: m.span });
+    }));
+    months.sort((a, b) => a.at - b.at);
+    const out = [`풀이 기간 (한 달 리포트): ${ymd(start)} ~ ${ymd(end)}`];
+    months.forEach((m, i) => {
+      const next = months[i + 1];
+      if (!next || next.at <= start || m.at > end) return;
+      out.push(`- 이 기간의 월운: ${m.span} ~ ${ymd(new Date(next.at.getTime() - 86400000))} 무렵까지 ${gzText(S, m.gz)} ${godsOf(S, dm, m.gz)}`);
+    });
+    /* 세운은 입춘(2월 4일 무렵)에 바뀌어요 */
+    const sy = (d) => (d.getUTCMonth() === 0 || (d.getUTCMonth() === 1 && d.getUTCDate() < 4) ? d.getUTCFullYear() - 1 : d.getUTCFullYear());
+    [...new Set([sy(start), sy(end)])].forEach((yy) => out.push(`- 이 기간의 세운: ${yy}년 ${gzText(S, S.yearGanzhi(yy))} ${godsOf(S, dm, S.yearGanzhi(yy))} (입춘 무렵 바뀜)`));
+    return out;
+  };
+
+  /* 한 달 리포트의 풀이 기준 해: 입춘 전이면 지난해 */
+  const monthlyYear = (from) => { const [yy, mm, dd] = from.split('-').map(Number); return mm === 1 || (mm === 2 && dd < 4) ? yy - 1 : yy; };
+
   /**
    * @param S  StarmapSaju
    * @param s  S.compute() 결과
-   * @param f  { product, target, partner, cal, leap, date, time, year }
+   * @param f  { product, target, partner, cal, leap, date, time, year, periodFrom? }
    * @param productName 리포트 이름
-   * @param owner 이 원국의 주인 (궁합처럼 두 사람일 때)
+   * @param owner 이 원국의 주인 (짝사랑처럼 두 사람일 때)
    */
   const buildFacts = (S, s, f, productName, owner) => {
     const dm = s.pillars.day.gan.hanja;
     const gods = S.tenGodsOf(s);
     const lines = [];
-    const partner = f.product === 'flirt' && f.target === '상대방';
+    const partner = f.target === '상대방';
     lines.push(`리포트: ${productName}`);
     lines.push(`이 원국의 주인: ${owner || (partner ? `상대방 (${f.partner || '상대방'})` : '손님 본인')}`);
     const basis = f.cal === '음력' ? `음력 ${f.leap ? '윤달 ' : ''}${f.date} → 양력 ${s.solar.text}` : `양력 ${s.solar.text}`;
@@ -75,6 +102,10 @@
     lines.push('');
     lines.push(`${f.year}년 월운 (절기 달, 날짜는 대략):`);
     S.monthsOfYear(f.year).forEach((m) => lines.push(`- ${m.span}: ${gzText(S, m.gz)} ${godsOf(S, dm, m.gz)}`));
+    if (f.periodFrom) {
+      lines.push('');
+      periodLines(S, dm, f.periodFrom).forEach((l) => lines.push(l));
+    }
     lines.push('');
     lines.push('도화 (년지·일지 기준 삼합으로 정하는 글자, 이 계산 결과만 근거로 써요):');
     dohwaLines(S, s, f).forEach((l) => lines.push(l));
@@ -89,7 +120,7 @@
   /* 풀이 기준 해: 11월부터는 다음 해를 기준으로 봐요 (작업실과 같은 규칙) */
   const defaultYear = (now) => (now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear());
 
-  const api = { buildFacts, dohwaLines, defaultYear };
+  const api = { buildFacts, dohwaLines, defaultYear, periodLines, monthlyYear };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.StarmapFacts = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -22,7 +22,8 @@
     }
     return html;
   };
-  const findProduct = (id) => PRODUCTS.find((p) => p.id === id) || null;
+  /* 예전 상품 id(charm 등)로 오면 config.js 의 oldProducts 에 적은 새 상품으로 바꿔 보여요 */
+  const findProduct = (id) => PRODUCTS.find((p) => p.id === id) || PRODUCTS.find((p) => p.id === (C.oldProducts || {})[id]) || null;
 
   const values = {
     price: priceText(P),
@@ -72,6 +73,33 @@
   document.querySelectorAll('[data-hide-if-empty]').forEach((el) => {
     if (!values[el.dataset.hideIfEmpty]) el.hidden = true;
   });
+
+  /* 상품별 쪽수: data-product-pages="life" 처럼 상품 id를 적어요 */
+  document.querySelectorAll('[data-product-pages]').forEach((el) => {
+    const p = findProduct(el.dataset.productPages);
+    el.textContent = (p && p.pages) || '';
+  });
+
+  /* 신청 버튼(data-buy): 신청서 키가 비어 있거나 그 상품 가격이 비어 있으면 "오픈 준비 중" */
+  const accepts = Boolean(C.web3formsKey);
+  document.querySelectorAll('a[data-buy]').forEach((a) => {
+    const id = new URL(a.href, location.href).searchParams.get('product');
+    const p = findProduct(id);
+    if (!accepts || !p || !p.price) a.textContent = '오픈 준비 중';
+  });
+
+  /* 머리글 메뉴 (휴대폰에서 ≡ 버튼으로 열고 닫기) */
+  const menuToggle = document.querySelector('.menu-toggle');
+  const primaryNav = document.querySelector('#primary-nav');
+  if (menuToggle && primaryNav) {
+    const setMenu = (open) => {
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      primaryNav.classList.toggle('is-open', open);
+    };
+    menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+    primaryNav.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
+  }
 
   const year = document.querySelector('#current-year');
   if (year) year.textContent = String(new Date().getFullYear());
