@@ -2,11 +2,14 @@
  * 신청서(order.js)가 보낸 값을 다시 확인하고, 작업실과 같은 방법으로 원국 자료를 만들어요.
  */
 import '../config.js';
+import '../pricing.js';
 import lunar from '../vendor/lunar.js';
 import S from '../saju.js';
 import Facts from '../facts.js';
 
 export const CONFIG = globalThis.STARMAP_CONFIG || {};
+/* 지금 손님이 낼 금액 (오픈 이벤트·정가 변경 반영) */
+export const priceNow = (p, now) => globalThis.StarmapPricing.pricing(p, now).price;
 export const productById = (id) => (CONFIG.products || []).find((p) => p.id === id) || null;
 
 const MBTI = /^[EI][NS][TF][JP]$/;

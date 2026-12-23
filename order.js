@@ -51,7 +51,7 @@
     const partner = partnerMode();
     document.querySelector('#order-product-name').textContent = p.name;
     document.querySelector('#order-product-pages').textContent = p.pages || '';
-    document.querySelector('#order-price').textContent = site.priceText(p);
+    document.querySelector('#order-price').innerHTML = site.priceHtml(p);
     document.querySelector('#pay-price').textContent = site.priceText(p);
     document.querySelector('#target-pick').hidden = !p.target;
     document.querySelector('#partner-wrap').hidden = !partner;
@@ -174,7 +174,10 @@
       replyto: String(f.get('email')).trim(),
       botcheck: f.get('botcheck') ? true : '',
       주문번호: no,
-      상품: `${p.name} / ${site.priceText(p)}`,
+      상품: (() => {
+        const x = site.pricing(p);
+        return x.sale ? `${p.name} / ${site.priceText(p)} (${x.sale.name}, 정가 ${site.won(x.regular)}${x.regularFrom ? ` ${x.regularFrom}부터` : ''})` : `${p.name} / ${site.priceText(p)}`;
+      })(),
       상품코드: p.id,
       풀이대상: p.target ? (partner ? `상대방 (${String(f.get('partner_name')).trim()})` : '나') : '나',
       이름: String(f.get('name')).trim(),

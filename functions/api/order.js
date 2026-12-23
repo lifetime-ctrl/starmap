@@ -5,7 +5,7 @@
  * 신청서를 확인하고 원국을 계산해서, 결제 전 주문으로 저장해요(3일 뒤 저절로 지워져요).
  * 손님 정보는 은채 님 메일로 가지 않고 이 저장소에만 있어요.
  */
-import { readIntake, IntakeError } from '../../server/intake.js';
+import { readIntake, IntakeError, priceNow } from '../../server/intake.js';
 import { putOrder, putToken, newOrderNo, newToken } from '../../server/store.js';
 import { isLive } from '../../server/mail.js';
 import { json, siteUrl, sameSecret } from '../../server/html.js';
@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env }) {
     token,
     status: 'awaiting_payment',
     product: intake.product.id,
-    price: intake.product.price,
+    price: priceNow(intake.product),
     email: intake.email,
     customer: intake.customer,
     partnerMode: intake.partnerMode,
