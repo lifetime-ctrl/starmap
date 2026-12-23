@@ -41,7 +41,7 @@
             <tr><td>신청서에 생년월일·시간을 잘못 적은 경우</td><td>발송 전에 알려 주시면 무료 수정. 발송 후에는 7일 안에 1회 수정본 제공</td></tr>
           </table>
           <h2>요청 방법</h2>
-          <p><span data-config="email"></span>로 주문번호와 이름을 적어 보내 주세요. 환불은 결제했던 수단으로 처리되며, 카드사 사정에 따라 영업일 기준 3~7일이 걸릴 수 있어요.</p>
+          <p><span data-config="email"></span>에 주문번호와 이름을 적어 보내 주세요. 환불은 결제했던 수단으로 처리되며, 카드사 사정에 따라 영업일 기준 3~7일이 걸릴 수 있어요.</p>
           <h2>참고</h2>
           <p>리포트의 해석 내용이 기대와 다르다는 이유만으로는 환불되지 않아요. 사주 풀이는 참고 자료이며 특정 결과를 보장하지 않아요.</p>
         </div>
@@ -66,7 +66,7 @@
           <div><dt>대표자</dt><dd data-config="owner"></dd></div>
           <div><dt>사업자등록번호</dt><dd data-config="regNo"></dd></div>
           <div><dt>통신판매업 신고</dt><dd data-config="mailOrderNo"></dd></div>
-          <div><dt>주소</dt><dd data-config="address"></dd></div>
+          <div data-hide-if-empty="address"><dt>주소</dt><dd data-config="address"></dd></div>
           <div><dt>문의</dt><dd data-config="email"></dd></div>
           <div data-hide-if-empty="phone"><dt>전화</dt><dd data-config="phone"></dd></div>
         </dl>
