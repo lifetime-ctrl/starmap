@@ -124,7 +124,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
   payappLinks: {
     14900: 'https://www.payapp.kr/L/z4qqyB',
     12900: 'https://www.payapp.kr/L/z4qqx4',
-    10900: '',             // 페이앱에서 10,900원 링크를 만들어 넣어요. 비어 있으면 "결제 링크는 이메일로 보내 드릴게요"가 나와요
+    10900: 'https://www.payapp.kr/L/z4qBjA',
     9900: 'https://www.payapp.kr/L/z4qqqC', // 예전 9,900원 링크. 지금은 이 가격 상품이 없어요
   },
   payappUrl: '',             // (예전 방식) 모든 상품 공통 링크. 비워 두면 위 가격별 링크만 써요.
