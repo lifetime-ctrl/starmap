@@ -676,3 +676,6 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 
 /* 두 번째 방문부터는 오프닝 영상을 건너뛰어요 */
 .intro-seen .cinematic-intro { display: none; }
+
+/* hidden 속성을 단 요소는 다른 display 규칙이 있어도 숨겨요 (신청서의 '누구의 바람기' 칸이 다른 상품에서도 보이던 문제) */
+[hidden] { display: none !important; }
