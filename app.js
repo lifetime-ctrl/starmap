@@ -2,26 +2,17 @@
    별의지도 STAR MAP
    ========================================================== */
 
-/* ---------- 메뉴 ---------- */
-const menuToggle = document.querySelector('.menu-toggle');
-const primaryNav = document.querySelector('#primary-nav');
-
-menuToggle.addEventListener('click', () => {
-  const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!isExpanded));
-  menuToggle.setAttribute('aria-label', isExpanded ? '메뉴 열기' : '메뉴 닫기');
-  primaryNav.classList.toggle('is-open', !isExpanded);
-});
-
-primaryNav.addEventListener('click', (event) => {
-  if (event.target.closest('a')) {
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', '메뉴 열기');
-    primaryNav.classList.remove('is-open');
-  }
-});
-
-document.querySelector('#current-year').textContent = String(new Date().getFullYear());
+/* ---------- 예전 주소 이어 주기 ----------
+   홈에 있던 섹션들이 메뉴 페이지로 옮겨 갔어요. 예전에 공유된 링크(#signature, #faq 등)로 오면 새 페이지로 보내요. */
+(function oldAnchors() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  const map = { signature: 'readings.html#signature', deeper: 'readings.html#deeper', 'product-card': 'readings.html#life',
+    story: 'story.html', services: 'story.html#services', analyst: 'story.html#analyst',
+    process: 'contact.html#process', faq: 'contact.html#faq', contact: 'contact.html' };
+  const to = map[id] || (/^sig-[a-z]+$/.test(id) ? `readings.html#${id}` : '');
+  if (to) location.replace(to);
+})();
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -240,12 +231,6 @@ if (window.StarmapSite) {
     buyButton.textContent = '리포트 신청 오픈 준비 중';
     if (buyNote) buyNote.textContent = '곧 신청을 받아요. 지금은 무료 풀이를 먼저 받아 보세요.';
   }
-  /* 숨은 나 리포트: 가격이 비어 있거나 신청서가 닫혀 있으면 "준비 중" */
-  document.querySelectorAll('.sig-card [data-buy]').forEach((a) => {
-    const id = new URL(a.href, location.href).searchParams.get('product');
-    const p = site.findProduct(id);
-    if (!open || !p || !p.price) a.textContent = '오픈 준비 중';
-  });
 }
 
 /* ---------- 서월과의 대화 (무료 풀이 입력) ---------- */
@@ -512,7 +497,7 @@ if (chatLog && chatInput) {
         <p>가려진 내용은 <b>서월의 인생 지도 리포트</b>에서 이어서 볼 수 있어요.</p>
         <div class="reading-actions">
           <a class="button button-gold" href="order.html?product=life&amp;from=reading">적어 주신 정보로 리포트 신청하기</a>
-          <a class="button button-ghost" href="#product-card">리포트에 담기는 것 보기</a>
+          <a class="button button-ghost" href="readings.html#life">리포트에 담기는 것 보기</a>
           <button class="button button-ghost" type="button" data-restart>처음부터 다시</button>
         </div>
       </div>`;
@@ -728,50 +713,3 @@ if (bubble) {
   }
 }
 
-/* ---------- 상품 카드: 목차 보기 ----------
-   각 카드 아래에 리포트 목차(장 제목)를 접어서 붙여요. 목차는 toc.js (server/prompts.js 에서 만든 것)에서 와요. */
-(function addTocs() {
-  const toc = window.STARMAP_TOC || {};
-  document.querySelectorAll('.sig-card[data-product]').forEach((card) => {
-    const list = toc[card.dataset.product];
-    const foot = card.querySelector('.sig-foot');
-    if (!list || !foot) return;
-    const box = document.createElement('details');
-    box.className = 'sig-toc';
-    const summary = document.createElement('summary');
-    summary.textContent = `목차 보기 · ${list.length}개 장, 한 장에 한 쪽`;
-    const ol = document.createElement('ol');
-    list.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
-    box.append(summary, ol);
-    card.insertBefore(box, foot);
-  });
-})();
-
-/* ---------- 주제별 풀이: 처음엔 3개만, 나머지는 "더 보기" ----------
-   위쪽 고민 칩이나 메뉴로 숨은 카드를 부르면 저절로 펼쳐요. */
-(function collapseDeeper() {
-  const grid = document.querySelector('#deeper-grid');
-  if (!grid) return;
-  const cards = [...grid.querySelectorAll('.sig-card')];
-  const SHOW = 3;
-  if (cards.length <= SHOW) return;
-  const extra = cards.slice(SHOW);
-  extra.forEach((c) => c.classList.add('is-more'));
-  grid.classList.add('is-collapsed');
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'button button-ghost deeper-more';
-  btn.setAttribute('aria-expanded', 'false');
-  btn.textContent = `주제별 풀이 ${extra.length}개 더 보기`;
-  const open = () => { grid.classList.remove('is-collapsed'); btn.remove(); };
-  btn.addEventListener('click', () => { open(); extra[0].querySelector('h3').setAttribute('tabindex', '-1'); extra[0].querySelector('h3').focus({ preventScroll: true }); });
-  grid.after(btn);
-  const reveal = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const target = id && document.getElementById(id);
-    if (target && extra.includes(target)) { open(); target.scrollIntoView({ block: 'start' }); }
-  };
-  window.addEventListener('hashchange', reveal);
-  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^="#sig-"]')) window.setTimeout(reveal, 0); });
-  reveal();
-})();

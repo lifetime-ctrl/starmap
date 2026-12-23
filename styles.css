@@ -686,3 +686,95 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .price-next { display: block; margin-top: 4px; font: 400 12px/1.4 var(--sans); color: var(--faint); }
 .sig-price.is-sale, #report-price.is-sale { line-height: 1.25; }
 .order-total strong .price-tag { font-size: 11px; }
+
+/* ==========================================================
+   홈 화면 단순하게: 짧은 메뉴, 무료 풀이 + 상품 원판, 메뉴 페이지
+   ========================================================== */
+.primary-nav a[aria-current="page"] { color: var(--gold-bright); }
+.nav-free { display: none; }
+@media (max-width: 820px) { .primary-nav .nav-free { display: block; color: var(--gold-bright); } }
+
+/* 무료 풀이 옆 원판 자리: 왼쪽 기록실, 오른쪽 원판 */
+.report-grid:has(.wheel) { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.text-link { color: var(--gold-bright); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 상품 원판 ---------- */
+.wheel { position: relative; min-width: 0; padding: 22px 0 18px; border: 1px solid var(--line); border-radius: 24px; background: radial-gradient(120% 70% at 50% 100%, rgba(125, 108, 208, .2), transparent 70%), linear-gradient(180deg, rgba(20, 30, 58, .6), rgba(12, 19, 40, .75)); box-shadow: 0 30px 80px rgba(0, 0, 0, .3); overflow: hidden; }
+.wheel-title { margin: 0 24px 6px; color: var(--muted); font-size: 14px; text-align: center; }
+.wheel-title span { color: var(--gold); }
+.wheel-title b { color: var(--gold-bright); font-weight: 600; }
+.wheel-stage { position: relative; }
+.wheel-dial { display: none; }
+.wheel-track { display: flex; gap: 14px; padding: 12px 20px 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+
+.wheel-card { flex: 0 0 min(300px, 82%); scroll-snap-align: center; display: flex; flex-direction: column; padding: 24px 22px 20px; border: 1px solid var(--line-gold); border-radius: 22px; background: linear-gradient(160deg, rgba(58, 47, 120, .55), rgba(12, 19, 40, .96) 58%); box-shadow: 0 22px 60px rgba(0, 0, 0, .45); }
+.wheel-card .sig-icon { font-size: 22px; }
+.wheel-card .sig-tag { margin: 6px 0 4px; }
+.wheel-card h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.4; }
+.wheel-card .sig-hook { margin: 4px 0 8px; font-size: 14.5px; }
+.wheel-desc { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.wheel-meta { display: flex; justify-content: space-between; gap: 10px; margin: auto 0 8px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12.5px; }
+.wheel-card .sig-price { display: block; margin-bottom: 14px; font-family: var(--serif); font-size: 22px; color: var(--gold-bright); }
+.wheel-actions { display: flex; gap: 8px; }
+.wheel-actions .button { flex: 1; min-height: 44px; padding-left: 10px; padding-right: 10px; font-size: 14px; }
+
+/* 자바스크립트가 켜지면: 원판처럼 둥글게 돌아가요 */
+.wheel.is-wheel .wheel-stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.wheel.is-wheel .wheel-track { display: block; position: relative; height: 100%; padding: 0; overflow: visible; }
+.wheel.is-wheel .wheel-card { position: absolute; left: 50%; top: 14px; width: min(300px, 76%); transform-origin: 50% 50%; transition: transform .65s cubic-bezier(.22, .8, .24, 1), opacity .5s ease; will-change: transform; }
+.wheel.is-wheel .wheel-card.is-side { cursor: pointer; filter: brightness(.72) saturate(.8); }
+.wheel.is-wheel .wheel-card.is-side .wheel-actions { pointer-events: none; }
+.wheel.is-wheel .wheel-card.is-center { border-color: var(--gold); box-shadow: 0 26px 70px rgba(0, 0, 0, .55), 0 0 0 1px rgba(241, 226, 184, .12), 0 0 46px rgba(216, 191, 138, .16); }
+.wheel.is-dragging .wheel-card, .wheel.is-dragging .wheel-dial, .wheel.is-still .wheel-card, .wheel.is-still .wheel-dial { transition: none; }
+.wheel.is-wheel .wheel-dial { display: block; position: absolute; left: 50%; top: 40px; width: 150%; margin-left: -75%; aspect-ratio: 1; height: auto; color: var(--gold); opacity: .55; pointer-events: none; transition: transform .65s cubic-bezier(.22, .8, .24, 1); }
+.wheel-dial circle { fill: none; stroke: currentColor; }
+.wheel-dial .d-outer { stroke-opacity: .35; }
+.wheel-dial .d-dash { stroke-opacity: .25; stroke-dasharray: 2 5; }
+.wheel-dial .d-inner { stroke-opacity: .15; }
+.wheel-dial .d-ticks path { stroke: currentColor; stroke-opacity: .6; stroke-width: 1.4; }
+
+.wheel-arrow { position: absolute; z-index: 120; top: 46%; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line-gold); border-radius: 50%; background: rgba(7, 12, 26, .82); color: var(--gold-bright); font: 400 30px/1 var(--serif); cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .2s, transform .2s; }
+.wheel-arrow span { margin-top: -4px; }
+.wheel-arrow:hover { background: rgba(216, 191, 138, .18); }
+.wheel-arrow:active { transform: scale(.94); }
+.wheel-arrow:focus-visible, .wheel-dot:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.wheel-prev { left: 12px; }
+.wheel-next { right: 12px; }
+
+.wheel-foot { position: relative; z-index: 120; display: grid; justify-items: center; gap: 10px; margin-top: 4px; padding: 0 20px; }
+.wheel-count { margin: 0; color: var(--gold); font-family: var(--latin); font-size: 15px; letter-spacing: .06em; }
+.wheel-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.wheel-dot { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.wheel-dot:before { content: ""; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: rgba(201, 209, 222, .28); transition: background .2s, transform .2s; }
+.wheel-dot[aria-current="true"]:before { background: var(--gold-bright); transform: scale(1.35); box-shadow: 0 0 10px rgba(241, 226, 184, .6); }
+.wheel-all { color: var(--gold-bright); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 1020px) {
+  .report-grid:has(.wheel) { grid-template-columns: 1fr; }
+  .wheel { max-width: 620px; width: 100%; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .wheel { padding-top: 18px; border-radius: 20px; }
+  .wheel-arrow { width: 40px; height: 40px; font-size: 26px; }
+  .wheel-prev { left: 6px; }
+  .wheel-next { right: 6px; }
+  .wheel.is-wheel .wheel-card { width: min(280px, 74%); padding: 20px 18px 18px; }
+}
+
+/* ---------- 메뉴 페이지: 풀이 목록, 별의지도 이야기, 문의사항 ---------- */
+.readings-top { padding: 72px 0 24px; }
+.readings-top .section-lead { max-width: 720px; }
+.readings-jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.readings-block { padding: 56px 0; }
+.product-card-wide { position: static; }
+@media (min-width: 1021px) {
+  .product-card-wide { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; }
+  .product-card-wide > * { grid-column: 1; }
+  .product-card-wide > .product-toc-title, .product-card-wide > .product-list, .product-card-wide > .product-price, .product-card-wide > .button, .product-card-wide > .buy-note, .product-card-wide > .product-fine { grid-column: 2; }
+  .product-card-wide > .product-toc-title { grid-row: 1; }
+  .product-card-wide > .product-list { grid-row: 2 / span 4; }
+}
+.section-head h1.story-title { font-size: clamp(30px, 3.6vw, 44px); }
+.story.section { padding-top: 72px; }
+.contact-top + .process { padding-top: 40px; }
+.closing-slim { padding: 90px 0; }

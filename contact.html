@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#070c1a">
-    <meta name="description" content="별의지도 문의하기">
-    <title>문의하기 | 별의지도</title>
+    <meta name="description" content="별의지도 이용 방법, 자주 묻는 질문, 문의하기">
+    <title>문의사항 | 별의지도</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,14 +26,68 @@
           <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 4 26.4 21.6 44 24 26.4 26.4 24 44 21.6 26.4 4 24 21.6 21.6Z" fill="currentColor"/><circle cx="24" cy="24" r="2.4" fill="#070c1a"/></svg>
           <span class="brand-text"><strong>별의지도</strong><small>STAR MAP</small></span>
         </a>
-        <a class="header-cta header-back" href="index.html">홈으로</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="메뉴 열기">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="primary-nav" id="primary-nav" aria-label="주요 메뉴">
+          <a href="story.html">별의지도 이야기</a>
+          <a href="readings.html">풀이 목록</a>
+          <a href="contact.html" aria-current="page">문의사항</a>
+          <a class="nav-free" href="index.html#report">무료 풀이 받기</a>
+        </nav>
+        <a class="header-cta" href="index.html#report">무료 풀이 받기</a>
       </div>
     </header>
     <main id="main">
-      <section class="section order-section">
+      <section class="section readings-top contact-top">
+        <div class="wrap">
+          <p class="kicker"><span class="kicker-rule"></span>HELP &amp; CONTACT</p>
+          <h1 class="page-title">문의사항</h1>
+          <p class="section-lead">이용 방법과 자주 묻는 질문을 먼저 살펴보세요. 그래도 궁금한 점은 아래 <a class="text-link" href="#contact-form">문의하기</a>로 남겨 주세요.</p>
+        </div>
+      </section>
+
+
+      <!-- 이용 방법 -->
+      <section class="process section" id="process" aria-labelledby="process-title">
+        <div class="wrap">
+          <header class="section-head section-head-split">
+            <div>
+              <p class="kicker"><span class="kicker-rule"></span>HOW IT WORKS</p>
+              <h2 id="process-title">천천히, <em>네 걸음</em></h2>
+            </div>
+            <p class="section-lead">무료 풀이부터 리포트를 받기까지<br>이해하기 쉬운 흐름으로 준비했어요.</p>
+          </header>
+          <ol class="steps">
+            <li><span class="step-no">01</span><h3>무료 풀이</h3><p>서월에게 생년월일과 고민을 알려 주고 풀이의 앞부분을 받아요.</p></li>
+            <li><span class="step-no">02</span><h3>리포트 신청</h3><p>신청서를 보내면 그 상품 가격의 결제 버튼이 나와요. 페이앱 화면에서 바로 결제해요.</p></li>
+            <li><span class="step-no">03</span><h3>서월의 풀이</h3><p>계산한 원국을 바탕으로 서월이 리포트를 써요.</p></li>
+            <li><span class="step-no">04</span><h3>PDF 전달</h3><p>완성된 리포트(표지와 목차를 포함해 9~13쪽)를 이메일로 받아요.</p></li>
+          </ol>
+        </div>
+      </section>
+
+
+      <!-- 자주 묻는 질문 -->
+      <section class="faq section" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq-grid">
+          <header class="section-head">
+            <p class="kicker"><span class="kicker-rule"></span>GOOD TO KNOW</p>
+            <h2 id="faq-title">궁금한 점을<br><em>먼저 살펴보세요</em></h2>
+          </header>
+          <div class="faq-list">
+            <details><summary>무료 풀이와 유료 리포트는 어떻게 다른가요?<span aria-hidden="true"></span></summary><p>무료 풀이에서는 각 항목의 앞부분을 먼저 보여 드려요. 유료 리포트는 인생 전반의 흐름, 성향과 성격, 연애운과 재물운, 잘 잡아야 할 시기와 놓치면 안 되는 시기, 그리고 적어 주신 고민에 대한 답까지 약 13쪽 PDF로 자세히 풀어 드려요.</p></details>
+            <details><summary>태어난 시간을 모르면 어떻게 하나요?<span aria-hidden="true"></span></summary><p>괜찮아요. 시간을 모르시면 시주를 임의로 계산하지 않고, 년·월·일주로 볼 수 있는 범위만 풀어 드려요. 리포트에도 그 차이를 분명히 적어 드려요.</p></details>
+            <details><summary>리포트는 얼마나 걸려 받을 수 있나요?<span aria-hidden="true"></span></summary><p>결제가 확인된 날로부터 <span data-config="deliveryDays">3</span>영업일(주말·공휴일 제외) 안에, 신청서에 적어 주신 이메일로 PDF를 보내 드려요.</p></details>
+            <details><summary>결제 후에 취소할 수 있나요?<span aria-hidden="true"></span></summary><p>결제한 날 자정 전, 작성을 시작하기 전까지는 전액 환불돼요. 리포트는 한 분만을 위해 개별 작성하는 상품이라 작성을 시작한 뒤에는 단순 변심으로 환불할 수 없어요. 자세한 내용은 <a href="refund.html">환불 규정</a>에 있어요.</p></details>
+            <details><summary>사주 풀이가 미래를 확정해 주나요?<span aria-hidden="true"></span></summary><p>아니요. 사주 해석은 전통 명리학에 기반한 참고 자료로, 미래나 특정 결과를 보장하지 않아요. 중요한 의료·재정·법률 결정은 해당 분야 전문가와 상의해 주세요.</p></details>
+          </div>
+        </div>
+      </section>
+      <section class="section order-section" id="contact" aria-labelledby="contact-title">
         <div class="wrap order-wrap">
           <p class="kicker"><span class="kicker-rule"></span>CONTACT</p>
-          <h1 class="page-title">문의하기</h1>
+          <h2 class="page-title" id="contact-title">문의하기</h2>
           <p class="section-lead">리포트, 결제, 환불, 개인정보에 대해 궁금한 점을 남겨 주세요. 적어 주신 이메일로 영업일 기준 3일 안에 답해 드려요.</p>
           <div class="order-closed" id="contact-closed" hidden>
             <strong>문의 접수를 준비하고 있어요</strong>
