@@ -680,8 +680,7 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 /* hidden 속성을 단 요소는 다른 display 규칙이 있어도 숨겨요 (신청서의 '누구의 바람기' 칸이 다른 상품에서도 보이던 문제) */
 [hidden] { display: none !important; }
 
-/* 오픈 이벤트 가격: 지금 판매가에 줄, 이벤트가, 곧 바뀔 정가 */
-.price-was { font-size: .62em; color: var(--faint); text-decoration-thickness: 1px; margin-right: 4px; font-weight: 400; }
+/* 오픈 특가: 이벤트가, 기간 표시, 정가(작게). 줄 긋는 가격은 없어요 */
 .price-now { color: var(--gold-bright); }
 .price-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--line-gold); border-radius: 999px; font: 500 11px/1.5 var(--sans); font-style: normal; color: var(--gold); vertical-align: middle; }
 .price-next { display: block; margin-top: 4px; font: 400 12px/1.4 var(--sans); color: var(--faint); }

@@ -176,7 +176,7 @@
       주문번호: no,
       상품: (() => {
         const x = site.pricing(p);
-        return x.sale ? `${p.name} / ${site.priceText(p)} (${x.sale.name}, 정가 ${site.won(x.was)})` : `${p.name} / ${site.priceText(p)}`;
+        return x.sale ? `${p.name} / ${site.priceText(p)} (${x.sale.name}, 정가 ${site.won(x.regular)}${x.regularFrom ? ` ${x.regularFrom}부터` : ''})` : `${p.name} / ${site.priceText(p)}`;
       })(),
       상품코드: p.id,
       풀이대상: p.target ? (partner ? `상대방 (${String(f.get('partner_name')).trim()})` : '나') : '나',
