@@ -4,6 +4,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
 const M = await import('./.auto-bundle.mjs');
+// 아래 시험은 정가(14,900원) 기준이라, 날짜에 따라 바뀌는 오픈 이벤트·정가 변경은 끄고 시험해요.
+// (가격 계산은 tests/pricing-check.mjs 에서 따로 시험해요)
+globalThis.STARMAP_CONFIG.sale = null;
+globalThis.STARMAP_CONFIG.newPriceFrom = '';
 let fails = 0;
 const test = async (name, fn) => {
   try { await fn(); console.log(`ok   ${name}`); } catch (err) { fails += 1; console.log(`FAIL ${name}\n     ${err.stack.split('\n').slice(0, 3).join('\n     ')}`); }
