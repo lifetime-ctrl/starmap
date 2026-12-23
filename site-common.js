@@ -22,7 +22,8 @@
     }
     return html;
   };
-  const findProduct = (id) => PRODUCTS.find((p) => p.id === id) || null;
+  /* 예전 상품 id(charm 등)로 오면 config.js 의 oldProducts 에 적은 새 상품으로 바꿔 보여요 */
+  const findProduct = (id) => PRODUCTS.find((p) => p.id === id) || PRODUCTS.find((p) => p.id === (C.oldProducts || {})[id]) || null;
 
   const values = {
     price: priceText(P),

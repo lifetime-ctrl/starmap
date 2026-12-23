@@ -7,7 +7,7 @@
 (function oldAnchors() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return;
-  const map = { signature: 'readings.html#signature', deeper: 'readings.html#deeper', 'product-card': 'readings.html#life',
+  const map = { signature: 'readings.html', deeper: 'readings.html', 'product-card': 'readings.html#sig-life',
     story: 'story.html', services: 'story.html#services', analyst: 'story.html#analyst',
     process: 'contact.html#process', faq: 'contact.html#faq', contact: 'contact.html' };
   const to = map[id] || (/^sig-[a-z]+$/.test(id) ? `readings.html#${id}` : '');
@@ -494,10 +494,10 @@ if (chatLog && chatInput) {
           <p class="locked" aria-hidden="true">${LOCKED}</p>
         </section>`).join('')}
       <div class="unlock">
-        <p>가려진 내용은 <b>서월의 인생 지도 리포트</b>에서 이어서 볼 수 있어요.</p>
+        <p>가려진 내용은 <b>인생 전반 리포트</b>에서 이어서 볼 수 있어요.</p>
         <div class="reading-actions">
           <a class="button button-gold" href="order.html?product=life&amp;from=reading">적어 주신 정보로 리포트 신청하기</a>
-          <a class="button button-ghost" href="readings.html#life">리포트에 담기는 것 보기</a>
+          <a class="button button-ghost" href="readings.html#sig-life">리포트에 담기는 것 보기</a>
           <button class="button button-ghost" type="button" data-restart>처음부터 다시</button>
         </div>
       </div>`;

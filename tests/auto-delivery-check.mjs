@@ -90,7 +90,7 @@ await test('신청: 원국 계산, 고민 속 꺾쇠 제거, 결제 전 3일 보
   const env = baseEnv(fakeClient({ results: [ok(goodBody('life'))] }));
   const o = await placeOrder(env);
   assert.match(o.orderNo, /^SM\d{6}-[A-Z0-9]{6}$/);
-  assert.equal(o.price, 14900);
+  assert.equal(o.price, 19900);
   assert.ok(o.reportUrl.startsWith(`${SITE}/report?t=`));
   assert.equal(o.feedbackUrl, `${SITE}/api/payapp`);
   const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
@@ -107,7 +107,7 @@ await test('신청: 테스트 모드에서 관리자 비밀번호 없으면 거�
   assert.equal(res.status, 403);
   res = await M.orderFn.onRequestPost(ctx(env, post('/api/order', orderBody({ birth_date: '1995-02-30' }))));
   assert.equal(res.status, 400);
-  res = await M.orderFn.onRequestPost(ctx(env, post('/api/order', orderBody({ product: 'mbti', mbti: '' }))));
+  res = await M.orderFn.onRequestPost(ctx(env, post('/api/order', orderBody({ product: 'realme', mbti: '' }))));
   assert.equal(res.status, 400);
   const env2 = baseEnv(null); delete env2.RESEND_API_KEY;
   res = await M.orderFn.onRequestPost(ctx(env2, post('/api/order', orderBody())));
@@ -119,11 +119,11 @@ await test('결제 통보: 연동 VALUE·hash가 틀리면 FAIL, 맞으면 쓰�
   const client = fakeClient({ ended: false, results: [ok(goodBody('life'))] });
   const env = baseEnv(client);
   const o = await placeOrder(env);
-  let r = await notify(env, { var1: o.orderNo, price: '14900', linkval: 'WRONG' });
+  let r = await notify(env, { var1: o.orderNo, price: '19900', linkval: 'WRONG' });
   assert.equal(r.text, 'FAIL');
-  r = await notify(env, { var1: o.orderNo, price: '14900', hash: 'deadbeef' });
+  r = await notify(env, { var1: o.orderNo, price: '19900', hash: 'deadbeef' });
   assert.equal(r.text, 'FAIL');
-  r = await notify(env, { var1: o.orderNo, price: '14900' });
+  r = await notify(env, { var1: o.orderNo, price: '19900' });
   assert.equal(r.text, 'SUCCESS');
   const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
   assert.equal(saved.status, 'writing');
@@ -140,7 +140,7 @@ await test('결제 통보: 연동 VALUE·hash가 틀리면 FAIL, 맞으면 쓰�
   const op = mails.find((m) => m.subject.includes('[별의지도 알림]'));
   assert.ok(op && !op.text.includes('은하') && !op.text.includes('1995'), '운영자 알림에는 손님 정보가 없어요');
   // 같은 통보가 다시 와도 한 번만
-  r = await notify(env, { var1: o.orderNo, price: '14900' });
+  r = await notify(env, { var1: o.orderNo, price: '19900' });
   assert.equal(r.text, 'SUCCESS');
   assert.equal(client.created.length, 1);
   // 아직 쓰는 중
@@ -163,7 +163,7 @@ await test('다 쓰면 검사 → 리포트 저장 → 완성 메일 → 손님 
   const client = fakeClient({ results: [ok(goodBody('life'))] });
   const env = baseEnv(client);
   const o = await placeOrder(env);
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   const r = await report(env, o.token);
   assert.equal(r.state, 'ready', JSON.stringify(r).slice(0, 200));
   assert.equal(client.reviews, 1, 'AI 검토를 한 번 거쳐요');
@@ -187,7 +187,7 @@ await test('금지어(자살 등)가 나오면 보내지 않고 지적 사항을
   const client = fakeClient({ results: [ok(bad), ok(goodBody('life'))] });
   const env = baseEnv(client);
   const o = await placeOrder(env);
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   let r = await report(env, o.token);
   assert.equal(r.state, 'writing');
   assert.equal(client.created.length, 2);
@@ -199,10 +199,10 @@ await test('금지어(자살 등)가 나오면 보내지 않고 지적 사항을
 
 await test('AI 검토가 문제를 짚으면 다시 쓰고, 세 번 다 걸리면 보류 + 지연 안내 메일', async () => {
   mails.length = 0;
-  const client = fakeClient({ results: [ok(goodBody('money'))], review: { pass: false, problems: [{ quote: '비트코인을 사세요', why: '투자 종목 권유' }] } });
+  const client = fakeClient({ results: [ok(goodBody('hidden'))], review: { pass: false, problems: [{ quote: '비트코인을 사세요', why: '투자 종목 권유' }] } });
   const env = baseEnv(client);
-  const o = await placeOrder(env, { product: 'money', worry: '' });
-  await notify(env, { var1: o.orderNo, price: '9900' });
+  const o = await placeOrder(env, { product: 'hidden', worry: '' });
+  await notify(env, { var1: o.orderNo, price: '14900' });
   await report(env, o.token);
   await report(env, o.token);
   const r = await report(env, o.token);
@@ -216,7 +216,7 @@ await test('쓰기가 거절(refusal)되면 한 번 claude-opus-4-8로 다시 �
   const client = fakeClient({ results: [ok('', 'refusal'), ok(goodBody('life'))] });
   const env = baseEnv(client);
   const o = await placeOrder(env);
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   await report(env, o.token);
   assert.equal(client.created[1].params.model, 'claude-opus-4-8');
   const r = await report(env, o.token);
@@ -227,7 +227,7 @@ await test('정기 확인(/api/tick): 비밀값 확인 후 대기 주문을 처�
   const client = fakeClient({ results: [ok(goodBody('life'))] });
   const env = baseEnv(client);
   const o = await placeOrder(env);
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   let res = await M.tickFn.onRequestPost(ctx(env, post('/api/tick', {}, { authorization: 'Bearer wrong' })));
   assert.equal(res.status, 401);
   res = await M.tickFn.onRequestPost(ctx(env, post('/api/tick', {}, { authorization: 'Bearer tick' })));
@@ -253,7 +253,7 @@ await test('live 모드: 손님 메일로 가고, 테스트 키 없이 신청을
   const client = fakeClient({ results: [ok(goodBody('life'))] });
   const env = { ...baseEnv(client), DELIVERY_MODE: 'live' };
   const o = await placeOrder(env, { testKey: undefined });
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   assert.ok(mails.some((m) => m.to[0] === 'guest@example.com' && m.subject.includes('결제 확인')));
   const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
   assert.equal(saved.test, false);
@@ -263,9 +263,9 @@ await test('결제 취소 통보: 리포트와 손님 정보 삭제', async () =
   const client = fakeClient({ results: [ok(goodBody('life'))] });
   const env = baseEnv(client);
   const o = await placeOrder(env);
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   await report(env, o.token);
-  await notify(env, { var1: o.orderNo, price: '14900', pay_state: '9' });
+  await notify(env, { var1: o.orderNo, price: '19900', pay_state: '9' });
   const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
   assert.equal(saved.status, 'cancelled');
   assert.equal(await env.ORDERS.get(`r:${o.token}`), null);
@@ -273,20 +273,32 @@ await test('결제 취소 통보: 리포트와 손님 정보 삭제', async () =
   assert.equal(r.state, 'cancelled');
 });
 
-await test('궁합·상대방 바람기: 두 원국과 상대방 이름', async () => {
-  const client = fakeClient({ results: [ok(goodBody('match'))] });
+await test('짝사랑: 두 원국과 상대방 이름', async () => {
+  const client = fakeClient({ results: [ok(goodBody('crush'))] });
   const env = baseEnv(client);
-  const o = await placeOrder(env, { product: 'match', worry: '', p_name: '별님', p_birth_date: '1994-08-02', p_calendar: '음력', p_birth_time: '', p_time_unknown: true, p_gender: '남성', agree: { privacy: true, custom: true, terms: true, partner: true } });
+  const o = await placeOrder(env, { product: 'crush', worry: '', p_name: '별님', p_birth_date: '1994-08-02', p_calendar: '음력', p_birth_time: '', p_time_unknown: true, p_gender: '남성', agree: { privacy: true, custom: true, terms: true, partner: true } });
   const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
   assert.ok(saved.chart.includes('=========='));
   assert.equal(saved.partner, '별님');
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   const r = await report(env, o.token);
   assert.equal(r.state, 'ready');
   assert.ok(r.html.includes('별님 님'));
-  const o2 = await placeOrder(env, { product: 'flirt', worry: '', target: '상대방', partner_name: '달님', agree: { privacy: true, custom: true, terms: true, partner: true } });
-  const s2 = JSON.parse(await env.ORDERS.get(`o:${o2.orderNo}`));
-  assert.ok(s2.partnerMode && s2.partner === '달님');
+});
+
+await test('지금의 나는?: 신청한 날부터 한 달의 월운이 원국 자료에 들어가요', async () => {
+  const client = fakeClient({ results: [ok(goodBody('now'))] });
+  const env = baseEnv(client);
+  const o = await placeOrder(env, { product: 'now', worry: '' });
+  const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
+  assert.ok(saved.chart.includes('풀이 기간 (한 달 리포트)'));
+  assert.ok(saved.chart.includes('이 기간의 월운'));
+});
+
+await test('예전 상품 id는 받지 않아요', async () => {
+  const env = baseEnv(fakeClient({ results: [ok(goodBody('life'))] }));
+  const res = await M.orderFn.onRequestPost(ctx(env, post('/api/order', orderBody({ product: 'charm' }))));
+  assert.equal(res.status, 400);
 });
 
 await test('결제 직후 쓰기 요청이 실패해도, 3분 뒤 정기 확인이 다시 시작해요 (그 전에는 겹쳐 시작하지 않아요)', async () => {
@@ -296,7 +308,7 @@ await test('결제 직후 쓰기 요청이 실패해도, 3분 뒤 정기 확인�
   client.messages.batches.create = async (a) => { if (failOnce) { failOnce = false; throw new Error('overloaded'); } return realCreate(a); };
   const env = baseEnv(client);
   const o = await placeOrder(env);
-  await notify(env, { var1: o.orderNo, price: '14900' });
+  await notify(env, { var1: o.orderNo, price: '19900' });
   let saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
   assert.equal(saved.status, 'paid');
   await report(env, o.token);
@@ -309,9 +321,9 @@ await test('결제 직후 쓰기 요청이 실패해도, 3분 뒤 정기 확인�
 
 await test('규칙 검사: 정상 리포트는 문제 없음, 빠진 제목은 짚어요', async () => {
   assert.equal(M.safety.ruleCheck('life', goodBody('life')).problems.length, 0);
-  const cut = goodBody('life').split('## 재물운')[0];
-  assert.ok(M.safety.ruleCheck('life', cut).problems.some((p) => p.quote === '## 재물운'));
-  const w = M.safety.ruleCheck('money', `${goodBody('money')}\n\n주식 투자는 전문가와 상의하세요.`).watch;
+  const cut = goodBody('life').split('## 재물과 일')[0];
+  assert.ok(M.safety.ruleCheck('life', cut).problems.some((p) => p.quote === '## 재물과 일'));
+  const w = M.safety.ruleCheck('now', `${goodBody('now')}\n\n주식 투자는 전문가와 상의하세요.`).watch;
   assert.ok(w.some((x) => x.why === '투자·도박'), '조심할 말은 검토자에게 넘겨요');
 });
 

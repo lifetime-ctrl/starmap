@@ -766,14 +766,14 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .readings-top .section-lead { max-width: 720px; }
 .readings-jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .readings-block { padding: 56px 0; }
-.product-card-wide { position: static; }
-@media (min-width: 1021px) {
-  .product-card-wide { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; }
-  .product-card-wide > * { grid-column: 1; }
-  .product-card-wide > .product-toc-title, .product-card-wide > .product-list, .product-card-wide > .product-price, .product-card-wide > .button, .product-card-wide > .buy-note, .product-card-wide > .product-fine { grid-column: 2; }
-  .product-card-wide > .product-toc-title { grid-row: 1; }
-  .product-card-wide > .product-list { grid-row: 2 / span 4; }
+.readings-grid .sig-card-wide { grid-column: 1 / -1; }
+@media (min-width: 821px) {
+  .readings-grid .sig-card-wide { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; }
+  .readings-grid .sig-card-wide > * { grid-column: 1; }
+  .readings-grid .sig-card-wide > .learn-box, .readings-grid .sig-card-wide > .sig-toc, .readings-grid .sig-card-wide > .sig-foot, .readings-grid .sig-card-wide > .buy-note { grid-column: 2; }
+  .readings-grid .sig-card-wide > .learn-box { grid-row: 1 / span 4; margin-top: 0; }
 }
+.readings-grid .sig-tag span { letter-spacing: 0; }
 .section-head h1.story-title { font-size: clamp(30px, 3.6vw, 44px); }
 .story.section { padding-top: 72px; }
 .contact-top + .process { padding-top: 40px; }

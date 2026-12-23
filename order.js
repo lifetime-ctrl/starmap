@@ -15,7 +15,7 @@
   const testOrder = params.get('auto') === 'test';
   const autoMode = Boolean(C.autoDelivery) || testOrder;
 
-  /* 상품 고르기: order.html?product=charm 처럼 들어오면 그 상품이 골라져 있어요 */
+  /* 상품 고르기: order.html?product=love 처럼 들어오면 그 상품이 골라져 있어요 */
   const products = site.products;
   const pick = document.querySelector('#product-pick');
   const wanted = params.get('product');
@@ -57,11 +57,11 @@
     document.querySelector('#partner-wrap').hidden = !partner;
     document.querySelector('#partner-agree-wrap').hidden = !(partner || matchMode());
     document.querySelector('#partner-birth').hidden = !matchMode();
-    document.querySelector('#health-note').hidden = p.id !== 'health';
+    document.querySelector('#health-note').hidden = !p.healthNote;
     document.querySelector('#birth-legend').textContent = partner ? '02 · 상대방이 태어난 순간' : '02 · 태어난 순간';
     if (matchMode()) document.querySelector('#birth-legend').textContent = '02 · 내가 태어난 순간';
     document.querySelector('#mbti-label').textContent = p.needsMbti ? '지금 알고 있는 내 MBTI (필수)' : (partner ? '상대방 MBTI' : 'MBTI');
-    const worryNeeded = p.id === 'life';
+    const worryNeeded = Boolean(p.needsWorry);
     document.querySelector('#worry-required').textContent = worryNeeded ? '필수' : '선택';
     document.querySelector('#worry-label').textContent = worryNeeded ? '요즘 가장 큰 고민을 적어 주세요' : '서월에게 더 묻고 싶은 것이 있으면 적어 주세요';
     worry.required = worryNeeded;
@@ -149,7 +149,7 @@
       if (!f.get('p_gender')) return '상대방 성별을 선택해 주세요.';
     }
     if (p.needsMbti && f.get('mbti') === '모름') return '지금 알고 있는 MBTI를 골라 주세요. 이 리포트는 그 MBTI와 사주를 비교해요.';
-    if (p.id === 'life' && String(f.get('worry') || '').trim().length < 5) return '고민을 조금 더 자세히 적어 주세요.';
+    if (p.needsWorry && String(f.get('worry') || '').trim().length < 5) return '고민을 조금 더 자세히 적어 주세요.';
     if (!f.get('agree_privacy') || !f.get('agree_custom') || !f.get('agree_terms')) return '필수 확인 항목에 모두 체크해 주세요.';
     if ((partnerMode() || matchMode()) && !f.get('agree_partner')) return '상대방 정보에 관한 확인 항목에 체크해 주세요.';
     return '';

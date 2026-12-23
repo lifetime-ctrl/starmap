@@ -51,7 +51,7 @@ export function readIntake(body, now = new Date()) {
   const mbti = MBTI.test(mbtiRaw) ? mbtiRaw : '';
   if (product.needsMbti && !mbti) fail('지금 알고 있는 MBTI를 골라 주세요.');
   const worry = text(body.worry, 1000);
-  if (product.id === 'life' && worry.length < 5) fail('고민을 조금 더 자세히 적어 주세요.');
+  if (product.needsWorry && worry.length < 5) fail('고민을 조금 더 자세히 적어 주세요.');
   const a = body.agree || {};
   if (!a.privacy || !a.custom || !a.terms) fail('필수 확인 항목에 모두 체크해 주세요.');
   if ((flirtPartner || match) && !a.partner) fail('상대방 정보에 관한 확인 항목에 체크해 주세요.');
@@ -64,6 +64,11 @@ export function readIntake(body, now = new Date()) {
     time, mbti, worry, year: Facts.defaultYear(new Date(now.getTime() + 9 * 3600 * 1000)),
     pgender: '', pdate: '', pcal: '', pleap: false, ptime: '',
   };
+  /* 한 달 리포트(지금의 나는?): 신청한 날(한국 날짜)부터 한 달을 풀어요 */
+  if (product.monthly) {
+    f.periodFrom = new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    f.year = Facts.monthlyYear(f.periodFrom);
+  }
 
   if (match) {
     f.partner = text(body.p_name, 30) || fail('상대방 이름 또는 닉네임을 적어 주세요.');
@@ -89,7 +94,7 @@ export function readIntake(body, now = new Date()) {
   };
 }
 
-/* 원국 계산: 작업실과 같은 규칙 (궁합이면 두 사람) */
+/* 원국 계산: 작업실과 같은 규칙 (짝사랑처럼 상대방 생년월일을 받는 상품이면 두 사람) */
 export function computeChart(product, f) {
   const calc = (date, cal, leap, time, gender) => {
     try {
@@ -101,7 +106,7 @@ export function computeChart(product, f) {
   const saju = calc(f.date, f.cal, f.leap, f.time, f.gender);
   let saju2 = null;
   let chart;
-  if (product.id === 'match') {
+  if (product.needsPartner) {
     saju2 = calc(f.pdate, f.pcal, f.pleap, f.ptime, f.pgender);
     chart = `${Facts.buildFacts(S, saju, f, product.name, `손님 본인 (${f.name || '손님'})`)}\n\n==========\n\n${Facts.buildFacts(S, saju2, { ...f, cal: f.pcal, leap: f.pleap, date: f.pdate, time: f.ptime }, product.name, `상대방 (${f.partner})`)}`;
   } else {

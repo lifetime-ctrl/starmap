@@ -58,10 +58,10 @@ export async function onRequestPost({ request, env }) {
   if (!chart) return json({ error: '원국 자료가 비어 있어요. 먼저 원국을 계산해 주세요.' }, 400);
   const productId = Object.hasOwn(PRODUCTS, body.product) ? body.product : 'life';
   const product = PRODUCTS[productId];
-  const partnerMode = (productId === 'flirt' && body.target === '상대방') || productId === 'match';
+  const partnerMode = Boolean(product.twoCharts) || body.target === '상대방';
   const partner = partnerMode ? (clip(c.partner, MAX.name) || '상대방') : '';
-  if (productId === 'mbti' && !/^[EI][NS][TF][JP]$/.test(customer.mbti)) {
-    return json({ error: '진짜 MBTI 리포트는 손님이 알고 있는 MBTI가 꼭 필요해요.' }, 400);
+  if (productId === 'realme' && !/^[EI][NS][TF][JP]$/.test(customer.mbti)) {
+    return json({ error: '진짜 나 리포트는 손님이 알고 있는 MBTI가 꼭 필요해요.' }, 400);
   }
   if (!TARGETS.includes(body.target ?? '나')) return json({ error: '풀이 대상이 올바르지 않아요.' }, 400);
 

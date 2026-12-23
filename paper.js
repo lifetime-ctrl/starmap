@@ -7,7 +7,7 @@
   'use strict';
 
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const KICKER = { life: 'LIFE MAP REPORT', charm: 'HIDDEN CHARM', image: 'HIDDEN IMAGE', flirt: 'HIDDEN DESIRE', mbti: 'REAL MBTI', love: 'LOVE READING', solo: 'SOLO & LOVE READING', match: 'MATCH READING', money: 'MONEY READING', people: 'RELATIONSHIP READING', dohwa: 'DOHWA READING', career: 'CAREER READING', health: 'BALANCE READING' };
+  const KICKER = { life: 'LIFE MAP REPORT', hidden: 'HIDDEN ME', love: 'LOVE READING', lead: 'LEAD IN LOVE', realme: 'REAL ME', now: 'THIS MONTH', crush: 'CRUSH READING' };
   const EL_CLASS = { 목: 'el-wood', 화: 'el-fire', 토: 'el-earth', 금: 'el-metal', 수: 'el-water' };
 
   const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -64,12 +64,12 @@
    * @param o.f       { product, target, name, partner, gender, mbti, cal, leap, date, time, worry, pgender, pcal, pdate, ptime }
    * @param o.body    마크다운 본문
    * @param o.saju    본인(또는 풀이 대상) 원국
-   * @param o.saju2   궁합 상대방 원국 (없으면 null)
+   * @param o.saju2   짝사랑처럼 두 사람을 볼 때 상대방 원국 (없으면 null)
    */
   const buildPaper = ({ S, product, f, body, saju, saju2 }) => {
     const p = product;
-    const partner = f.product === 'flirt' && f.target === '상대방';
-    const match = f.product === 'match' && saju2;
+    const partner = f.target === '상대방' && !saju2;
+    const match = Boolean(saju2);
     const name = f.name || '손님';
     const subject = match ? `${name} 님과 ${f.partner || '상대방'}` : (partner ? (f.partner || '상대방') : name);
     const basis = f.cal === '음력' ? `음력 ${f.leap ? '윤달 ' : ''}${f.date}` : `양력 ${f.date}`;
@@ -116,7 +116,8 @@
           ${saju.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
           ${f.worry ? `<blockquote class="worry"><span>적어 주신 이야기</span>“${esc(f.worry)}”</blockquote>` : ''}
           <div class="toc"><p class="toc-title">이 리포트에 담긴 이야기</p><ol>${toc}</ol></div>
-          ${p.id === 'health' ? '<p class="notice">이 리포트는 사주 명리로 본 생활 참고 자료이며 의학적 진단이 아니에요. 몸이 불편하거나 건강이 걱정되면 꼭 전문의와 상담해 주세요.</p>' : ''}
+          ${p.healthNote ? '<p class="notice">이 리포트의 건강과 컨디션 이야기는 사주 명리로 본 생활 참고 자료이며 의학적 진단이 아니에요. 몸이 불편하거나 건강이 걱정되면 꼭 전문의와 상담해 주세요.</p>' : ''}
+          ${f.periodFrom ? `<p class="small">풀이 기간: ${esc(f.periodFrom)}부터 한 달</p>` : ''}
         </div>
       </section>
       ${chapterHtml}
@@ -124,7 +125,7 @@
         <div class="cover-frame">
           <p class="brand">별의지도 · STAR MAP</p>
           <p class="back-line">별과 오행의 흐름을 기록하고,<br>당신만의 인생 지도를 함께 살펴봅니다.</p>
-          ${p.id === 'health' ? '<p class="back-fine">건강 사주는 의학적 진단이 아니에요. 건강 문제는 전문의와 상담해 주세요.</p>' : ''}
+          ${p.healthNote ? '<p class="back-fine">건강과 컨디션 이야기는 의학적 진단이 아니에요. 건강 문제는 전문의와 상담해 주세요.</p>' : ''}
           <p class="back-fine">이 리포트는 사주 명리의 해석을 바탕으로 한 참고 자료예요. 미래나 특정 결과를 보장하지 않으며, 삶의 선택은 언제나 ${esc(name)} 님의 몫이에요.</p>
         </div>
       </section>`;

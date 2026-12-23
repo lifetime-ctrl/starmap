@@ -1,4 +1,12 @@
 /* 풀이 목록 페이지 */
+
+/* 예전 상품 주소(#sig-charm 등)로 오면 가장 가까운 새 상품 카드로 옮겨요 (config.js 의 oldProducts) */
+(function oldCards() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const old = ((window.STARMAP_CONFIG || {}).oldProducts) || {};
+  const m = /^sig-([a-z]+)$/.exec(id);
+  if (m && !document.getElementById(id) && old[m[1]]) location.replace(`#sig-${old[m[1]]}`);
+})();
 /* ---------- 상품 카드: 목차 보기 ----------
    각 카드 아래에 리포트 목차(장 제목)를 접어서 붙여요. 목차는 toc.js (server/prompts.js 에서 만든 것)에서 와요. */
 (function addTocs() {
