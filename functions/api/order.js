@@ -10,6 +10,7 @@ import { putOrder, putToken, newOrderNo, newToken } from '../../server/store.js'
 import { isLive } from '../../server/mail.js';
 import { json, siteUrl, sameSecret } from '../../server/html.js';
 import { reportLink } from '../../server/pipeline.js';
+import { getCoupon, stateOf, redeem } from '../../server/coupons.js';
 
 const ready = (env) => Boolean(env.ORDERS && env.ANTHROPIC_API_KEY && env.RESEND_API_KEY && env.PAYAPP_USERID && env.PAYAPP_LINKKEY && env.PAYAPP_LINKVAL && env.DELIVERY_MODE);
 
@@ -36,13 +37,27 @@ export async function onRequestPost({ request, env }) {
 
   const no = newOrderNo();
   const token = newToken();
+
+  /* 이벤트 코드: 할인 코드만 자동 접수에서 써요 (당첨 코드는 결제가 없어서 운영자가 직접 받아요) */
+  let price = intake.product.price;
+  let couponCode = null;
+  if (body.coupon) {
+    const st = stateOf(await getCoupon(env, body.coupon));
+    if (!st.ok) return json({ error: st.error }, 409);
+    if (st.kind !== 'discount') return json({ error: '당첨 코드는 지금 자동 접수에서 쓸 수 없어요. 문의하기로 알려 주세요.' }, 400);
+    const r = await redeem(env, body.coupon, { product: intake.product.id, orderNo: no });
+    if (!r.ok) return json({ error: r.error }, 409);
+    price = r.coupon.price;
+    couponCode = r.coupon.code;
+  }
   const order = {
     v: 1,
     no,
     token,
     status: 'awaiting_payment',
     product: intake.product.id,
-    price: intake.product.price,
+    price,
+    coupon: couponCode,
     email: intake.email,
     customer: intake.customer,
     partnerMode: intake.partnerMode,
