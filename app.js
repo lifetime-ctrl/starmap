@@ -563,7 +563,7 @@ if (chatLog && chatInput) {
     if (id !== runId) return;
     await say('그리고 요즘의 당신을 MBTI 네 글자로 알려 주세요.');
     await askMbti();
-    await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 리포트는 그 고민을 중심으로 풀어 드려요.');
+    await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 없으면 "다음에 할게요"를 눌러도 괜찮아요.');
     await askWorry();
     await say('좋아요. 잠시만요, 지도를 펼쳐 볼게요.');
     const box = spinner();

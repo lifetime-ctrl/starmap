@@ -63,7 +63,7 @@
     document.querySelector('#mbti-label').textContent = p.needsMbti ? '지금 알고 있는 내 MBTI (필수)' : (partner ? '상대방 MBTI' : 'MBTI');
     const worryNeeded = Boolean(p.needsWorry);
     document.querySelector('#worry-required').textContent = worryNeeded ? '필수' : '선택';
-    document.querySelector('#worry-label').textContent = worryNeeded ? '요즘 가장 큰 고민을 적어 주세요' : '서월에게 더 묻고 싶은 것이 있으면 적어 주세요';
+    document.querySelector('#worry-label').textContent = worryNeeded ? '요즘 가장 큰 고민을 적어 주세요' : '요즘 고민이나 서월에게 묻고 싶은 것이 있으면 적어 주세요';
     worry.required = worryNeeded;
     pick.querySelectorAll('.pick-card').forEach((c) => c.classList.toggle('is-on', c.querySelector('input').checked));
   };

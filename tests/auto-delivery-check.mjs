@@ -296,6 +296,16 @@ await test('연애 사주: 상대방 생년월일이 없으면 받지 않고, �
   assert.ok(saved.partnerMode && saved.partner === '달님');
 });
 
+await test('고민은 선택: 인생 전반 리포트도 고민 없이 신청할 수 있어요', async () => {
+  const env = baseEnv(fakeClient({ results: [ok(goodBody('life'))] }));
+  const o = await placeOrder(env, { product: 'life', worry: '' });
+  const saved = JSON.parse(await env.ORDERS.get(`o:${o.orderNo}`));
+  assert.equal(saved.customer.worry, '');
+  await notify(env, { var1: o.orderNo, price: '19900' });
+  const r = await report(env, o.token);
+  assert.equal(r.state, 'ready');
+});
+
 await test('지금의 나는?: 신청한 날부터 한 달의 월운이 원국 자료에 들어가요', async () => {
   const client = fakeClient({ results: [ok(goodBody('now'))] });
   const env = baseEnv(client);
