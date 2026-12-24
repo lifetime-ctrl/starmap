@@ -7,7 +7,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
      payappUrl 은 상품마다 결제 링크가 다를 때 넣어요. 비어 있으면 아래 가격별 링크(payappLinks)를 써요. */
   products: [
     /* 정가는 nextPrice(1월 5일부터)예요. 오픈 이벤트(12/23~1/4) 동안은 아래 sale.price(9,900원)로 팔아요.
-       needsWorry: 고민 칸 필수 / healthNote: 건강·컨디션 이야기가 있어 '의학적 진단 아님' 안내를 붙여요
+       needsWorry: 고민 칸 필수(지금은 모든 상품이 선택) / healthNote: 건강·컨디션 이야기가 있어 '의학적 진단 아님' 안내를 붙여요
        needsMbti: 지금 알고 있는 MBTI 필수 / needsPartner: 상대방 생년월일도 받아요 / monthly: 신청일부터 한 달을 풀어요 */
     {
       id: 'life',
@@ -17,7 +17,6 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       nextPrice: 19900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
       pages: '약 14쪽',
       payappUrl: '',
-      needsWorry: true,
       healthNote: true,
     },
     {
