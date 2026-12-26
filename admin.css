@@ -6,6 +6,8 @@
   --sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 * { box-sizing: border-box; }
+/* hidden 이 붙은 칸은 어떤 상품에서도 보이지 않게 (.field 의 display 보다 먼저) */
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--navy); color: var(--text); font: 15px/1.6 var(--sans); }
 .desk { max-width: 860px; margin: 0 auto; padding: 32px 18px 80px; }
 .desk-head h1 { font: 600 26px/1.3 var(--serif); color: #f3f1ec; margin: 0 0 6px; }

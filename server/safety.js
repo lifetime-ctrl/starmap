@@ -26,8 +26,8 @@ const WATCH = [
   { re: /임신|출산|유산|불임|난임/, why: '임신·출산' },
 ];
 
-const MIN_CHAPTER = 250;   // 한 제목 아래 최소 글자 수
-const MIN_TOTAL = 2500;  // 리포트 전체 최소 글자 수(띄어쓰기 빼고)
+const MIN_CHAPTER = 400;   // 한 제목 아래 최소 글자 수(띄어쓰기 빼고)
+const MIN_TOTAL = 8000;  // 리포트 전체 최소 글자 수(띄어쓰기 빼고). 장 14~15개를 자세히 써요
 
 export function ruleCheck(productId, body) {
   const product = PRODUCTS[productId];

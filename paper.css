@@ -1,106 +1,113 @@
 /* 리포트 종이 인쇄 모양: 작업실(admin.html)과 손님 리포트 페이지(report.html)가 함께 써요 */
 /* ---------- 인쇄용 리포트 ----------
-   표지 · 프롤로그(원국과 목차) · 주제마다 한 쪽 · 서월의 편지 · 뒤표지 */
+   표지 · 프롤로그(원국과 목차) · 장마다 새 쪽 · 서월의 편지 · 뒤표지
+
+   아이폰·맥 사파리로 PDF를 저장해도 깨지지 않게 정한 것:
+   - 반투명 그라데이션(transparent, rgba 그라데이션, radial-gradient)과 그림자를 쓰지 않아요.
+     사파리 인쇄가 이것들을 검은 상자나 딱딱한 타원으로 찍어서 글자를 가렸어요.
+   - 표지·뒤표지는 종이 전체(296mm)가 아니라 인쇄 여백 안에 들어가는 높이로 만들어요.
+     사파리는 자체 여백을 넣어서, 종이 전체 크기로 만들면 다음 쪽으로 넘쳐 빈 쪽이 생겼어요.
+   - 글꼴은 둥글고 부드러운 고운돋움(본문)과 주아(제목), 크기는 본문 12.5pt예요. */
 .paper { display: none; }
 @media print {
-  @page { size: A4; margin: 15mm 15mm 17mm;
+  @page { size: A4; margin: 14mm 14mm 16mm;
     @bottom-center { content: "별의지도 STAR MAP  ·  " counter(page); font: 8pt 'Cormorant Garamond', serif; letter-spacing: .18em; color: #a88a52; } }
-  @page :first { margin: 0; @bottom-center { content: none; } }
-  @page back { margin: 0; @bottom-center { content: none; } }
   html, body { background: #fff; }
-  body { color: #1d2333; font: 10.8pt/1.85 var(--sans); }
+  body { color: #1f2536; }
   .desk, .screen-only { display: none !important; }
-  .paper { display: block; }
-  .paper, .paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .paper { display: block; --round: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; --title: 'Jua', 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
+    font: 12.5pt/1.95 var(--round); color: #1f2536; }
+  .paper, .paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; text-shadow: none !important; }
 
-  /* 별 무늬 */
-  .paper .stars { position: absolute; inset: 0; pointer-events: none; opacity: .9;
-    background-image:
-      radial-gradient(1.2px 1.2px at 12% 18%, #f1e2b8 60%, transparent),
-      radial-gradient(1px 1px at 28% 72%, #fff 60%, transparent),
-      radial-gradient(1.6px 1.6px at 46% 30%, #f1e2b8 60%, transparent),
-      radial-gradient(1px 1px at 63% 84%, #c9d1de 60%, transparent),
-      radial-gradient(1.3px 1.3px at 78% 22%, #fff 60%, transparent),
-      radial-gradient(1px 1px at 88% 61%, #f1e2b8 60%, transparent),
-      radial-gradient(1.4px 1.4px at 7% 88%, #c9d1de 60%, transparent),
-      radial-gradient(1px 1px at 37% 46%, #fff 60%, transparent),
-      radial-gradient(1.2px 1.2px at 94% 8%, #f1e2b8 60%, transparent);
-    background-size: 60mm 60mm; }
+  /* 별 무늬: 불투명한 점만 그린 그림이라 사파리에서도 그대로 찍혀요 */
+  .paper .stars { position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23f1e2b8'%3E%3Ccircle cx='28' cy='42' r='1.4'/%3E%3Ccircle cx='110' cy='18' r='1'/%3E%3Ccircle cx='190' cy='60' r='1.6'/%3E%3Ccircle cx='70' cy='130' r='1'/%3E%3Ccircle cx='160' cy='150' r='1.3'/%3E%3Ccircle cx='220' cy='210' r='1'/%3E%3Ccircle cx='40' cy='205' r='1.5'/%3E%3C/g%3E%3Cg fill='%23c9d1de'%3E%3Ccircle cx='140' cy='95' r='1'/%3E%3Ccircle cx='15' cy='120' r='.9'/%3E%3Ccircle cx='100' cy='225' r='1.1'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 64mm 64mm; }
 
-  /* 표지와 뒤표지 */
-  .paper .cover, .paper .back { position: relative; width: 210mm; height: 296mm; overflow: hidden; color: #f3f1ec; text-align: center; break-after: page;
-    background:
-      radial-gradient(90mm 70mm at 50% 34%, rgba(125, 108, 208, .45), transparent 70%),
-      radial-gradient(120mm 80mm at 85% 100%, rgba(216, 191, 138, .22), transparent 70%),
-      linear-gradient(180deg, #070c1a 0%, #111a3d 55%, #0a1124 100%); }
-  .paper .back { page: back; break-before: page; break-after: auto; }
-  .paper .cover-frame { position: absolute; inset: 11mm; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0.4mm solid rgba(216, 191, 138, .75); outline: 0.2mm solid rgba(216, 191, 138, .4); outline-offset: -2.6mm; padding: 0 18mm; }
-  .paper .cover-frame:before, .paper .cover-frame:after { content: "✦"; position: absolute; color: #d8bf8a; font-size: 11pt; }
-  .paper .cover-frame:before { top: -3.2mm; left: 50%; transform: translateX(-50%); background: #070c1a; padding: 0 3mm; }
-  .paper .cover-frame:after { bottom: -3.4mm; left: 50%; transform: translateX(-50%); background: #0a1124; padding: 0 3mm; }
-  .paper .brand { margin: 0 0 14mm; font: 600 9pt 'Cormorant Garamond', serif; letter-spacing: .42em; color: #d8bf8a; }
-  .paper .halo { width: 66mm; height: 66mm; border-radius: 50%; padding: 2.2mm; margin-bottom: 12mm;
-    background: conic-gradient(from 200deg, #a88a52, #f1e2b8, #a88a52, #f1e2b8, #a88a52); box-shadow: 0 0 18mm rgba(241, 226, 184, .35); }
-  .paper .halo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 1mm solid #0a1124; display: block; }
-  .paper .kicker { margin: 0; font: 600 10pt 'Cormorant Garamond', serif; letter-spacing: .5em; color: #d8bf8a; }
-  .paper .cover h1 { margin: 4mm 0 2mm; font: 700 27pt/1.3 var(--serif); color: #fff8e6; text-shadow: 0 0 6mm rgba(241, 226, 184, .35); }
-  .paper .ornament { display: flex; align-items: center; justify-content: center; gap: 3mm; margin: 3mm 0 6mm; color: #d8bf8a; font-size: 9pt; }
-  .paper .ornament span { width: 22mm; height: 0.3mm; background: linear-gradient(90deg, transparent, #d8bf8a, transparent); }
-  .paper .for { margin: 0 0 3mm; font: 600 15pt var(--serif); color: #f1e2b8; }
-  .paper .meta { margin: 0 0 1.5mm; font-size: 9.5pt; color: #b7c0d3; }
-  .paper .cover-foot { position: absolute; bottom: 12mm; left: 0; right: 0; margin: 0; font: 500 italic 10pt 'Cormorant Garamond', var(--serif); color: #98a3b8; letter-spacing: .06em; }
-  .paper .back-line { margin: 0 0 10mm; font: 600 14pt/1.8 var(--serif); color: #f1e2b8; }
-  .paper .back-fine { max-width: 120mm; margin: 0; font-size: 9pt; line-height: 1.8; color: #98a3b8; }
+  /* 표지와 뒤표지: 인쇄 여백 안에 들어가는 어두운 카드 */
+  .paper .cover, .paper .back { position: relative; height: 244mm; overflow: hidden; color: #f3f1ec; text-align: center; border-radius: 5mm;
+    background: linear-gradient(180deg, #070c1a 0%, #141d45 52%, #0a1124 100%); break-inside: avoid; }
+  .paper .cover { break-after: page; }
+  .paper .back { break-before: page; }
+  .paper .cover-frame { position: absolute; inset: 8mm; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 14mm;
+    border: 0.45mm solid #d8bf8a; border-radius: 3mm; outline: 0.25mm solid #8f7a4c; outline-offset: -2.4mm; }
+  .paper .brand { margin: 0 0 12mm; font: 600 10pt 'Cormorant Garamond', serif; letter-spacing: .42em; color: #d8bf8a; }
+  .paper .halo { width: 62mm; height: 62mm; margin-bottom: 11mm; padding: 1.2mm; border-radius: 50%; border: 1.6mm solid #d8bf8a; background: #0a1124; overflow: hidden; }
+  .paper .halo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+  .paper .kicker { margin: 0; font: 600 11pt 'Cormorant Garamond', serif; letter-spacing: .5em; color: #d8bf8a; }
+  .paper .cover h1 { margin: 4mm 0 2mm; font: 400 31pt/1.3 var(--title); color: #fff8e6; }
+  .paper .ornament { display: flex; align-items: center; justify-content: center; gap: 3mm; margin: 3mm 0 6mm; color: #d8bf8a; font-size: 10pt; }
+  .paper .ornament span { width: 22mm; height: 0.35mm; background: #d8bf8a; }
+  .paper .for { margin: 0 0 4mm; font: 400 17pt/1.5 var(--title); color: #f1e2b8; }
+  .paper .meta-box { margin: 1mm 0 0; padding: 3mm 6mm; border: 0.3mm solid #5b5340; border-radius: 3mm; background: #121a3c; }
+  .paper .meta { margin: 0.6mm 0; font-size: 11pt; line-height: 1.7; color: #d3d9e6; }
+  .paper .cover-foot { position: absolute; bottom: 9mm; left: 0; right: 0; margin: 0; font: 500 italic 11pt 'Cormorant Garamond', var(--round); color: #aab3c6; letter-spacing: .06em; }
 
-  /* 챕터: 한 주제가 한 쪽에서 시작해요 */
+  /* 뒤표지: 타원 없이, 달과 별 선 그림 아래에 글을 가운데 정렬 */
+  .paper .moon { width: 34mm; height: 34mm; margin: 0 0 9mm; }
+  .paper .back-line { margin: 0 0 10mm; font: 400 17pt/1.75 var(--title); color: #f1e2b8; }
+  .paper .back-note { max-width: 132mm; margin: 0; padding: 5mm 7mm; border: 0.3mm solid #5b5340; border-radius: 3mm; background: #121a3c; }
+  .paper .back-fine { margin: 0 0 2mm; font-size: 10.5pt; line-height: 1.85; color: #c3cad8; }
+  .paper .back-fine:last-child { margin-bottom: 0; }
+
+  /* 장: 한 주제가 새 쪽에서 시작해요. 글이 길면 다음 쪽으로 자연스럽게 이어져요 */
   .paper .chapter { break-before: page; }
-  .paper .ch-head { position: relative; overflow: hidden; margin: 0 0 7mm; padding: 9mm 10mm 6mm; border-radius: 4mm; text-align: center; color: #f3f1ec;
-    background: radial-gradient(70mm 40mm at 80% 0%, rgba(125, 108, 208, .55), transparent 70%), linear-gradient(135deg, #0a1124, #1b2350 60%, #2a2266);
-    border: 0.35mm solid #c9a45c; box-shadow: inset 0 0 0 1.4mm #0a1124, inset 0 0 0 1.7mm rgba(216, 191, 138, .55); break-inside: avoid; }
-  .paper .ch-head .stars { opacity: .7; background-size: 45mm 30mm; }
-  .paper .ch-no { position: relative; margin: 0 0 1.5mm; font: 600 9pt 'Cormorant Garamond', serif; letter-spacing: .45em; color: #d8bf8a; }
-  .paper .ch-head h2 { position: relative; margin: 0; font: 700 19pt/1.35 var(--serif); color: #fff8e6; border: 0; padding: 0; }
+  .paper .ch-head { position: relative; overflow: hidden; margin: 0 0 7mm; padding: 9mm 10mm 6.5mm; border-radius: 4mm; text-align: center; color: #f3f1ec;
+    background: linear-gradient(135deg, #0a1124 0%, #1b2350 60%, #2d2468 100%);
+    border: 0.45mm solid #c9a45c; outline: 0.25mm solid #e6d3a3; outline-offset: -1.8mm; break-inside: avoid; break-after: avoid; }
+  .paper .ch-head .stars { background-size: 46mm 46mm; }
+  .paper .ch-no { position: relative; margin: 0 0 1.5mm; font: 600 10pt 'Cormorant Garamond', serif; letter-spacing: .45em; color: #d8bf8a; }
+  .paper .ch-head h2 { position: relative; margin: 0; font: 400 22pt/1.35 var(--title); color: #fff8e6; border: 0; padding: 0; }
   .paper .ch-head .ornament { position: relative; margin: 3mm 0 0; }
-  .paper .ch-body > p:first-child { margin: 0 0 5mm; padding: 4mm 6mm; font: 600 12.2pt/1.75 var(--serif); color: #2a2266;
-    background: linear-gradient(90deg, rgba(216, 191, 138, .22), rgba(216, 191, 138, .04)); border-left: 1mm solid #c9a45c; border-radius: 0 3mm 3mm 0; }
-  .paper .ch-body p { margin: 0 0 3.4mm; orphans: 3; widows: 3; text-align: justify; word-break: keep-all; }
-  .paper .ch-body h3 { margin: 6mm 0 2.5mm; font: 700 12.5pt/1.4 var(--serif); color: #3a2f78; break-after: avoid; }
-  .paper .ch-body h3:before { content: "✦"; margin-right: 2mm; color: #c9a45c; font-size: 9pt; vertical-align: 1px; }
-  .paper .ch-body ul { list-style: none; margin: 0 0 4mm; padding: 3mm 5mm; background: #f7f3ea; border-radius: 3mm; }
-  .paper .ch-body li { position: relative; padding: 1mm 0 1mm 5mm; }
-  .paper .ch-body li:before { content: "✦"; position: absolute; left: 0; top: 1.3mm; color: #c9a45c; font-size: 7.5pt; }
-  .paper strong { color: #2a2266; background: linear-gradient(transparent 58%, rgba(216, 191, 138, .5) 58%); padding: 0 .4mm; }
+  .paper .ch-body > p:first-child { margin: 0 0 6mm; padding: 4.5mm 6mm; font: 400 13.5pt/1.85 var(--title); color: #2a2266;
+    background: #f7efda; border-left: 1.2mm solid #c9a45c; border-radius: 0 3mm 3mm 0; }
+  .paper .ch-body p { margin: 0 0 4mm; orphans: 3; widows: 3; word-break: keep-all; overflow-wrap: break-word; }
+  .paper .ch-body h3 { margin: 7mm 0 2.5mm; font: 400 15pt/1.45 var(--title); color: #3a2f78; break-after: avoid; }
+  .paper .ch-body h3:before { content: "✦"; margin-right: 2mm; color: #c9a45c; font-size: 10pt; vertical-align: 1px; }
+  .paper .ch-body ul { list-style: none; margin: 0 0 5mm; padding: 3.5mm 6mm; background: #f7f3ea; border: 0.3mm solid #e6dcc3; border-radius: 3mm; }
+  .paper .ch-body li { position: relative; padding: 1.2mm 0 1.2mm 6mm; color: #1f2536; }
+  .paper .ch-body li:before { content: "✦"; position: absolute; left: 0; top: 1.5mm; color: #c9a45c; font-size: 8.5pt; }
+  /* 굵은 글씨: 불투명한 연한 금빛 바탕 위에 진한 남보라 글자라 어디서든 잘 보여요 */
+  .paper strong { color: #2a2266; background: #f3e4bb; padding: 0 .8mm; border-radius: .8mm; font-weight: 700; }
 
   /* 프롤로그: 원국표, 고민, 목차 */
-  .paper table.chart { margin: 2mm 0 4mm; border-spacing: 2.4mm; }
-  .paper table.chart th { color: #6e7a92; font: 600 9pt var(--sans); letter-spacing: .1em; }
-  .paper table.chart td { border: 0.35mm solid #d9cba5; border-radius: 3mm; padding: 3.5mm 1mm; background: #fbf8f1; }
-  .paper table.chart td b { font-size: 24pt; }
-  .paper table.chart td small, .paper table.chart td em { color: #6e7a92; }
+  .paper table.chart { width: 100%; table-layout: fixed; margin: 2mm auto 4mm; border-spacing: 2.4mm; }
+  .paper table.chart th { color: #5e6a82; font: 600 10pt var(--round); letter-spacing: .1em; }
+  .paper table.chart td { border: 0.35mm solid #d9cba5; border-radius: 3mm; padding: 3.5mm 2mm; background: #fbf8f1; }
+  .paper table.chart { border-collapse: separate; text-align: center; }
+  .paper table.chart td b { display: block; font: 400 26pt/1.2 var(--title); }
+  .paper table.chart td small, .paper table.chart td em { display: block; font-style: normal; color: #5e6a82; font-size: 10pt; line-height: 1.5; }
   .paper table.chart td.el-wood { background: #eef7f0; } .paper table.chart td.el-fire { background: #fcefec; }
   .paper table.chart td.el-earth { background: #f9f2e2; } .paper table.chart td.el-metal { background: #f1f3f7; }
   .paper table.chart td.el-water { background: #edf2fb; }
   .paper .el-wood b, .paper .els .el-wood { color: #2f8a55; }
   .paper .el-fire b, .paper .els .el-fire { color: #c2483a; }
   .paper .el-earth b, .paper .els .el-earth { color: #a07a2c; }
-  .paper .el-metal b, .paper .els .el-metal { color: #6b7690; }
+  .paper .el-metal b, .paper .els .el-metal { color: #5f6a84; }
   .paper .el-water b, .paper .els .el-water { color: #2f5fb3; }
-  .paper .els { justify-content: center; gap: 3mm; margin: 0 0 4mm; }
-  .paper .els span { padding: 1mm 3.5mm; border-radius: 99px; background: #f5f1e6; font-weight: 600; }
-  .paper .small { margin: 0 0 2mm; font-size: 8.8pt; line-height: 1.7; color: #6e7a92; text-align: left; }
-  .paper .worry { margin: 5mm 0; padding: 4mm 6mm; border-left: 1mm solid #c9a45c; background: #faf6ec; border-radius: 0 3mm 3mm 0; font: 500 10.5pt/1.8 var(--serif); color: #2a2266; }
-  .paper .worry span { display: block; margin-bottom: 1mm; font: 600 8.5pt var(--sans); letter-spacing: .12em; color: #a88a52; }
-  .paper .toc { margin-top: 6mm; padding: 5mm 7mm; border: 0.35mm solid #d9cba5; border-radius: 3mm; break-inside: avoid; }
-  .paper .toc-title { margin: 0 0 2mm; font: 700 11pt var(--serif); color: #3a2f78; }
-  .paper .toc ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 8mm; }
-  .paper .toc li { display: flex; gap: 3mm; padding: 1.2mm 0; border-bottom: 0.2mm dashed #e3d8bd; font-size: 10pt; break-inside: avoid; }
-  .paper .toc li span { min-width: 7mm; font: 600 10pt 'Cormorant Garamond', serif; color: #a88a52; }
+  .paper .els { display: flex; flex-wrap: wrap; justify-content: center; gap: 3mm; margin: 0 0 4mm; }
+  .paper .els span { padding: 1mm 3.5mm; border-radius: 99px; background: #f5f1e6; font-weight: 700; }
+  .paper .small { margin: 0 0 2mm; font-size: 10.5pt; line-height: 1.8; color: #5e6a82; text-align: left; }
+  .paper .worry { margin: 5mm 0; padding: 4mm 6mm; border-left: 1.2mm solid #c9a45c; background: #faf6ec; border-radius: 0 3mm 3mm 0; font: 400 12.5pt/1.85 var(--round); color: #2a2266; }
+  .paper .worry span { display: block; margin-bottom: 1mm; font: 400 10pt var(--title); letter-spacing: .08em; color: #a88a52; }
+  /* 목차는 따로 한 쪽에 크게 */
+  .paper .toc { break-before: page; margin-top: 0; padding: 7mm 9mm; border: 0.35mm solid #d9cba5; border-radius: 3mm; background: #fffdf8; break-inside: avoid; }
+  .paper .toc-title { margin: 0 0 4mm; font: 400 17pt var(--title); color: #3a2f78; text-align: center; }
+  .paper .toc ol { list-style: none; margin: 0; padding: 0; }
+  .paper .toc li { display: flex; gap: 4mm; padding: 2.6mm 0; border-bottom: 0.2mm dashed #e3d8bd; font: 400 13pt/1.6 var(--round); break-inside: avoid; }
+  .paper .toc li span { min-width: 9mm; font: 700 13pt 'Cormorant Garamond', serif; color: #a88a52; }
 
-  .paper .ch-body > p.chart-who { margin: 4mm 0 0; padding: 0; background: none; border: 0; font: 700 11pt var(--serif); color: #3a2f78; text-align: center; }
-  .paper .notice { margin: 5mm 0 0; padding: 4mm 6mm; border: 0.35mm solid #c9a45c; border-radius: 3mm; background: #fbf6ea; font-size: 9.5pt; line-height: 1.75; color: #3a2f78; }
+  /* 두 사람 원국이 한 쪽에 함께 들어가도록 조금 작게 */
+  .paper .prologue.two table.chart { margin: 1mm auto 2mm; border-spacing: 2mm; }
+  .paper .prologue.two table.chart td { padding: 2mm 1mm; }
+  .paper .prologue.two table.chart td b { font-size: 20pt; }
+  .paper .prologue.two .els { margin-bottom: 2mm; }
+  .paper .prologue.two .worry { margin: 3mm 0; }
+  .paper .ch-body > p.chart-who { margin: 4mm 0 0; padding: 0; background: none; border: 0; font: 400 13pt var(--title); color: #3a2f78; text-align: center; }
+  .paper .notice { margin: 5mm 0 0; padding: 4mm 6mm; border: 0.35mm solid #c9a45c; border-radius: 3mm; background: #fbf6ea; font-size: 11pt; line-height: 1.8; color: #3a2f78; }
   /* 서월의 편지 */
-  .paper .letter .ch-body { padding: 8mm 10mm; border-radius: 3mm; background: linear-gradient(180deg, #fbf6ea, #f6eed9); border: 0.35mm solid #d9cba5; font: 500 11pt/2 var(--serif); }
+  .paper .letter .ch-body { padding: 8mm 10mm; border-radius: 3mm; background: #f8f1df; border: 0.35mm solid #d9cba5; font: 400 13pt/2.05 var(--round); }
   .paper .letter .ch-body > p:first-child { background: none; border: 0; padding: 0; font: inherit; color: #2a2266; }
-  .paper .sign { display: flex; align-items: center; justify-content: flex-end; gap: 3mm; margin: 5mm 2mm 0; font: 600 11pt var(--serif); color: #3a2f78; }
-  .paper .sign img { width: 12mm; height: 12mm; border-radius: 50%; object-fit: cover; border: 0.4mm solid #c9a45c; }
+  .paper .sign { break-before: avoid; display: flex; align-items: center; justify-content: flex-end; gap: 3mm; margin: 5mm 2mm 0; font: 400 13pt var(--title); color: #3a2f78; }
+  .paper .sign img { width: 13mm; height: 13mm; border-radius: 50%; object-fit: cover; border: 0.4mm solid #c9a45c; }
 }

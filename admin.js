@@ -60,6 +60,8 @@
     $('match-wrap').hidden = !isMatch();
     $('mbti-label').textContent = cur().needsMbti ? '손님이 알고 있는 MBTI (꼭 넣기)' : 'MBTI (모르면 비워 두기)';
     $('period-wrap').hidden = !cur().monthly;
+    /* 지금의 나는? 은 풀이 기간으로 해를 정해서, 풀이 기준 해 칸이 필요 없어요 */
+    $('f-year').closest('.field').hidden = Boolean(cur().monthly);
     if (cur().monthly && !$('f-period').value) $('f-period').value = todayKst();
   };
   if (!PRODUCTS.some((p) => p.id === $('f-product').value)) $('f-product').value = PRODUCTS[0].id;

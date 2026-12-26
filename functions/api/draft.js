@@ -76,7 +76,7 @@ export async function onRequestPost({ request, env }) {
       try {
         const s = client.beta.messages.stream({
           model: MODEL,
-          max_tokens: 32000,
+          max_tokens: 64000, // 장 14~15개를 자세히 쓰면 글이 길어서 넉넉하게 둬요
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',
           thinking: { type: 'adaptive' },

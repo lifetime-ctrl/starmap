@@ -2,7 +2,8 @@
 :root {
   --navy: #0a1124; --panel: #111a33; --gold: #d8bf8a; --gold-deep: #a88a52;
   --text: #d6dbe5; --muted: #98a3b8; --line: rgba(201, 209, 222, .16);
-  --serif: 'Noto Serif KR', serif;
+  --serif: 'Jua', 'Noto Serif KR', serif; /* 리포트 제목: 둥근 글꼴 */
+  --round: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; /* 리포트 본문: 둥글고 부드러운 글꼴 */
   --sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 * { box-sizing: border-box; }
@@ -34,29 +35,32 @@
   .paper .halo { width: 170px; height: 170px; margin: 0 auto 22px; border-radius: 50%; padding: 5px; background: conic-gradient(from 200deg, #a88a52, #f1e2b8, #a88a52, #f1e2b8, #a88a52); }
   .paper .halo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #0a1124; display: block; }
   .paper .kicker { margin: 0; font: 600 12px 'Cormorant Garamond', serif; letter-spacing: .45em; color: var(--gold); }
-  .paper .cover h1 { margin: 10px 0 4px; font: 700 26px/1.35 var(--serif); color: #fff8e6; }
+  .paper .cover h1 { margin: 10px 0 4px; font: 400 29px/1.35 var(--serif); color: #fff8e6; }
   .paper .ornament { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 14px; color: var(--gold); font-size: 12px; }
-  .paper .ornament span { width: 70px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .paper .ornament span { width: 70px; height: 1px; background: var(--gold); }
   .paper .for { margin: 0 0 8px; font: 600 18px var(--serif); color: #f1e2b8; }
-  .paper .meta { margin: 0 0 4px; font-size: 13px; color: #b7c0d3; }
+  .paper .meta { margin: 0 0 4px; font-size: 14px; color: #d3d9e6; }
+  .paper .meta-box { margin: 6px auto 0; padding: 10px 16px; max-width: 460px; border: 1px solid #5b5340; border-radius: 12px; background: #121a3c; }
+  .paper .moon { width: 110px; height: 110px; margin: 0 auto 18px; display: block; }
+  .paper .back-note { max-width: 460px; margin: 0 auto; padding: 14px 18px; border: 1px solid #5b5340; border-radius: 12px; background: #121a3c; }
   .paper .cover-foot { margin: 18px 0 0; font: italic 500 14px 'Cormorant Garamond', var(--serif); color: var(--muted); }
   .paper .back-line { margin: 0 0 14px; font: 600 17px/1.8 var(--serif); color: #f1e2b8; }
   .paper .back-fine { margin: 0 auto 8px; max-width: 440px; font-size: 13px; color: var(--muted); }
 
-  .paper .chapter { background: #fbf8f1; color: #1d2333; border-radius: 22px; padding: 0 0 26px; margin: 0 0 22px; overflow: hidden; }
+  .paper .chapter { font: 17px/1.95 var(--round); background: #fbf8f1; color: #1d2333; border-radius: 22px; padding: 0 0 26px; margin: 0 0 22px; overflow: hidden; }
   .paper .ch-head { text-align: center; color: #f3f1ec; padding: 26px 18px 18px; background: radial-gradient(300px 160px at 80% 0%, rgba(125, 108, 208, .55), transparent 70%), linear-gradient(135deg, #0a1124, #1b2350 60%, #2a2266); }
   .paper .ch-no { margin: 0 0 6px; font: 600 12px 'Cormorant Garamond', serif; letter-spacing: .4em; color: var(--gold); }
-  .paper .ch-head h2 { margin: 0; font: 700 22px/1.4 var(--serif); color: #fff8e6; }
+  .paper .ch-head h2 { margin: 0; font: 400 24px/1.4 var(--serif); color: #fff8e6; }
   .paper .ch-head .ornament { margin: 10px 0 0; }
   .paper .ch-body { padding: 22px 20px 0; }
-  .paper .ch-body > p:first-child { margin: 0 0 16px; padding: 14px 16px; font: 600 17px/1.75 var(--serif); color: #2a2266; background: linear-gradient(90deg, rgba(216, 191, 138, .25), rgba(216, 191, 138, .05)); border-left: 4px solid #c9a45c; border-radius: 0 12px 12px 0; }
+  .paper .ch-body > p:first-child { margin: 0 0 16px; padding: 14px 16px; font: 400 18px/1.8 var(--serif); color: #2a2266; background: #f7efda; border-left: 4px solid #c9a45c; border-radius: 0 12px 12px 0; }
   .paper .ch-body p { margin: 0 0 14px; word-break: keep-all; }
-  .paper .ch-body h3 { margin: 22px 0 8px; font: 700 17px/1.45 var(--serif); color: #3a2f78; }
+  .paper .ch-body h3 { margin: 22px 0 8px; font: 400 19px/1.45 var(--serif); color: #3a2f78; }
   .paper .ch-body h3:before { content: "✦ "; color: #c9a45c; font-size: 13px; }
   .paper .ch-body ul { list-style: none; margin: 0 0 14px; padding: 10px 16px; background: #f3ecdb; border-radius: 12px; }
   .paper .ch-body li { position: relative; padding: 4px 0 4px 18px; }
   .paper .ch-body li:before { content: "✦"; position: absolute; left: 0; color: #c9a45c; font-size: 11px; top: 8px; }
-  .paper strong { color: #2a2266; background: linear-gradient(transparent 58%, rgba(216, 191, 138, .55) 58%); }
+  .paper strong { color: #2a2266; background: #f3e4bb; padding: 0 3px; border-radius: 3px; }
 
   .paper table.chart { width: 100%; border-collapse: separate; border-spacing: 6px; text-align: center; margin: 0 0 8px; }
   .paper table.chart th { font: 600 12px var(--sans); color: #6e7a92; }
@@ -80,7 +84,7 @@
   .paper .toc li span { min-width: 24px; font: 600 14px 'Cormorant Garamond', serif; color: #a88a52; }
   .paper .ch-body > p.chart-who { margin: 14px 0 0; padding: 0; background: none; border: 0; font: 700 15px var(--serif); color: #3a2f78; text-align: center; }
   .paper .notice { margin: 16px 0 0; padding: 12px 16px; border: 1px solid #c9a45c; border-radius: 12px; background: #fbf6ea; font-size: 14px; color: #3a2f78; }
-  .paper .letter .ch-body { font: 500 16px/2 var(--serif); }
+  .paper .letter .ch-body { font: 400 17px/2.05 var(--round); }
   .paper .letter .ch-body > p:first-child { background: none; border: 0; padding: 0; font: inherit; }
   .paper .sign { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 16px 20px 0; font: 600 15px var(--serif); color: #3a2f78; }
   .paper .sign img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid #c9a45c; }

@@ -28,7 +28,7 @@ globalThis.fetch = async (url, init) => {
 };
 
 const sections = (id) => M.prompts.PRODUCTS[id].sections;
-const goodBody = (id) => sections(id).map((t) => `## ${t}\n\n${t}의 요약이에요. 서월이 원국을 읽어 보니 차분하게 흐름을 타는 편이에요.\n\n${'목의 기운이 넉넉해서 새로운 일을 시작할 때 힘을 받기 쉬워요. 사람들과 천천히 신뢰를 쌓는 방식이 잘 맞아요. '.repeat(9)}`).join('\n\n');
+const goodBody = (id) => sections(id).map((t) => `## ${t}\n\n${t}의 요약이에요. 서월이 원국을 읽어 보니 차분하게 흐름을 타는 편이에요.\n\n${'목의 기운이 넉넉해서 새로운 일을 시작할 때 힘을 받기 쉬워요. 사람들과 천천히 신뢰를 쌓는 방식이 잘 맞아요. '.repeat(14)}`).join('\n\n');
 
 function fakeClient(script) {
   const c = { created: [], reviews: 0, batches: new Map() };
@@ -341,8 +341,8 @@ await test('결제 직후 쓰기 요청이 실패해도, 3분 뒤 정기 확인�
 
 await test('규칙 검사: 정상 리포트는 문제 없음, 빠진 제목은 짚어요', async () => {
   assert.equal(M.safety.ruleCheck('life', goodBody('life')).problems.length, 0);
-  const cut = goodBody('life').split('## 재물과 일')[0];
-  assert.ok(M.safety.ruleCheck('life', cut).problems.some((p) => p.quote === '## 재물과 일'));
+  const cut = goodBody('life').split('## 재물의 그릇과 돈 습관')[0];
+  assert.ok(M.safety.ruleCheck('life', cut).problems.some((p) => p.quote === '## 재물의 그릇과 돈 습관'));
   const w = M.safety.ruleCheck('now', `${goodBody('now')}\n\n주식 투자는 전문가와 상의하세요.`).watch;
   assert.ok(w.some((x) => x.why === '투자·도박'), '조심할 말은 검토자에게 넘겨요');
 });

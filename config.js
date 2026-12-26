@@ -15,7 +15,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       short: '인생 전반',
       price: 19900,          // 원
       nextPrice: 19900,     // 2027년 1월 5일부터 정가 (아래 newPriceFrom)
-      pages: '약 14쪽',
+      pages: '18쪽 이상',
       payappUrl: '',
       healthNote: true,
     },
@@ -25,7 +25,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       short: '숨은 나',
       price: 14900,
       nextPrice: 14900,
-      pages: '약 12쪽',
+      pages: '17쪽 이상',
       payappUrl: '',
     },
     {
@@ -34,7 +34,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       short: '연애 사주',
       price: 14900,
       nextPrice: 14900,
-      pages: '약 12쪽',
+      pages: '17쪽 이상',
       payappUrl: '',
       needsPartner: true,    // 연인(또는 상대방)의 생년월일이 필요해요
     },
@@ -44,7 +44,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       short: '내가 갑',
       price: 14900,
       nextPrice: 14900,
-      pages: '약 12쪽',
+      pages: '17쪽 이상',
       payappUrl: '',
     },
     {
@@ -53,7 +53,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       short: '진짜 나',
       price: 14900,
       nextPrice: 14900,
-      pages: '약 12쪽',
+      pages: '17쪽 이상',
       payappUrl: '',
       needsMbti: true,       // 지금 알고 있는 MBTI가 꼭 필요해요
     },
@@ -63,7 +63,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       short: '지금의 나',
       price: 14900,
       nextPrice: 14900,
-      pages: '약 12쪽',
+      pages: '17쪽 이상',
       payappUrl: '',
       monthly: true,         // 신청한 날부터 한 달
       healthNote: true,
@@ -74,7 +74,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
       short: '짝사랑',
       price: 19900,
       nextPrice: 19900,
-      pages: '약 12쪽',
+      pages: '17쪽 이상',
       payappUrl: '',
       needsPartner: true,    // 그 사람의 생년월일이 필요해요
     },
