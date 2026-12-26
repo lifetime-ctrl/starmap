@@ -18,7 +18,7 @@
     const box = document.createElement('details');
     box.className = 'sig-toc';
     const summary = document.createElement('summary');
-    summary.textContent = `목차 보기 · ${list.length}개 장, 한 장에 한 쪽`;
+    summary.textContent = `목차 보기 · ${list.length}개 장, 장마다 새 쪽에서 시작`;
     const ol = document.createElement('ol');
     list.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
     box.append(summary, ol);

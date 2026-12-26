@@ -56,6 +56,10 @@
   };
 
   const STARS = '<span class="stars" aria-hidden="true"></span>';
+  /* 뒤표지의 초승달과 별: 선과 불투명한 면으로만 그려서 어떤 인쇄에서도 그대로 나와요 */
+  const MOON = '<svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#8f7a4c" stroke-width="0.8"/>'
+    + '<path d="M58 22a30 30 0 1 0 0 56a24 24 0 1 1 0-56z" fill="#d8bf8a"/>'
+    + '<path d="M74 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f1e2b8"/><circle cx="80" cy="62" r="1.6" fill="#f1e2b8"/><circle cx="68" cy="74" r="1.1" fill="#c9d1de"/></svg>';
   const num = (i) => String(i + 1).padStart(2, '0');
 
   /**
@@ -96,13 +100,15 @@
           <h1>${esc(p.name)}</h1>
           <p class="ornament" aria-hidden="true"><span></span>✦<span></span></p>
           <p class="for">${esc(name)} 님을 위한 기록</p>
-          ${partner ? `<p class="meta">풀이한 사주: ${esc(subject)} 님</p>` : ''}
-          <p class="meta">${esc(basis)}${f.time ? ` ${esc(f.time)}` : ' · 태어난 시간 모름'} · ${esc(f.gender)}${f.mbti ? ` · ${esc(String(f.mbti).toUpperCase())}` : ''}</p>
-          ${match ? `<p class="meta">함께 본 사주: ${esc(f.partner || '상대방')} 님 · ${esc(f.pcal)} ${esc(f.pdate)}${f.ptime ? ` ${esc(f.ptime)}` : ' · 시간 모름'} · ${esc(f.pgender)}</p>` : ''}
+          <div class="meta-box">
+            ${partner ? `<p class="meta">풀이한 사주: ${esc(subject)} 님</p>` : ''}
+            <p class="meta">${esc(basis)}${f.time ? ` ${esc(f.time)}` : ' · 태어난 시간 모름'} · ${esc(f.gender)}${f.mbti ? ` · ${esc(String(f.mbti).toUpperCase())}` : ''}</p>
+            ${match ? `<p class="meta">함께 본 사주: ${esc(f.partner || '상대방')} 님 · ${esc(f.pcal)} ${esc(f.pdate)}${f.ptime ? ` ${esc(f.ptime)}` : ' · 시간 모름'} · ${esc(f.pgender)}</p>` : ''}
+          </div>
           <p class="cover-foot">서월이 별빛 아래에서 읽은 ${esc(subject)} 님의 지도</p>
         </div>
       </section>
-      <section class="chapter prologue">
+      <section class="chapter prologue${match ? ' two' : ''}">
         <header class="ch-head">${STARS}
           <p class="ch-no">PROLOGUE</p>
           <h2>이렇게 계산했어요</h2>
@@ -124,9 +130,12 @@
       <section class="back">${STARS}
         <div class="cover-frame">
           <p class="brand">별의지도 · STAR MAP</p>
+          ${MOON}
           <p class="back-line">별과 오행의 흐름을 기록하고,<br>당신만의 인생 지도를 함께 살펴봅니다.</p>
-          ${p.healthNote ? '<p class="back-fine">건강과 컨디션 이야기는 의학적 진단이 아니에요. 건강 문제는 전문의와 상담해 주세요.</p>' : ''}
-          <p class="back-fine">이 리포트는 사주 명리의 해석을 바탕으로 한 참고 자료예요. 미래나 특정 결과를 보장하지 않으며, 삶의 선택은 언제나 ${esc(name)} 님의 몫이에요.</p>
+          <div class="back-note">
+            ${p.healthNote ? '<p class="back-fine">건강과 컨디션 이야기는 의학적 진단이 아니에요. 건강 문제는 전문의와 상담해 주세요.</p>' : ''}
+            <p class="back-fine">이 리포트는 사주 명리의 해석을 바탕으로 한 참고 자료예요. 미래나 특정 결과를 보장하지 않으며, 삶의 선택은 언제나 ${esc(name)} 님의 몫이에요.</p>
+          </div>
         </div>
       </section>`;
   };
