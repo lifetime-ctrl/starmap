@@ -76,6 +76,22 @@
   .reading-room.is-inline.has-result .chat-input { display: none; }
   @media (max-width: 640px) { .reading-room.is-inline { min-height: 640px; } .reading-room.is-inline.has-result { max-height: 86vh; } }
 
+
+  /* ---------- 무료 풀이 더 보기: 10년 흐름 띠, 이어지는 한 줄 ---------- */
+  .reading-sec p + p { margin-top: 8px; }
+  .reading-sec .tease { color: var(--gold-bright, #f1e2b8); font-weight: 600; }
+  .reading-sec .tease:after { content: " …"; }
+  .reading-room:is(.is-stage, .is-inline) .reading-sec .tease { color: #7a5a22; }
+  .luck-line { margin: 6px 0 16px; padding: 16px 0 4px; border-top: 1px solid var(--line, rgba(216, 191, 138, .25)); }
+  .luck-line h4 { margin: 0 0 12px; color: var(--gold, #d8bf8a); font-size: 14px; font-weight: 600; }
+  .luck-line ol { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .luck-line li { position: relative; display: grid; justify-items: center; gap: 2px; padding: 10px 2px 8px; border: 1px solid rgba(216, 191, 138, .25); border-radius: 12px; background: rgba(255, 255, 255, .03); color: var(--el, #f1e2b8); }
+  .luck-line li b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+  .luck-line li span { color: #b9b4c8; font-size: 11px; }
+  .luck-line li.is-now { border-color: #d8bf8a; background: rgba(216, 191, 138, .14); box-shadow: 0 0 0 1px #d8bf8a inset; }
+  .luck-line li em { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: #d8bf8a; color: #1b1608; font: 700 10px var(--sans, sans-serif); font-style: normal; white-space: nowrap; }
+  @media (max-width: 640px) { .luck-line ol { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; } }
+
   /* ---------- 신청서: 서월이 지금 적는 칸을 안내해요 ---------- */
   .order-guide { position: sticky; z-index: 6; top: 76px; display: flex; align-items: center; gap: 14px; margin: 0 0 22px; padding: 12px 16px 12px 12px;
     border: 1px solid rgba(216, 191, 138, .45); border-radius: 20px; background: rgba(10, 17, 36, .94); }
