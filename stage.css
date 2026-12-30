@@ -17,7 +17,7 @@
   .room-stage, .stage-close { display: none; }
   html.stage-open, html.stage-open body { overflow: hidden; }
   .reading-room.is-stage {
-    position: fixed; z-index: 90; inset: 0; width: min(100%, 560px); height: 100vh; height: 100dvh; min-height: 0; margin: 0 auto;
+    position: fixed; z-index: 1000; inset: 0; width: min(100%, 560px); height: 100vh; height: 100dvh; min-height: 0; margin: 0 auto;
     display: flex; flex-direction: column; justify-content: flex-end; border: 0; border-radius: 0; background: #070c1a;
     box-shadow: 0 0 0 100vmax #03060e; animation: stage-in .5s ease both;
   }
