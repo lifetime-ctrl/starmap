@@ -252,8 +252,6 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .foxfire i:nth-child(3) { top: 72%; right: 6%; width: 11px; height: 11px; animation-delay: 1.7s; background: radial-gradient(circle, #fff 0, #f6e7bd 30%, rgba(216, 191, 138, .55) 55%, transparent 72%); box-shadow: 0 0 24px 8px rgba(216, 191, 138, .3); }
 @keyframes flicker { 0%, 100% { opacity: .55; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
 .hero-bubble { position: absolute; z-index: 4; top: 9%; left: -2%; max-width: 250px; margin: 0; padding: 12px 16px; border: 1px solid var(--line-gold); border-radius: 16px 16px 16px 4px; background: rgba(9, 15, 32, .86); backdrop-filter: blur(8px); color: var(--white); font-family: var(--serif); font-size: 15px; line-height: 1.6; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); animation: rise .5s ease both; }
-/* 남색 서월 영상은 얼굴이 위쪽에 있어서 말풍선을 가슴께로 내려요 */
-.hero-portrait ~ .hero-bubble { top: 58%; left: -6%; }
 .hero-bubble.is-typing:after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--gold); animation: blink 1s steps(1) infinite; }
 .hero-caption { position: absolute; z-index: 2; bottom: 6%; display: flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid var(--line-gold); border-radius: 999px; background: rgba(7, 12, 26, .75); backdrop-filter: blur(8px); color: var(--text); font-size: 13px; }
 .hero-caption span { color: var(--gold); font-family: var(--latin); font-weight: 600; letter-spacing: .2em; }
@@ -538,7 +536,7 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
   .product-list li { grid-template-columns: 26px 1fr; gap: 2px 10px; }
   .product-list li span { grid-column: 2; }
   .deeper-grid { grid-template-columns: 1fr; }
-  .hero-bubble, .hero-portrait ~ .hero-bubble { left: 0; max-width: 200px; font-size: 14px; }
+  .hero-bubble { left: 0; max-width: 200px; font-size: 14px; }
   .footer-main { flex-direction: column; align-items: flex-start; gap: 18px; }
   .footer-links { margin-left: 0; }
   .footer-legal { grid-template-columns: 1fr; }
