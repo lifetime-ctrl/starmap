@@ -16,6 +16,7 @@
   .save-hint { max-width: 760px; margin: 14px auto 0; padding: 0 18px; color: var(--muted); font-size: 13px; }
 
   .report-status { display: flex; justify-content: center; padding: 60px 18px; }
+  [hidden] { display: none !important; }
   .status-card { max-width: 460px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 34px 26px; }
   .status-fox { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-deep); box-shadow: 0 0 40px rgba(241, 226, 184, .25); animation: glow 3s ease-in-out infinite; }
   @keyframes glow { 50% { box-shadow: 0 0 60px rgba(241, 226, 184, .45); } }
@@ -88,4 +89,49 @@
   .paper .letter .ch-body > p:first-child { background: none; border: 0; padding: 0; font: inherit; }
   .paper .sign { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 16px 20px 0; font: 600 15px var(--serif); color: #3a2f78; }
   .paper .sign img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid #c9a45c; }
+}
+
+/* ---------- 화면에서만: 움직이는 서월과 캐릭터 풀이 (report.js decorate) ----------
+   PDF(인쇄)에는 나오지 않고, 인쇄에는 원래 글(print-only)이 그대로 들어가요. */
+@media screen {
+  .paper .print-only { display: none !important; }
+  .paper .cover-stage { width: 210px; height: 280px; margin: 0 auto 22px; border-radius: 20px; border: 2px solid #c9a45c; box-shadow: 0 0 0 5px rgba(216, 191, 138, .18), 0 18px 50px rgba(0, 0, 0, .45); }
+
+  .paper .ch-head:has(.ch-scene) { padding-top: 0; }
+  .paper .ch-scene { margin: 0 -18px 16px; aspect-ratio: 9 / 4; overflow: hidden; border-bottom: 1px solid #c9a45c; }
+  .paper .ch-scene img { display: block; width: 100%; height: 100%; object-fit: cover; animation: scene-drift 18s ease-in-out infinite alternate; }
+  @keyframes scene-drift { from { transform: scale(1.02); } to { transform: scale(1.09) translateY(-1.5%); } }
+  .paper .ch-big { display: none; }
+
+  .paper .talk { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 18px; }
+  .paper .talk-face { flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 2px solid #c9a45c; background: #0f1636; box-shadow: 0 0 0 4px #f3e4bb; }
+  .paper .talk-face video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .paper .talk-bubble { position: relative; flex: 1; padding: 12px 16px 14px; background: #f7efda; border: 1px solid #c9a45c; border-radius: 16px; }
+  .paper .talk-bubble:before { content: ""; position: absolute; left: -8px; top: 24px; width: 14px; height: 14px; background: #f7efda; border-left: 1px solid #c9a45c; border-bottom: 1px solid #c9a45c; transform: rotate(45deg); }
+  .paper .talk-name { display: block; margin: 0 0 2px; font: 400 13px var(--serif); letter-spacing: .1em; color: #a88a52; }
+  .paper .ch-body .talk-bubble p { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; font: 400 18px/1.8 var(--serif); color: #2a2266; word-break: keep-all; }
+
+  .paper .byeolru-tag { display: flex; align-items: flex-end; gap: 6px; margin: 18px 0 -8px 4px; font: 400 15px var(--serif); color: #3a2f78; }
+  .paper .byeolru-tag img { width: 62px; transform-origin: 50% 100%; animation: cat-bob 3.2s ease-in-out infinite; }
+  @keyframes cat-bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
+  .paper .ch-body ul.with-byeolru { background: #eef0fa; border: 1px solid #b9bfe0; }
+  .paper .ch-end { margin: 18px 0 0; text-align: center; color: #c9a45c; letter-spacing: .6em; }
+
+  .paper .el-bars { display: grid; gap: 6px; margin: 4px 0 16px; }
+  .paper .el-bar { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 1.6em; align-items: center; gap: 8px; font-size: 14px; }
+  .paper .el-name { font: 700 15px var(--serif); }
+  .paper .el-track { height: 12px; border-radius: 99px; background: #efe7d4; overflow: hidden; }
+  .paper .el-track i { display: block; height: 100%; border-radius: 99px; background: currentColor; }
+  .paper .el-count { text-align: right; color: #6e7a92; }
+  .paper .el-bar.el-wood { color: #2f8a55; } .paper .el-bar.el-fire { color: #c2483a; } .paper .el-bar.el-earth { color: #a07a2c; }
+  .paper .el-bar.el-metal { color: #6b7690; } .paper .el-bar.el-water { color: #2f5fb3; }
+  .paper .el-bar .el-count { color: #6e7a92; }
+
+  @media (max-width: 520px) {
+    .paper .talk-face { width: 58px; height: 58px; }
+    .paper .ch-body .talk-bubble p { font-size: 16.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paper .ch-scene img, .paper .byeolru-tag img { animation: none; }
+  }
 }

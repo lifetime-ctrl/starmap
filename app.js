@@ -248,8 +248,38 @@ if (chatLog && chatInput) {
     return node;
   };
 
-  const say = async (text) => {
-    const bubble = el('p', 'bubble bubble-seowol');
+  /* 대화를 시작하면 기록실이 화면 가득 펼쳐지고, 서월이 자세를 바꾸며 말을 걸어요 (stage.js) */
+  const room = document.querySelector('#reading-room');
+  const stageHost = el('div', 'room-stage');
+  stageHost.setAttribute('aria-hidden', 'true');
+  room.prepend(stageHost);
+  const stageClose = el('button', 'stage-close', '닫기');
+  stageClose.type = 'button';
+  stageClose.setAttribute('aria-label', '크게 보기 닫기');
+  room.prepend(stageClose);
+  let stage = null;
+  const roomHome = document.createComment('기록실 자리');
+  const openStage = () => {
+    if (!stage && window.StarmapStage) stage = window.StarmapStage.mount(stageHost, { pose: 'hair' });
+    /* 다른 칸(풀이 원판 등)이 위로 겹치지 않게, 크게 볼 때만 기록실을 문서 맨 끝으로 옮겨요 */
+    if (!roomHome.parentNode) { room.before(roomHome); document.body.append(room); }
+    room.classList.add('is-stage');
+    document.documentElement.classList.add('stage-open');
+  };
+  const closeStage = () => {
+    room.classList.remove('is-stage');
+    document.documentElement.classList.remove('stage-open');
+    if (roomHome.parentNode) { roomHome.replaceWith(room); }
+  };
+  stageClose.addEventListener('click', closeStage);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && room.classList.contains('is-stage')) closeStage(); });
+  const pose = (name) => { if (stage) stage.pose(name); };
+  const SEASON = ['겨울', '겨울', '봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울'];
+
+  const say = async (text, withPose) => {
+    if (withPose) pose(withPose);
+    chatLog.querySelectorAll('.bubble-seowol.is-now').forEach((b) => b.classList.remove('is-now'));
+    const bubble = el('p', 'bubble bubble-seowol is-now');
     chatLog.appendChild(bubble);
     if (reduceMotion) { bubble.textContent = text; scrollDown(); return; }
     const caret = el('span', 'caret');
@@ -504,7 +534,10 @@ if (chatLog && chatInput) {
     chatLog.appendChild(card);
     card.querySelector('[data-restart]').addEventListener('click', () => start());
     saveForOrder();
+    room.classList.add('has-result');
+    pose('idle');
     scrollDown();
+    if (room.classList.contains('is-stage')) chatLog.scrollTop = 0;
   };
 
   const askWorry = () => new Promise((resolve) => {
@@ -541,31 +574,34 @@ if (chatLog && chatInput) {
     started = true;
     const id = ++runId;
     Object.keys(answers).forEach((k) => delete answers[k]);
+    room.classList.remove('has-result');
     chatLog.replaceChildren();
     chatInput.replaceChildren();
     if (prefill && prefill.birth) {
       /* 첫 화면에서 받은 생년월일로 바로 이어가요 */
       Object.assign(answers, { birth: prefill.birth, time: prefill.time, gender: prefill.gender });
       const [y, m, d] = prefill.birth.date.split('-');
-      await say('기다리고 있었어요. 알려 주신 날로 지도를 펼쳐 볼게요.');
+      await say('기다리고 있었어요. 알려 주신 날로 지도를 펼쳐 볼게요.', 'hair');
       if (id !== runId) return;
       answer(`${prefill.birth.calendar} ${Number(y)}년 ${prefill.birth.leap ? '윤' : ''}${Number(m)}월 ${Number(d)}일 · ${prefill.time ? timeText(prefill.time) : '시간 모름'} · ${prefill.gender}`);
     } else {
-      await say('어서 오세요. 별의지도 기록실이에요.');
-      await say('저는 이곳에서 별의 흐름을 읽는 서월이라고 해요.');
-      await say('당신의 별이 처음 뜬 날을 알려 주시겠어요?');
+      await say('어서 오세요. 별의지도 기록실이에요.', 'hair');
+      await say('저는 이곳에서 별의 흐름을 읽는 서월이라고 해요.', 'idle');
+      await say('당신의 별이 처음 뜬 날을 알려 주시겠어요?', 'point');
       await askDate();
-      await say('몇 시쯤이었는지도 기억하세요? 모르셔도 괜찮아요.');
+      if (id !== runId) return;
+      await say(`${SEASON[Number(answers.birth.date.split('-')[1]) - 1]}에 태어나셨군요. 그 계절의 별을 기억해 둘게요.`, 'hair');
+      await say('몇 시쯤이었는지도 기억하세요? 모르셔도 괜찮아요.', 'think');
       await askTime();
-      await say('기록을 위해 성별도 알려 주세요.');
+      await say('기록을 위해 성별도 알려 주세요.', 'idle');
       answers.gender = await askChoice(['여성', '남성']);
     }
     if (id !== runId) return;
-    await say('그리고 요즘의 당신을 MBTI 네 글자로 알려 주세요.');
+    await say('그리고 요즘의 당신을 MBTI 네 글자로 알려 주세요.', 'point');
     await askMbti();
-    await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 없으면 "다음에 할게요"를 눌러도 괜찮아요.');
+    await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 없으면 "다음에 할게요"를 눌러도 괜찮아요.', 'think');
     await askWorry();
-    await say('좋아요. 잠시만요, 지도를 펼쳐 볼게요.');
+    await say('좋아요. 잠시만요, 지도를 펼쳐 볼게요.', 'map');
     const box = spinner();
     await wait(2600);
     box.remove();
@@ -573,20 +609,23 @@ if (chatLog && chatInput) {
     running = false;
   }
 
-  /* 화면에 기록실이 보일 때 대화를 시작해요 */
-  const room = document.querySelector('#reading-room');
+  /* 기록실에는 시작 버튼이 있고, 누르면 서월이 화면 가득 나와 대화를 시작해요.
+     첫 화면에서 생년월일을 보낸 경우에는 바로 이어가요. */
+  const offerStart = () => {
+    if (started) return;
+    const r = row();
+    const go = el('button', 'pill pill-send pill-start', '서월과 마주 앉기');
+    go.type = 'button';
+    go.addEventListener('click', () => { openStage(); start(); });
+    r.append(go);
+    chatLog.replaceChildren(el('p', 'bubble bubble-seowol is-now', '어서 오세요. 버튼을 누르면 서월이 당신의 지도를 함께 펼쳐 드려요.'));
+  };
   window.addEventListener('starmap:quickstart', (e) => {
     running = false;
+    openStage();
     start(e.detail);
   });
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); if (!started) start(); }
-    }, { threshold: 0.35 });
-    io.observe(room);
-  } else {
-    start();
-  }
+  offerStart();
 }
 
 /* ---------- 첫 화면 바로 입력 ---------- */
