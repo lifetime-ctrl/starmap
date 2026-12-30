@@ -26,6 +26,55 @@
     gone: ['리포트를 찾지 못했어요', '링크가 정확한지 확인해 주세요. 결제 전 신청서는 3일 뒤 지워져요.'],
   };
 
+  /* 화면에서만: 표지의 서월이 움직이고, 장마다 배경 그림 · 서월 말풍선 · 별루의 메모가 나와요.
+     더한 것은 모두 screen-only 라서 PDF(인쇄)는 원래 모양 그대로예요. */
+  function decorate() {
+    const paper = $('paper');
+    const S = window.StarmapStage;
+    const frame = paper.querySelector('.cover .cover-frame');
+    const halo = frame && frame.querySelector('.halo');
+    if (halo && S) {
+      const box = document.createElement('div');
+      box.className = 'cover-stage screen-only';
+      halo.after(box);
+      halo.classList.add('print-only');
+      S.mount(box, { pose: 'hair' });
+    }
+    let n = 0;
+    paper.querySelectorAll('.chapter:not(.prologue)').forEach((ch) => {
+      if (ch.classList.contains('letter')) return;
+      const head = ch.querySelector('.ch-head');
+      if (head) {
+        const scene = document.createElement('div');
+        scene.className = 'ch-scene screen-only';
+        const img = document.createElement('img');
+        img.src = `assets/scenes/scene-${(n % 4) + 1}.jpg`;
+        img.alt = '';
+        img.loading = 'lazy';
+        scene.appendChild(img);
+        head.prepend(scene);
+        n += 1;
+      }
+      const first = ch.querySelector('.ch-body > p:first-child');
+      if (first) {
+        const talk = document.createElement('div');
+        talk.className = 'talk screen-only';
+        talk.innerHTML = '<span class="talk-face"><video src="assets/seowol/face.mp4" poster="assets/seowol/face.jpg" autoplay muted loop playsinline aria-hidden="true"></video></span><div class="talk-bubble"><span class="talk-name">서월</span><p></p></div>';
+        talk.querySelector('p').innerHTML = first.innerHTML; // 같은 서버 HTML을 옮겨 담아요
+        first.before(talk);
+        first.classList.add('print-only');
+      }
+      const list = ch.querySelector('.ch-body ul');
+      if (list) {
+        const tag = document.createElement('p');
+        tag.className = 'byeolru-tag screen-only';
+        tag.innerHTML = '<img src="assets/byeolru-cutout.png" alt="">별루의 메모';
+        list.before(tag);
+        list.classList.add('with-byeolru');
+      }
+    });
+  }
+
   async function load() {
     if (!/^[A-Za-z0-9_-]{32,64}$/.test(token)) { show(...STATES.gone); return; }
     let data;
@@ -42,6 +91,7 @@
       clearTimeout(timer);
       $('status').hidden = true;
       $('paper').innerHTML = data.html; // 서버가 모든 글을 이스케이프해서 만든 HTML이에요
+      decorate();
       $('btn-save').hidden = false;
       $('save-hint').hidden = false;
       document.title = `${data.title || '내 리포트'} · 별의지도`;

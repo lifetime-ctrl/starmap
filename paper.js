@@ -51,8 +51,12 @@
     }).join('');
     const c = s.elements.counts;
     const els = S.ELEMENTS.map((e) => `<span class="${EL_CLASS[e]}">${e} ${c[e]}</span>`).join('');
+    /* 오행 막대: 여덟 글자 중 몇 자리인지 막대 길이로 보여 줘요 (불투명한 색만 써요) */
+    const total = S.ELEMENTS.reduce((n, e) => n + (c[e] || 0), 0) || 1;
+    const bars = S.ELEMENTS.map((e) => `<div class="el-bar ${EL_CLASS[e]}"><span class="el-name">${e}</span><span class="el-track"><i style="width:${Math.round(((c[e] || 0) / total) * 100)}%"></i></span><span class="el-count">${c[e] || 0}</span></div>`).join('');
     return `<table class="chart"><thead><tr>${head}</tr></thead><tbody><tr>${row('gan')}</tr><tr>${row('zhi')}</tr></tbody></table>
-      <p class="els">${els}</p>`;
+      <p class="els">${els}</p>
+      <div class="el-bars" aria-hidden="true">${bars}</div>`;
   };
 
   const STARS = '<span class="stars" aria-hidden="true"></span>';
@@ -82,11 +86,13 @@
       const letter = /편지/.test(c.title);
       return `<section class="chapter${letter ? ' letter' : ''}">
         <header class="ch-head">${STARS}
+          ${letter ? '' : `<p class="ch-big" aria-hidden="true">${num(i)}</p>`}
           <p class="ch-no">${letter ? 'A LETTER FROM SEOWOL' : `CHAPTER ${num(i)}`}</p>
           <h2>${inline(c.title)}</h2>
           <p class="ornament" aria-hidden="true"><span></span>✦<span></span></p>
         </header>
         <div class="ch-body">${markdown(c.lines.join('\n'))}</div>
+        ${letter ? '' : '<p class="ch-end" aria-hidden="true">✦ ✧ ✦</p>'}
         ${letter ? '<p class="sign"><img src="assets/seowol.jpg" alt="">별빛 아래에서, 서월</p>' : ''}
       </section>`;
     }).join('');
