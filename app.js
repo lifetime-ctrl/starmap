@@ -263,6 +263,7 @@ if (chatLog && chatInput) {
     if (!stage && window.StarmapStage) stage = window.StarmapStage.mount(stageHost, { pose: 'hair' });
     /* 다른 칸(풀이 원판 등)이 위로 겹치지 않게, 크게 볼 때만 기록실을 문서 맨 끝으로 옮겨요 */
     if (!roomHome.parentNode) { room.before(roomHome); document.body.append(room); }
+    room.classList.remove('is-inline');
     room.classList.add('is-stage');
     document.documentElement.classList.add('stage-open');
   };
@@ -270,6 +271,7 @@ if (chatLog && chatInput) {
     room.classList.remove('is-stage');
     document.documentElement.classList.remove('stage-open');
     if (roomHome.parentNode) { roomHome.replaceWith(room); }
+    room.classList.add('is-inline');
   };
   stageClose.addEventListener('click', closeStage);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && room.classList.contains('is-stage')) closeStage(); });
@@ -537,7 +539,7 @@ if (chatLog && chatInput) {
     room.classList.add('has-result');
     pose('idle');
     scrollDown();
-    if (room.classList.contains('is-stage')) chatLog.scrollTop = 0;
+    if (room.matches('.is-stage, .is-inline')) { chatLog.scrollTop = 0; room.scrollTop = 0; }
   };
 
   const askWorry = () => new Promise((resolve) => {
@@ -609,23 +611,29 @@ if (chatLog && chatInput) {
     running = false;
   }
 
-  /* 기록실에는 시작 버튼이 있고, 누르면 서월이 화면 가득 나와 대화를 시작해요.
-     첫 화면에서 생년월일을 보낸 경우에는 바로 이어가요. */
-  const offerStart = () => {
-    if (started) return;
-    const r = row();
-    const go = el('button', 'pill pill-send pill-start', '서월과 마주 앉기');
-    go.type = 'button';
-    go.addEventListener('click', () => { openStage(); start(); });
-    r.append(go);
-    chatLog.replaceChildren(el('p', 'bubble bubble-seowol is-now', '어서 오세요. 버튼을 누르면 서월이 당신의 지도를 함께 펼쳐 드려요.'));
-  };
   window.addEventListener('starmap:quickstart', (e) => {
     running = false;
     openStage();
     start(e.detail);
   });
-  offerStart();
+  /* 기록실 안에 움직이는 서월이 처음부터 앉아 있고, 기록실이 보이면 버튼 없이 대화를 시작해요.
+     오프닝 영상이 나오는 동안에는 기다렸다가, 오프닝이 끝나면 시작해요. */
+  if (window.StarmapStage) {
+    stage = window.StarmapStage.mount(stageHost, { pose: 'hair' });
+    room.classList.add('is-inline');
+  }
+  const intro = document.querySelector('#cinematic-intro');
+  const introGone = () => !intro || intro.hidden || intro.classList.contains('is-exiting');
+  let roomSeen = !('IntersectionObserver' in window);
+  const tryStart = () => { if (!started && roomSeen && introGone()) start(); };
+  if (!roomSeen) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { roomSeen = true; io.disconnect(); tryStart(); }
+    }, { threshold: 0.35 });
+    io.observe(room);
+  }
+  if (intro && !introGone()) new MutationObserver(tryStart).observe(intro, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  tryStart();
 }
 
 /* ---------- 첫 화면 바로 입력 ---------- */
