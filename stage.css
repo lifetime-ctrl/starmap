@@ -13,6 +13,12 @@
   .seowol-stage.has-video .stage-still { animation: none; }
   @keyframes stage-breathe { 50% { transform: scale(1.015) translateY(-.4%); } }
 
+  /* 기록실 무대: 영상이 잘리지 않게 한 장면을 통째로 보여 주고, 남는 옆자리는 흐린 배경으로 채워요 */
+  .room-stage.seowol-stage { isolation: isolate; }
+  .room-stage.seowol-stage:before { content: ""; position: absolute; inset: -40px; z-index: -1; background: url("assets/seowol/poster.jpg") center 20% / cover; filter: blur(26px) brightness(.42) saturate(1.1); }
+  .room-stage.seowol-stage .stage-still,
+  .room-stage.seowol-stage .stage-video { object-fit: contain; object-position: 50% 0; }
+
   /* ---------- 무료 풀이: 기록실이 화면 가득 펼쳐져요 ---------- */
   .room-stage, .stage-close { display: none; }
   html.stage-open, html.stage-open body { overflow: hidden; }
