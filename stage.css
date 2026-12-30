@@ -63,6 +63,9 @@
   .reading-room:is(.is-stage, .is-inline) .reading-actions { justify-content: center; }
 
 
+  /* 풀이 원판 카드의 겹침 순서가 오프닝 영상 위로 새어 나오지 않게 원판 안에 가둬요 */
+  .wheel { isolation: isolate; }
+
   /* ---------- 무료 풀이: 누르지 않아도 기록실 안에서 서월과 마주 앉아요 ---------- */
   .reading-room.is-inline { position: relative; justify-content: flex-end; min-height: 700px; background: #070c1a; }
   .reading-room.is-inline .room-stage { height: 72%; border-radius: 24px 24px 0 0; }
