@@ -258,14 +258,18 @@ if (chatLog && chatInput) {
   stageClose.setAttribute('aria-label', '크게 보기 닫기');
   room.prepend(stageClose);
   let stage = null;
+  const roomHome = document.createComment('기록실 자리');
   const openStage = () => {
     if (!stage && window.StarmapStage) stage = window.StarmapStage.mount(stageHost, { pose: 'hair' });
+    /* 다른 칸(풀이 원판 등)이 위로 겹치지 않게, 크게 볼 때만 기록실을 문서 맨 끝으로 옮겨요 */
+    if (!roomHome.parentNode) { room.before(roomHome); document.body.append(room); }
     room.classList.add('is-stage');
     document.documentElement.classList.add('stage-open');
   };
   const closeStage = () => {
     room.classList.remove('is-stage');
     document.documentElement.classList.remove('stage-open');
+    if (roomHome.parentNode) { roomHome.replaceWith(room); }
   };
   stageClose.addEventListener('click', closeStage);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && room.classList.contains('is-stage')) closeStage(); });
