@@ -146,11 +146,11 @@
   body.is-scenes .scenes-view { display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; padding: 12px 14px 40px; min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); }
   body.is-scenes #paper { display: none; }
   .scenes-stage { position: relative; flex: none; height: 46vh; height: 46dvh; max-height: 460px; min-height: 280px; border-radius: 22px 22px 0 0; overflow: hidden; }
-  .scenes-stage:after { content: ""; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(rgba(7, 12, 26, 0), #070c1a 95%); pointer-events: none; }
+  .scenes-stage:after { content: ""; position: absolute; inset: auto 0 0; height: 42%; background: linear-gradient(rgba(7, 12, 26, 0), #070c1a 95%); pointer-events: none; }
   .scenes-card { position: relative; z-index: 2; margin-top: -48px; padding: 22px 20px 20px; border: 1px solid rgba(216, 191, 138, .55); border-radius: 18px; background: rgba(10, 17, 36, .95); color: #fff8e6; word-break: keep-all; animation: scene-in .4s ease both; }
   .scenes-title { margin: 0 0 12px; text-align: center; color: var(--gold); font-size: 14px; font-weight: 600; letter-spacing: .06em; }
   .scenes-title:before { content: "✦ "; }
-  .scenes-body.paper { display: block; max-width: none; margin: 0; padding: 0; font: 17px/1.9 var(--round, var(--sans)); color: #f3f1ec; }
+  body.report-page .scenes-body.paper { display: block; max-width: none; margin: 0; padding: 0; font: 17px/1.9 var(--round, var(--sans)); color: #f3f1ec; }
   .scenes-body .scenes-line { margin: 0 0 14px; text-align: center; font: 500 20px/1.75 var(--serif); color: #fff8e6; }
   .scenes-body.is-open .scenes-line { font-size: 21px; }
   .scenes-body p { margin: 0 0 14px; }
