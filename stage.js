@@ -8,12 +8,12 @@
   'use strict';
 
   /* 서월 캐릭터 시트에서 떼어 낸 자세 그림 24장 (assets/seowol/pose/<이름>.webp) */
-  const POSES = ['wait', 'greet', 'scroll', 'think', 'surprise', 'smile', 'comfort', 'caution', 'whisper', 'orb', 'wink', 'bow',
+  const POSES = ['full', 'wait', 'greet', 'scroll', 'think', 'surprise', 'smile', 'comfort', 'caution', 'whisper', 'orb', 'wink', 'bow',
     'stand', 'stand-greet', 'stand-scroll', 'stand-orb', 'stand-comfort', 'stand-bow', 'walk', 'walk-side', 'sky', 'lookback', 'point', 'back'];
   /* 예전 영상 자세 이름도 그대로 받아요 */
   const ALIAS = { idle: 'wait', hair: 'smile', map: 'scroll' };
   const reduceMotion = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const src = (pose) => `assets/seowol/pose/${pose}.webp`;
+  const src = (pose) => `assets/seowol/pose/${pose}.webp?v=2`;
   const seen = new Set();
   const preload = (names) => names.forEach((n) => { const k = ALIAS[n] || n; if (!POSES.includes(k) || seen.has(k)) return; seen.add(k); const i = new Image(); i.src = src(k); });
 

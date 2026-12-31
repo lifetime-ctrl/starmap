@@ -180,7 +180,7 @@
       scenes.push(sc);
     });
     scenes.push({
-      pose: 'bow', title: '오늘의 무료 풀이',
+      pose: 'full', title: '오늘의 무료 풀이',
       lines: ['오늘은 여기까지 살짝 열어 드렸어요.', '가려 둔 이야기는 인생 전반 리포트에서 끝까지 이어서 읽어 드릴게요. 결제하시면 이 화면에서 제가 이어서 풀어 드려요.'],
       actions: `<a class="talk-btn is-gold" href="order.html?product=life&amp;from=reading">적어 주신 정보로 리포트 신청하기</a>
         <a class="talk-btn" href="readings.html#sig-life">리포트에 담기는 것 보기</a>

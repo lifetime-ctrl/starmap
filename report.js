@@ -102,7 +102,7 @@
       if (cur.lines.length) scenes.push(cur);
     });
     const back = paper.querySelector('.back');
-    if (back) scenes.push({ pose: 'bow', title: '끝까지 함께해 주셔서 고마워요', lines: [esc(textOf(back.querySelector('.back-line'))), '궁금한 게 생기면 언제든 다시 이 화면을 열어 주세요.'], visual: [...back.querySelectorAll('.back-fine')], visualAt: 0 });
+    if (back) scenes.push({ pose: 'full', title: '끝까지 함께해 주셔서 고마워요', lines: [esc(textOf(back.querySelector('.back-line'))), '궁금한 게 생기면 언제든 다시 이 화면을 열어 주세요.'], visual: [...back.querySelectorAll('.back-fine')], visualAt: 0 });
     return scenes;
   }
 
