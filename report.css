@@ -187,3 +187,15 @@
   .scenes-body .toc li:before { content: none; }
   .scenes-nav { position: sticky; bottom: 0; z-index: 3; padding: 10px 0 6px; background: linear-gradient(rgba(7, 12, 26, 0), #070c1a 35%); }
 }
+/* 서월이 풀어 주는 리포트 화면 (talk.js) */
+@media screen {
+  .report-talk { height: calc(100vh - 62px); height: calc(100dvh - 62px); }
+  body:not(.is-scenes) .report-talk { display: none; }
+  body.is-scenes .sample-note { display: none; }
+  .report-talk .talk-line .worry { margin: 0; padding: 0; border: 0; background: none; color: #fff8e6; font: inherit; }
+  .report-talk .talk-line .worry span { display: block; color: #d8bf8a; font-size: 12px; letter-spacing: .1em; }
+  .report-talk .talk-line .notice { margin: 0; font-size: 14px; color: #c3cad8; }
+  .report-talk .talk-line .sign { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; color: #f1e2b8; font-size: 15px; }
+  .report-talk .talk-line .sign img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid #d8bf8a; }
+  .report-talk .talk-visual .back-fine { margin: 0 0 4px; font-size: 12.5px; color: #aab3c6; }
+}

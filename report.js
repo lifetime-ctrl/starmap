@@ -41,130 +41,92 @@
   ];
   const posesFor = (title) => (POSE_RULES.find(([re]) => re.test(title)) || [null, ['wait', 'think']])[1];
   const textOf = (node) => (node ? node.textContent.trim() : '');
-  const LIMIT = 330; // 한 장면에 담는 글자 수 (넘으면 다음 장면으로)
+  /* 긴 문단은 문장 단위로 나눠 한 마디씩 보여 줘요. 굵은 글씨 태그가 끊기면 나누지 않아요 */
+  const splitHtml = (html, max = 150) => {
+    const text = html.replace(/<[^>]+>/g, '');
+    if (text.length <= max + 40) return [html];
+    const parts = html.split(/(?<=[.!?。]|요\.|다\.)\s+/);
+    const out = [];
+    let cur = '';
+    parts.forEach((pt) => {
+      const len = (cur + pt).replace(/<[^>]+>/g, '').length;
+      if (cur && len > max) { out.push(cur); cur = pt; } else cur = cur ? `${cur} ${pt}` : pt;
+    });
+    if (cur) out.push(cur);
+    const balanced = out.every((c) => (c.match(/<strong>/g) || []).length === (c.match(/<\/strong>/g) || []).length);
+    return balanced ? out : [html];
+  };
+  const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  /* 리포트 종이(#paper)를 서월이 말하는 장면으로 바꿔요. 서버가 이스케이프해서 만든 글(innerHTML)과 복사한 노드만 써요 */
   function buildScenes(paper) {
     const scenes = [];
-    const add = (pose, title, line, nodes = [], extraClass = '', lineHtml = '') => scenes.push({ pose, title, line, nodes, extraClass, lineHtml });
     const cover = paper.querySelector('.cover');
     if (cover) {
-      const meta = [...cover.querySelectorAll('.meta')].map((m) => m.cloneNode(true));
-      add('greet', textOf(cover.querySelector('.kicker')) || 'STAR MAP REPORT', `${textOf(cover.querySelector('.for')).replace(/을 위한 기록$/, '')}, 어서 오세요. 오늘은 제가 ‘${textOf(cover.querySelector('h1'))}’ 이야기를 한 장씩 넘기며 읽어 드릴게요.`, meta);
+      const who = textOf(cover.querySelector('.for')).replace(/을 위한 기록$/, '');
+      scenes.push({ pose: 'greet', title: textOf(cover.querySelector('.kicker')) || 'STAR MAP REPORT',
+        lines: [esc(`${who}, 다시 만나서 반가워요.`), esc(`오늘은 제가 ‘${textOf(cover.querySelector('h1'))}’ 이야기를 처음부터 끝까지 들려 드릴게요.`), '천천히, 마음에 닿는 만큼 읽어 주세요.'],
+        visual: [...cover.querySelectorAll('.meta')], visualAt: 0 });
     }
     const prologue = paper.querySelector('.chapter.prologue');
     if (prologue) {
       const body = prologue.querySelector('.ch-body');
-      const keep = [...body.children].filter((n) => n.matches('table.chart, .els, .el-bars, .chart-who, .small'));
-      add('scroll', '이렇게 계산했어요', '태어난 순간의 하늘을 여덟 글자로 옮겨 봤어요. 이 원국이 오늘 풀이의 지도예요.', keep.map((n) => n.cloneNode(true)), 'is-chart');
+      const chart = [...body.children].filter((n) => n.matches('table.chart, .chart-who'));
+      scenes.push({ pose: 'scroll', title: '이렇게 계산했어요', lines: ['먼저 지도부터 펼쳐 볼게요.', '태어난 순간의 하늘을 여덟 글자로 옮기면 이런 모양이에요.', '오늘 이야기는 모두 이 여덟 글자에서 시작해요.'], visual: chart, visualAt: 1 });
       const worry = body.querySelector('.worry');
-      if (worry) add('comfort', '적어 주신 이야기', '적어 주신 마음, 끝까지 기억하며 읽었어요.', [worry.cloneNode(true)]);
+      if (worry) scenes.push({ pose: 'comfort', title: '적어 주신 이야기', lines: ['적어 주신 이야기도 끝까지 기억하며 읽었어요.', { nodes: [worry] }] });
       const toc = body.querySelector('.toc');
       const notice = body.querySelector('.notice');
-      if (toc) add('stand-scroll', '이 리포트에 담긴 이야기', '이런 순서로 이야기를 들려 드릴게요.', [toc.cloneNode(true), ...(notice ? [notice.cloneNode(true)] : [])]);
+      if (toc) scenes.push({ pose: 'stand-scroll', title: '이 리포트에 담긴 이야기', lines: ['이런 순서로 이야기를 들려 드릴게요.', ...(notice ? [{ nodes: [notice] }] : [])], visual: [toc], visualAt: 0 });
     }
     paper.querySelectorAll('.chapter:not(.prologue)').forEach((ch) => {
       const title = textOf(ch.querySelector('.ch-head h2'));
       const no = textOf(ch.querySelector('.ch-no'));
       const [main, alt] = posesFor(title);
-      const blocks = [...ch.querySelectorAll('.ch-body > *')];
-      const first = blocks[0] && blocks[0].matches('p') ? blocks.shift() : null;
-      add(main, `${no} · ${title}`, '', [], 'is-open', first ? first.innerHTML : ''); // 서버가 이스케이프한 같은 HTML이에요
-      let page = [];
-      let size = 0;
+      const label = ch.classList.contains('letter') ? title : `${no} · ${title}`;
+      let cur = { pose: main, title: label, lines: [] };
       let n = 0;
-      const flush = () => {
-        if (!page.length) return;
-        add(n % 2 ? main : alt, title, '', page.map((x) => x.cloneNode(true)));
-        n += 1; page = []; size = 0;
-      };
-      blocks.forEach((node) => {
-        const len = node.textContent.length;
-        if (node.matches('h3') || (size && size + len > LIMIT)) flush();
-        page.push(node);
-        size += len;
-      });
-      flush();
+      const blocks = [...ch.querySelectorAll('.ch-body > *')];
+      for (let i = 0; i < blocks.length; i += 1) {
+        const node = blocks[i];
+        if (node.matches('h3')) {
+          if (cur.lines.length) { scenes.push(cur); n += 1; cur = { pose: n % 2 ? alt : main, title: label, lines: [] }; }
+          const nx = blocks[i + 1];
+          if (nx && nx.matches('p')) { const [first, ...rest] = splitHtml(nx.innerHTML); cur.lines.push(`<h3>${node.innerHTML}</h3>${first}`, ...rest); i += 1; }
+          else cur.lines.push({ nodes: [node] });
+        } else if (node.matches('p')) cur.lines.push(...splitHtml(node.innerHTML));
+        else cur.lines.push({ nodes: [node] });
+      }
       const sign = ch.querySelector('.sign');
-      if (sign && scenes.length) scenes[scenes.length - 1].nodes.push(sign.cloneNode(true));
+      if (sign) cur.lines.push({ nodes: [sign] });
+      if (cur.lines.length) scenes.push(cur);
     });
     const back = paper.querySelector('.back');
-    if (back) add('bow', '끝까지 함께해 주셔서 고마워요', textOf(back.querySelector('.back-line')), [...back.querySelectorAll('.back-fine')].map((n) => n.cloneNode(true)), 'is-end');
+    if (back) scenes.push({ pose: 'bow', title: '끝까지 함께해 주셔서 고마워요', lines: [esc(textOf(back.querySelector('.back-line'))), '궁금한 게 생기면 언제든 다시 이 화면을 열어 주세요.'], visual: [...back.querySelectorAll('.back-fine')], visualAt: 0 });
     return scenes;
   }
 
   function showScenes() {
     const paper = $('paper');
     const scenes = buildScenes(paper);
-    if (!scenes.length || !window.StarmapStage) return;
+    if (!scenes.length || !window.StarmapTalk) return;
     const view = document.createElement('section');
-    view.className = 'scenes-view screen-only';
-    view.setAttribute('aria-label', '서월이 읽어 주는 리포트');
-    view.innerHTML = `
-      <div class="scenes-stage" aria-hidden="true"></div>
-      <div class="scenes-card" aria-live="polite"><p class="scenes-title"></p><div class="scenes-body paper"></div></div>
-      <nav class="scenes-nav">
-        <button class="scenes-btn" type="button" data-go="-1">‹ 이전</button>
-        <span class="scenes-count"></span>
-        <button class="scenes-btn is-next" type="button" data-go="1">다음 ›</button>
-      </nav>
-      <p class="scenes-more"><button class="scenes-link" type="button" data-all>한 번에 이어서 읽기</button></p>`;
+    view.className = 'talk-screen screen-only report-talk';
+    view.setAttribute('aria-label', '서월이 풀어 주는 리포트');
     paper.before(view);
     document.body.classList.add('is-scenes');
-    const stage = window.StarmapStage.mount(view.querySelector('.scenes-stage'), { pose: scenes[0].pose });
-    window.StarmapStage.preload(scenes.map((x) => x.pose));
-    const titleEl = view.querySelector('.scenes-title');
-    const body = view.querySelector('.scenes-body');
-    const count = view.querySelector('.scenes-count');
-    const [prev, next] = view.querySelectorAll('.scenes-btn');
-    let at = -1;
-    const go = (i) => {
-      if (i < 0 || i >= scenes.length || i === at) return;
-      at = i;
-      const sc = scenes[i];
-      stage.pose(sc.pose);
-      titleEl.textContent = sc.title;
-      body.replaceChildren();
-      body.className = `scenes-body paper ${sc.extraClass}`;
-      if (sc.line || sc.lineHtml) {
-        const line = document.createElement('p');
-        line.className = 'scenes-line';
-        if (sc.lineHtml) line.innerHTML = sc.lineHtml; // 서버가 이스케이프해서 만든 리포트 글이에요
-        else line.textContent = sc.line;
-        body.appendChild(line);
-      }
-      sc.nodes.forEach((nd) => body.appendChild(nd));
-      count.textContent = `${i + 1} / ${scenes.length}`;
-      prev.disabled = i === 0;
-      next.textContent = i === scenes.length - 1 ? '처음으로' : '다음 ›';
-      view.querySelector('.scenes-card').scrollTop = 0;
-      if (view.getBoundingClientRect().top < 0) view.scrollIntoView({ block: 'start' });
-    };
-    view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
-      const step = Number(b.dataset.go);
-      go(step > 0 && at === scenes.length - 1 ? 0 : at + step);
-    }));
-    document.addEventListener('keydown', (e) => {
-      if (!document.body.classList.contains('is-scenes')) return;
-      if (e.key === 'ArrowRight') go(at + 1);
-      if (e.key === 'ArrowLeft') go(at - 1);
-    });
-    let x0 = null;
-    view.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    view.addEventListener('touchend', (e) => {
-      if (x0 === null) return;
-      const dx = e.changedTouches[0].clientX - x0;
-      x0 = null;
-      if (Math.abs(dx) > 60) go(at + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-    const all = $('btn-scenes');
-    const setMode = (scenesOn) => {
-      document.body.classList.toggle('is-scenes', scenesOn);
-      if (all) { all.hidden = scenesOn; }
+    window.StarmapTalk.play(view, scenes, { brand: '서월의 풀이' });
+    const toAll = $('btn-all');
+    const toScenes = $('btn-scenes');
+    const setMode = (on) => {
+      document.body.classList.toggle('is-scenes', on);
+      if (toAll) toAll.hidden = !on;
+      if (toScenes) toScenes.hidden = on;
       window.scrollTo(0, 0);
     };
-    view.querySelector('[data-all]').addEventListener('click', () => setMode(false));
-    if (all) all.addEventListener('click', () => setMode(true));
-    go(0);
+    if (toAll) toAll.addEventListener('click', () => setMode(false));
+    if (toScenes) toScenes.addEventListener('click', () => setMode(true));
+    setMode(true);
   }
 
   /* 예시 화면: report.html?sample=1 — 실제 손님 리포트가 아니라, 장면 화면이 어떻게 보이는지 보여 주는 예시예요 */
@@ -199,6 +161,7 @@
     const note = document.createElement('p');
     note.className = 'sample-note screen-only';
     note.textContent = '예시 화면이에요. 실제 리포트는 손님의 사주로 서월이 새로 써요.';
+    document.title = '예시 · 서월의 풀이 · 별의지도';
     $('paper').before(note);
     showScenes();
     $('btn-save').hidden = false;
