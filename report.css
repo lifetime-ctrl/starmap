@@ -189,7 +189,7 @@
 }
 /* 서월이 풀어 주는 리포트 화면 (talk.js) */
 @media screen {
-  .report-talk { height: calc(100vh - 62px); height: calc(100dvh - 62px); }
+  .talk-screen.report-talk { height: calc(100vh - 62px); height: calc(100dvh - 62px); }
   body:not(.is-scenes) .report-talk { display: none; }
   body.is-scenes .sample-note { display: none; }
   .report-talk .talk-line .worry { margin: 0; padding: 0; border: 0; background: none; color: #fff8e6; font: inherit; }
