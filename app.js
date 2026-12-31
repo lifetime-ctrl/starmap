@@ -356,7 +356,9 @@ if (chatLog && chatInput) {
     send.addEventListener('click', submit);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
     r.append(seg, leapWrap, input, send);
-    input.focus({ preventScroll: true });
+    /* 페이지가 막 열렸을 때는 입력칸으로 끌어내리지 않아요 */
+    const box = input.getBoundingClientRect();
+    if (box.top >= 0 && box.bottom <= window.innerHeight) input.focus({ preventScroll: true });
   });
 
   const askTime = () => new Promise((resolve) => {
