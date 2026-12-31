@@ -94,7 +94,7 @@ globalThis.STARMAP_CONFIG = { // 브라우저에서는 window.STARMAP_CONFIG 와
   /* 이 날부터 nextPrice 가 있는 상품은 정가가 nextPrice 로 바뀌어요. 그 금액의 결제 링크를 payappLinks 에 꼭 더해요. */
   newPriceFrom: '2027-01-05',
 
-  deliveryDays: 3,           // 결제 확인 후 영업일
+  deliveryDays: 3,           // (더 이상 화면에 쓰지 않아요. 발송 안내는 '24시간 이내'로 바뀜)
 
   /* 신청서 메일 받기: web3forms.com 에서 받을 이메일을 넣으면 Access Key가 메일로 와요. 그 키를 붙여 넣어요. */
   web3formsKey: 'eaea3991-9db7-40b6-aadf-78383dc538a2',
