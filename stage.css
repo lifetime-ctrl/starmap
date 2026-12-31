@@ -103,7 +103,7 @@
   .scene-line b, .scene-more b { color: #f1e2b8; }
   .scene-more { margin: 0 0 12px; color: #d3d9e6; font-size: 16px; line-height: 1.85; }
   .scene .scene-tease { margin: 0 0 6px; color: var(--gold-bright, #f1e2b8); font-weight: 600; font-size: 16px; }
-  .scene .locked { margin: 6px 0 0; text-align: left; }
+  .scene .locked { position: relative; margin: 6px 0 0; text-align: left; filter: blur(5px); opacity: .7; user-select: none; -webkit-user-select: none; pointer-events: none; }
   .scene .saju-chart { margin: 6px 0 0; text-align: left; }
   .scene .saju-chart > h4 { display: none; }
   .scene .luck-line { text-align: left; }
