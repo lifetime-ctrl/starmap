@@ -260,7 +260,7 @@ if (chatLog && chatInput) {
   let stage = null;
   const roomHome = document.createComment('기록실 자리');
   const openStage = () => {
-    if (!stage && window.StarmapStage) stage = window.StarmapStage.mount(stageHost, { pose: 'hair' });
+    if (!stage && window.StarmapStage) stage = window.StarmapStage.mount(stageHost, { pose: 'wait' });
     /* 다른 칸(풀이 원판 등)이 위로 겹치지 않게, 크게 볼 때만 기록실을 문서 맨 끝으로 옮겨요 */
     if (!roomHome.parentNode) { room.before(roomHome); document.body.append(room); }
     room.classList.remove('is-inline');
@@ -596,37 +596,82 @@ if (chatLog && chatInput) {
       scrollDown();
       return;
     }
-    const worry = answers.worry
-      ? `<section class="reading-sec reading-worry"><h4>적어 주신 고민</h4><p class="worry-quote">“${escapeText(answers.worry)}”</p><p>이 고민에 대해 서월이 지도에서 찾은 실마리는 하나예요. 지금 당신에게 필요한 건</p><p class="locked" aria-hidden="true">${LOCKED}</p></section>`
-      : '';
-    card.innerHTML = `
-      <span class="reading-flag">무료 미리보기</span>
-      <h3>당신의 인생 지도를 펼쳤어요</h3>
-      ${chartHtml(saju)}
-      ${worry}
-      ${luckHtml(saju)}
-      ${sections(saju).map((sec) => `
-        <section class="reading-sec">
-          <h4>${sec.title}</h4>
-          <p>${sec.open}</p>
-          ${sec.more ? `<p>${sec.more}</p>` : ''}
-          ${sec.tease ? `<p class="tease">${sec.tease}</p>` : ''}
-          <p class="locked" aria-hidden="true">${LOCKED}</p>
-        </section>`).join('')}
-      <div class="unlock">
-        <p>가려진 내용은 <b>인생 전반 리포트</b>에서 이어서 볼 수 있어요.</p>
-        <div class="reading-actions">
+    /* 결과는 서월이 한 장면씩 넘기며 풀이해 줘요. 장면마다 서월의 자세가 바뀌어요 */
+    const POSE_OF = { '서월의 첫인상': 'smile', '타고난 기운의 균형': 'scroll', '성격과 MBTI': 'think', '지금 지나는 10년': 'orb', '다가오는 2027년': 'surprise', '앞으로의 연애운': 'wink', '재물운': 'whisper', '잘 잡아야 할 시기': 'greet', '놓치면 안 되는 시기': 'caution' };
+    const locked = `<p class="locked" aria-hidden="true">${LOCKED}</p>`;
+    const scenes = [{ pose: 'scroll', title: '당신의 인생 지도를 펼쳤어요', line: '태어난 순간의 하늘을 여덟 글자로 옮겨 봤어요. 이제 한 장씩 같이 넘겨 볼게요.', extra: chartHtml(saju) }];
+    if (answers.worry) {
+      scenes.push({ pose: 'comfort', title: '적어 주신 고민', line: `“${escapeText(answers.worry)}”`, more: '이 고민에 대해 지도에서 찾은 실마리는 하나예요. 지금 당신에게 필요한 건', extra: locked });
+    }
+    sections(saju).forEach((sec) => {
+      scenes.push({
+        pose: POSE_OF[sec.title] || 'wait', title: sec.title, line: sec.open, more: sec.more, tease: sec.tease,
+        extra: (sec.title === '지금 지나는 10년' ? luckHtml(saju) : '') + locked,
+      });
+    });
+    scenes.push({
+      pose: 'bow', title: '여기까지가 무료 풀이예요', line: '가려 둔 이야기는 인생 전반 리포트에서 끝까지 이어서 읽어 드릴게요.',
+      extra: `<div class="reading-actions">
           <a class="button button-gold" href="order.html?product=life&amp;from=reading">적어 주신 정보로 리포트 신청하기</a>
           <a class="button button-ghost" href="readings.html#sig-life">리포트에 담기는 것 보기</a>
           <button class="button button-ghost" type="button" data-restart>처음부터 다시</button>
-        </div>
+        </div>`,
+    });
+    if (window.StarmapStage) window.StarmapStage.preload(scenes.map((x) => x.pose));
+    card.className = 'reading-card scene-reader';
+    card.innerHTML = `
+      <p class="scene-top"><span class="reading-flag">무료 미리보기</span><span class="scene-count" aria-live="polite"></span></p>
+      <div class="scene-body"></div>
+      <div class="scene-nav">
+        <button class="pill scene-prev" type="button">‹ 이전</button>
+        <span class="scene-dots" aria-hidden="true">${scenes.map(() => '<i></i>').join('')}</span>
+        <button class="pill pill-send scene-next" type="button">다음 ›</button>
       </div>`;
-    chatLog.appendChild(card);
-    card.querySelector('[data-restart]').addEventListener('click', () => start());
+    const body = card.querySelector('.scene-body');
+    const prev = card.querySelector('.scene-prev');
+    const next = card.querySelector('.scene-next');
+    const dots = [...card.querySelectorAll('.scene-dots i')];
+    let at = -1;
+    const go = (i) => {
+      if (i < 0 || i >= scenes.length || i === at) return;
+      at = i;
+      const sc = scenes[i];
+      pose(sc.pose);
+      body.innerHTML = `<section class="scene">
+          <h4 class="scene-title">${sc.title}</h4>
+          <p class="scene-line">${sc.line}</p>
+          ${sc.more ? `<p class="scene-more">${sc.more}</p>` : ''}
+          ${sc.tease ? `<p class="scene-tease tease">${sc.tease}</p>` : ''}
+          ${sc.extra || ''}
+        </section>`;
+      const again = body.querySelector('[data-restart]');
+      if (again) again.addEventListener('click', () => start());
+      card.querySelector('.scene-count').textContent = `${i + 1} / ${scenes.length}`;
+      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+      prev.disabled = i === 0;
+      next.hidden = i === scenes.length - 1;
+      body.scrollTop = 0;
+      chatLog.scrollTop = 0;
+    };
+    prev.addEventListener('click', () => go(at - 1));
+    next.addEventListener('click', () => go(at + 1));
+    card.addEventListener('keydown', (e) => {
+      if (e.target.closest('a, input, textarea')) return;
+      if (e.key === 'ArrowRight') go(at + 1);
+      if (e.key === 'ArrowLeft') go(at - 1);
+    });
+    let x0 = null;
+    body.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    body.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 60) go(at + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    chatLog.replaceChildren(card);
     saveForOrder();
     room.classList.add('has-result');
-    pose('idle');
-    scrollDown();
+    go(0);
     if (room.matches('.is-stage, .is-inline')) { chatLog.scrollTop = 0; room.scrollTop = 0; }
   };
 
@@ -671,27 +716,27 @@ if (chatLog && chatInput) {
       /* 첫 화면에서 받은 생년월일로 바로 이어가요 */
       Object.assign(answers, { birth: prefill.birth, time: prefill.time, gender: prefill.gender });
       const [y, m, d] = prefill.birth.date.split('-');
-      await say('기다리고 있었어요. 알려 주신 날로 지도를 펼쳐 볼게요.', 'hair');
+      await say('기다리고 있었어요. 알려 주신 날로 지도를 펼쳐 볼게요.', 'greet');
       if (id !== runId) return;
       answer(`${prefill.birth.calendar} ${Number(y)}년 ${prefill.birth.leap ? '윤' : ''}${Number(m)}월 ${Number(d)}일 · ${prefill.time ? timeText(prefill.time) : '시간 모름'} · ${prefill.gender}`);
     } else {
-      await say('어서 오세요. 별의지도 기록실이에요.', 'hair');
-      await say('저는 이곳에서 별의 흐름을 읽는 서월이라고 해요.', 'idle');
-      await say('당신의 별이 처음 뜬 날을 알려 주시겠어요?', 'point');
+      await say('어서 오세요. 별의지도 기록실이에요.', 'greet');
+      await say('저는 이곳에서 별의 흐름을 읽는 서월이라고 해요.', 'smile');
+      await say('당신의 별이 처음 뜬 날을 알려 주시겠어요?', 'orb');
       await askDate();
       if (id !== runId) return;
-      await say(`${SEASON[Number(answers.birth.date.split('-')[1]) - 1]}에 태어나셨군요. 그 계절의 별을 기억해 둘게요.`, 'hair');
+      await say(`${SEASON[Number(answers.birth.date.split('-')[1]) - 1]}에 태어나셨군요. 그 계절의 별을 기억해 둘게요.`, 'smile');
       await say('몇 시쯤이었는지도 기억하세요? 모르셔도 괜찮아요.', 'think');
       await askTime();
-      await say('기록을 위해 성별도 알려 주세요.', 'idle');
+      await say('기록을 위해 성별도 알려 주세요.', 'wait');
       answers.gender = await askChoice(['여성', '남성']);
     }
     if (id !== runId) return;
-    await say('그리고 요즘의 당신을 MBTI 네 글자로 알려 주세요.', 'point');
+    await say('그리고 요즘의 당신을 MBTI 네 글자로 알려 주세요.', 'wink');
     await askMbti();
-    await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 없으면 "다음에 할게요"를 눌러도 괜찮아요.', 'think');
+    await say('요즘 마음에 걸리는 고민이 있다면 적어 주세요. 없으면 "다음에 할게요"를 눌러도 괜찮아요.', 'comfort');
     await askWorry();
-    await say('좋아요. 잠시만요, 지도를 펼쳐 볼게요.', 'map');
+    await say('좋아요. 잠시만요, 지도를 펼쳐 볼게요.', 'scroll');
     const box = spinner();
     await wait(2600);
     box.remove();
@@ -707,7 +752,7 @@ if (chatLog && chatInput) {
   /* 기록실 안에 움직이는 서월이 처음부터 앉아 있고, 기록실이 보이면 버튼 없이 대화를 시작해요.
      오프닝 영상이 나오는 동안에는 기다렸다가, 오프닝이 끝나면 시작해요. */
   if (window.StarmapStage) {
-    stage = window.StarmapStage.mount(stageHost, { pose: 'hair' });
+    stage = window.StarmapStage.mount(stageHost, { pose: 'wait' });
     room.classList.add('is-inline');
   }
   const intro = document.querySelector('#cinematic-intro');

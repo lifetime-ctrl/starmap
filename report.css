@@ -135,3 +135,50 @@
     .paper .ch-scene img, .paper .byeolru-tag img { animation: none; }
   }
 }
+
+/* ---------- 화면에서만: 서월이 한 장면씩 넘기며 읽어 주는 리포트 (report.js showScenes) ----------
+   PDF(인쇄)에는 나오지 않아요. 인쇄에는 원래 리포트 종이(#paper)가 그대로 들어가요. */
+@media screen {
+  .report-tools { display: flex; gap: 8px; }
+  .report-save.is-ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+  .sample-note { max-width: 640px; margin: 14px auto 0; padding: 10px 14px; border: 1px dashed var(--gold); border-radius: 12px; color: var(--gold); font-size: 14px; text-align: center; }
+  .scenes-view { display: none; }
+  body.is-scenes .scenes-view { display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; padding: 12px 14px 40px; min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); }
+  body.is-scenes #paper { display: none; }
+  .scenes-stage { position: relative; flex: none; height: 46vh; height: 46dvh; max-height: 460px; min-height: 280px; border-radius: 22px 22px 0 0; overflow: hidden; }
+  .scenes-stage:after { content: ""; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(rgba(7, 12, 26, 0), #070c1a 95%); pointer-events: none; }
+  .scenes-card { position: relative; z-index: 2; margin-top: -48px; padding: 22px 20px 20px; border: 1px solid rgba(216, 191, 138, .55); border-radius: 18px; background: rgba(10, 17, 36, .95); color: #fff8e6; word-break: keep-all; animation: scene-in .4s ease both; }
+  .scenes-title { margin: 0 0 12px; text-align: center; color: var(--gold); font-size: 14px; font-weight: 600; letter-spacing: .06em; }
+  .scenes-title:before { content: "✦ "; }
+  .scenes-body.paper { display: block; max-width: none; margin: 0; padding: 0; font: 17px/1.9 var(--round, var(--sans)); color: #f3f1ec; }
+  .scenes-body .scenes-line { margin: 0 0 14px; text-align: center; font: 500 20px/1.75 var(--serif); color: #fff8e6; }
+  .scenes-body.is-open .scenes-line { font-size: 21px; }
+  .scenes-body p { margin: 0 0 14px; }
+  .scenes-body h3 { margin: 4px 0 10px; font: 500 18px/1.5 var(--serif); color: #f1e2b8; }
+  .scenes-body h3:before { content: "✦ "; color: var(--gold); font-size: 13px; }
+  .scenes-body ul { list-style: none; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: rgba(216, 191, 138, .1); border: 1px solid rgba(216, 191, 138, .3); }
+  .scenes-body li { position: relative; padding: 4px 0 4px 18px; }
+  .scenes-body li:before { content: "✦"; position: absolute; left: 0; top: 8px; color: var(--gold); font-size: 11px; }
+  .scenes-body.paper strong { color: #1d2333; background: #f1e2b8; }
+  .scenes-body .meta { margin: 0 0 4px; text-align: center; font-size: 14px; color: #c3cad8; }
+  .scenes-body.paper table.chart td { background: #fbf8f1; color: #1d2333; }
+  .scenes-body .chart-who { margin: 12px 0 4px; text-align: center; font: 600 15px var(--serif); color: #f1e2b8; }
+  .scenes-body .small, .scenes-body .back-fine { font-size: 13px; color: #aab3c6; }
+  .scenes-body.paper .worry { color: #2a2266; }
+  .scenes-body.paper .toc { border-color: rgba(216, 191, 138, .4); }
+  .scenes-body.paper .toc-title { color: #f1e2b8; }
+  .scenes-body.paper .toc li { border-bottom-color: rgba(216, 191, 138, .25); }
+  .scenes-body.paper .notice { color: #2a2266; }
+  .scenes-body .sign { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 12px 0 0; font: 600 15px var(--serif); color: #f1e2b8; }
+  .scenes-body .sign img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
+  .scenes-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 0; }
+  .scenes-btn { min-width: 104px; min-height: 46px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: 700 15px var(--sans); cursor: pointer; }
+  .scenes-btn.is-next { background: var(--gold); color: #1a1406; }
+  .scenes-btn[disabled] { opacity: .35; cursor: default; }
+  .scenes-count { color: var(--gold); font: 600 15px 'Cormorant Garamond', serif; letter-spacing: .2em; }
+  .scenes-more { margin: 14px 0 0; text-align: center; }
+  .scenes-link { border: 0; background: none; color: var(--muted); font: 500 14px var(--sans); text-decoration: underline; cursor: pointer; }
+  @keyframes scene-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (max-width: 520px) { .scenes-body .scenes-line { font-size: 18px; } .scenes-card { padding: 18px 14px 16px; } .scenes-btn { min-width: 88px; } }
+  @media (prefers-reduced-motion: reduce) { .scenes-card { animation: none; } }
+}
