@@ -780,3 +780,4 @@ h1 em, h2 em { font-style: normal; color: var(--gold-bright); background: linear
 .story.section { padding-top: 72px; }
 .contact-top + .process { padding-top: 40px; }
 .closing-slim { padding: 90px 0; }
+#report-title:focus { outline: none; }
