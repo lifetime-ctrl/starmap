@@ -1,0 +1,73 @@
+/* ==========================================================
+   서월이 풀이해 주는 화면 (talk.js) — 화면 전용, 인쇄(PDF)에는 나오지 않아요
+   서월 그림이 화면 가득, 아래에 서월의 말이 캡션처럼 한 마디씩 떠올라요.
+   ========================================================== */
+@media screen {
+  body.talk-page { margin: 0; min-height: 100vh; background: #03060e; color: #fff8e6; font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+  .talk-screen { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: min(100%, 620px); height: 100vh; height: 100dvh; margin: 0 auto; overflow: hidden; background: #070c1a; box-shadow: 0 0 0 100vmax #03060e; }
+  .talk-screen[hidden] { display: none; }
+  .talk-stage { position: absolute; inset: 0 0 auto; height: 78%; cursor: pointer; }
+  .talk-stage .stage-pose { max-height: 760px; }
+  .talk-stage:after { content: ""; position: absolute; inset: auto 0 0; height: 38%; background: linear-gradient(rgba(7, 12, 26, 0), #070c1a 92%); pointer-events: none; }
+  .talk-top { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .talk-brand { color: #d8bf8a; font: 600 12px 'Cormorant Garamond', serif; letter-spacing: .32em; text-decoration: none; }
+  .talk-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 60%; }
+  .talk-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(216, 191, 138, .3); }
+  .talk-dots i.is-on { background: #d8bf8a; transform: scale(1.35); }
+  .talk-bottom { position: relative; z-index: 2; padding: 0 16px 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .talk-visual { margin: 0 0 10px; padding: 12px; border: 1px solid rgba(216, 191, 138, .4); border-radius: 16px; background: rgba(10, 17, 36, .88); backdrop-filter: blur(6px); }
+  .talk-visual[hidden] { display: none; }
+  .talk-body { max-height: 42vh; max-height: 42dvh; overflow-y: auto; }
+  .talk-caption { position: relative; padding: 24px 20px 18px; border: 1px solid rgba(216, 191, 138, .6); border-radius: 18px; background: rgba(8, 13, 30, .93); text-align: center; word-break: keep-all; cursor: pointer; }
+  .talk-caption.is-in { animation: talk-in .38s ease both; }
+  .talk-caption:before { content: "서월"; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 3px 16px; border-radius: 999px; background: linear-gradient(135deg, #f3e4bc, #d8bf8a 55%, #b9995e); color: #1b1608; font: 700 13px sans-serif; letter-spacing: .12em; }
+  .talk-title { margin: 0 0 8px; color: #d8bf8a; font-size: 13px; font-weight: 600; letter-spacing: .08em; }
+  .talk-title:empty { display: none; }
+  .talk-line { font: 500 19px/1.8 'Gowun Dodum', 'Noto Serif KR', serif; color: #fff8e6; }
+  .talk-line b, .talk-line strong { color: #f1e2b8; font-weight: 700; background: none; }
+  .talk-line p { margin: 0 0 10px; }
+  .talk-line p:last-child { margin: 0; }
+  .talk-line ul { list-style: none; margin: 0; padding: 0; text-align: left; }
+  .talk-line li { position: relative; padding: 3px 0 3px 18px; }
+  .talk-line li:before { content: "✦"; position: absolute; left: 0; top: 7px; color: #d8bf8a; font-size: 11px; }
+  .talk-line h3 { margin: 0 0 6px; font: 600 15px sans-serif; color: #d8bf8a; letter-spacing: .04em; }
+  .talk-tease { margin: 12px 0 0; color: #f1e2b8; font-weight: 600; font-size: 16px; }
+  .talk-tease:after { content: " …"; }
+  .talk-locked { margin: 8px 0 0; text-align: left; color: #c3cad8; filter: blur(5px); opacity: .7; user-select: none; -webkit-user-select: none; pointer-events: none; }
+  .talk-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 0; }
+  .talk-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
+  .talk-count { color: #d8bf8a; font: 600 14px 'Cormorant Garamond', serif; letter-spacing: .2em; }
+  .talk-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 46px; padding: 0 18px; border: 1px solid #d8bf8a; border-radius: 999px; background: rgba(7, 12, 26, .6); color: #f1e2b8; font: 700 15px sans-serif; text-decoration: none; cursor: pointer; }
+  .talk-btn.talk-next, .talk-btn.is-gold { background: linear-gradient(135deg, #f3e4bc, #d8bf8a 55%, #b9995e); color: #1b1608; border-color: transparent; }
+  .talk-btn[disabled] { opacity: .3; cursor: default; }
+  @keyframes talk-in { from { opacity: 0; transform: translateY(10px); } }
+
+  /* 장면 그림: 원국 여덟 글자, 10년 흐름 띠 */
+  .mini-chart { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mc-col { display: grid; justify-items: center; gap: 4px; padding: 6px 0 8px; border: 1px solid rgba(216, 191, 138, .25); border-radius: 12px; }
+  .mc-col.is-day { border-color: #d8bf8a; background: rgba(216, 191, 138, .12); }
+  .mc-col small { color: #aab3c6; font-size: 11px; }
+  .mc-col b { font: 400 24px/1.2 'Noto Serif KR', serif; color: #fff8e6; }
+  .mc-col .el-wood { color: #7fd1a0; } .mc-col .el-fire { color: #ff8f80; } .mc-col .el-earth { color: #e3c07a; } .mc-col .el-metal { color: #d5dbe8; } .mc-col .el-water { color: #8fb4ff; }
+  .talk-visual .luck-line { margin: 0; padding: 0; border: 0; }
+  .talk-visual .luck-line h4 { margin: 0 0 10px; color: #d8bf8a; font-size: 13px; }
+
+  /* 결제 후 리포트에서 옮겨 온 원국 표 · 목차 */
+  .talk-visual table.chart { width: 100%; border-collapse: separate; border-spacing: 4px; text-align: center; }
+  .talk-visual table.chart th { color: #aab3c6; font: 600 11px sans-serif; }
+  .talk-visual table.chart td { padding: 6px 0; border: 1px solid rgba(216, 191, 138, .25); border-radius: 10px; }
+  .talk-visual table.chart td b { display: block; font: 400 20px/1.2 'Noto Serif KR', serif; color: #fff8e6; }
+  .talk-visual table.chart td small, .talk-visual table.chart td em { display: block; font-size: 10.5px; font-style: normal; color: #aab3c6; }
+  .talk-visual .els, .talk-visual .el-bars, .talk-visual .small { display: none; }
+  .talk-visual .chart-who { margin: 4px 0; text-align: center; color: #f1e2b8; font-size: 13px; }
+  .talk-visual .toc-title { margin: 0 0 6px; color: #d8bf8a; font-size: 13px; text-align: center; }
+  .talk-visual .toc ol { list-style: none; margin: 0; padding: 0; }
+  .talk-visual .toc li { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px dashed rgba(216, 191, 138, .2); font-size: 14px; }
+  .talk-visual .toc li span { min-width: 22px; color: #d8bf8a; font-family: 'Cormorant Garamond', serif; }
+  .talk-visual .meta { margin: 0; text-align: center; font-size: 13px; color: #c3cad8; }
+
+  @media (min-width: 700px) { .talk-screen { border-left: 1px solid rgba(216, 191, 138, .15); border-right: 1px solid rgba(216, 191, 138, .15); } }
+  @media (max-width: 420px) { .talk-line { font-size: 17.5px; } .talk-caption { padding: 22px 14px 14px; } .talk-btn { min-width: 84px; padding: 0 14px; } .mc-col b { font-size: 21px; } }
+  @media (prefers-reduced-motion: reduce) { .talk-caption.is-in { animation: none; } }
+}
+@media print { .talk-screen { display: none !important; } }

@@ -7,7 +7,7 @@
      사파리 인쇄가 이것들을 검은 상자나 딱딱한 타원으로 찍어서 글자를 가렸어요.
    - 표지·뒤표지는 종이 전체(296mm)가 아니라 인쇄 여백 안에 들어가는 높이로 만들어요.
      사파리는 자체 여백을 넣어서, 종이 전체 크기로 만들면 다음 쪽으로 넘쳐 빈 쪽이 생겼어요.
-   - 글꼴은 둥글고 부드러운 고운돋움(본문)과 주아(제목), 크기는 본문 12.5pt예요. */
+   - 글꼴은 둥글고 부드러운 고운돋움(본문)과 주아(제목)예요. 읽기 편하게 본문은 14pt로 크게 써요. */
 .paper { display: none; }
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm;
@@ -16,7 +16,7 @@
   body { color: #1f2536; }
   .desk, .screen-only { display: none !important; }
   .paper { display: block; --round: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; --title: 'Jua', 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
-    font: 12.5pt/1.95 var(--round); color: #1f2536; }
+    font: 14pt/2 var(--round); color: #1f2536; letter-spacing: .01em; }
   .paper, .paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; text-shadow: none !important; }
 
   /* 별 무늬: 불투명한 점만 그린 그림이라 사파리에서도 그대로 찍혀요 */
@@ -63,12 +63,12 @@
   .paper .ch-head h2 { position: relative; margin: 0; font: 400 22pt/1.35 var(--title); color: #fff8e6; border: 0; padding: 0; }
   .paper .ch-head .ornament { position: relative; margin: 3mm 0 0; }
   /* 장의 첫 문단: 별빛 카드 */
-  .paper .ch-body > p:first-child { position: relative; margin: 0 0 7mm; padding: 6mm 8mm 6mm 15mm; font: 400 13.5pt/1.9 var(--title); color: #f1e2b8;
+  .paper .ch-body > p:first-child { position: relative; margin: 0 0 7mm; padding: 6mm 8mm 6mm 15mm; font: 400 14.5pt/1.95 var(--round); color: #f1e2b8;
     background: #121a3c; border: 0.4mm solid #c9a45c; border-radius: 4mm; break-inside: avoid; }
   .paper .ch-body > p:first-child:before { content: "✦"; position: absolute; left: 6mm; top: 5.6mm; color: #d8bf8a; font-size: 12pt; }
   .paper .ch-body > p:first-child strong { background: #2d2468; color: #fff8e6; }
   .paper .ch-body p { margin: 0 0 4mm; orphans: 3; widows: 3; word-break: keep-all; overflow-wrap: break-word; }
-  .paper .ch-body h3 { display: flex; align-items: center; gap: 3mm; margin: 8mm 0 3mm; font: 400 15pt/1.45 var(--title); color: #3a2f78; break-after: avoid; }
+  .paper .ch-body h3 { display: flex; align-items: center; gap: 3mm; margin: 8mm 0 3mm; font: 400 16.5pt/1.45 var(--title); color: #3a2f78; break-after: avoid; }
   .paper .ch-body h3:after { content: ""; flex: 1; height: 0.3mm; background: #e0cfa3; }
   .paper .ch-body h3:before { content: "✦"; margin-right: 2mm; color: #c9a45c; font-size: 10pt; vertical-align: 1px; }
   /* 목록: 별자리처럼 금빛 선으로 이어진 별 */
@@ -98,7 +98,7 @@
   .paper .els { display: flex; flex-wrap: wrap; justify-content: center; gap: 3mm; margin: 0 0 4mm; }
   .paper .els span { padding: 1mm 3.5mm; border-radius: 99px; background: #f5f1e6; font-weight: 700; }
   .paper .small { margin: 0 0 2mm; font-size: 10.5pt; line-height: 1.8; color: #5e6a82; text-align: left; }
-  .paper .worry { margin: 5mm 0; padding: 4mm 6mm; border-left: 1.2mm solid #c9a45c; background: #faf6ec; border-radius: 0 3mm 3mm 0; font: 400 12.5pt/1.85 var(--round); color: #2a2266; }
+  .paper .worry { margin: 5mm 0; padding: 4mm 6mm; border-left: 1.2mm solid #c9a45c; background: #faf6ec; border-radius: 0 3mm 3mm 0; font: 400 13.5pt/1.9 var(--round); color: #2a2266; }
   .paper .worry span { display: block; margin-bottom: 1mm; font: 400 10pt var(--title); letter-spacing: .08em; color: #a88a52; }
   /* 목차는 따로 한 쪽에 크게 */
   .paper .toc { break-before: page; margin-top: 0; padding: 7mm 9mm; border: 0.35mm solid #d9cba5; border-radius: 3mm; background: #fffdf8; break-inside: avoid; }
@@ -116,7 +116,7 @@
   .paper .ch-body > p.chart-who { margin: 4mm 0 0; padding: 0; background: none; border: 0; font: 400 13pt var(--title); color: #3a2f78; text-align: center; }
   .paper .notice { margin: 5mm 0 0; padding: 4mm 6mm; border: 0.35mm solid #c9a45c; border-radius: 3mm; background: #fbf6ea; font-size: 11pt; line-height: 1.8; color: #3a2f78; }
   /* 서월의 편지 */
-  .paper .letter .ch-body { position: relative; padding: 10mm 12mm 14mm; border-radius: 4mm; background: #f8f1df; border: 0.35mm solid #c9a45c; outline: 0.25mm solid #e6d3a3; outline-offset: -2.2mm; font: 400 13pt/2.05 var(--round); }
+  .paper .letter .ch-body { position: relative; padding: 10mm 12mm 14mm; border-radius: 4mm; background: #f8f1df; border: 0.35mm solid #c9a45c; outline: 0.25mm solid #e6d3a3; outline-offset: -2.2mm; font: 400 14pt/2.1 var(--round); }
   .paper .letter .ch-body:after { content: "✦"; position: absolute; right: 9mm; bottom: 5mm; width: 13mm; height: 13mm; border-radius: 50%; background: #2a2266; border: 0.5mm solid #c9a45c; color: #f1e2b8; font-size: 13pt; line-height: 13mm; text-align: center; }
   .paper .letter .ch-body > p:first-child:before { content: none; }
   .paper .letter .ch-body > p:first-child { background: none; border: 0; border-radius: 0; padding: 0; font: inherit; color: #2a2266; }
