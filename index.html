@@ -137,7 +137,7 @@
     </section>
         <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="#home" aria-label="별의지도 홈">
+        <a class="brand" href="#report" aria-label="별의지도 홈">
           <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
             <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-opacity=".35"/>
             <circle cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="2 3"/>
@@ -160,15 +160,16 @@
     </header>
 
     <main id="main">
+      <span id="home" aria-hidden="true"></span>
       <!-- 무료 풀이(서월의 기록실) + 상품 원판 -->
       <section class="report section" id="report" aria-labelledby="report-title">
         <div class="wrap">
           <header class="section-head section-head-split">
             <div>
-              <p class="kicker"><span class="kicker-rule"></span>FREE READING</p>
-              <h2 id="report-title">무료 풀이를 받고,<br><em>마음이 가는 풀이</em>를 골라 보세요</h2>
+              <p class="kicker"><span class="kicker-rule"></span>YOUR PERSONAL COSMIC MAP</p>
+              <h1 class="main-title" id="report-title">당신의 삶에도<br>저마다의 <em>별</em>이 있습니다</h1>
             </div>
-            <p class="section-lead">왼쪽 기록실에서 서월이 무료 풀이를 펼쳐 드려요.<br>더 알고 싶은 주제는 오른쪽 원판을 돌려 골라 보세요.</p>
+            <p class="section-lead">태어난 순간의 별과 오행, 그리고 지금의 나를 말해 주는 MBTI.<br>왼쪽 기록실에서 서월이 무료 풀이를 펼쳐 드리고,<br>더 알고 싶은 주제는 오른쪽 원판을 돌려 골라 보세요.</p>
           </header>
 
           <div class="report-grid">
@@ -300,90 +301,11 @@
         </div>
       </section>
 
-      <!-- 첫 화면 -->
-      <section class="hero" id="home" aria-labelledby="hero-title">
-        <div class="sky" aria-hidden="true">
-          <svg class="constellation-art" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
-            <g class="lines">
-              <path d="M90 140 L190 95 L280 150 L340 110"/>
-              <path d="M980 90 L1060 160 L1020 240 L1120 290"/>
-              <path d="M140 560 L230 520 L300 590"/>
-            </g>
-            <g class="dots">
-              <circle cx="90" cy="140" r="2"/><circle cx="190" cy="95" r="2.6"/><circle cx="280" cy="150" r="1.8"/><circle cx="340" cy="110" r="2.2"/>
-              <circle cx="980" cy="90" r="2.4"/><circle cx="1060" cy="160" r="1.8"/><circle cx="1020" cy="240" r="2.6"/><circle cx="1120" cy="290" r="2"/>
-              <circle cx="140" cy="560" r="2"/><circle cx="230" cy="520" r="2.4"/><circle cx="300" cy="590" r="1.8"/>
-              <circle cx="620" cy="60" r="1.4"/><circle cx="460" cy="300" r="1.2"/><circle cx="820" cy="420" r="1.4"/><circle cx="1150" cy="560" r="1.2"/><circle cx="40" cy="380" r="1.2"/><circle cx="720" cy="640" r="1.4"/>
-            </g>
-          </svg>
-        </div>
-        <div class="hero-inner">
-          <div class="hero-content">
-            <p class="kicker"><span class="kicker-rule"></span>YOUR PERSONAL COSMIC MAP</p>
-            <h1 id="hero-title">당신의 삶에도<br>저마다의 <em>별</em>이 있습니다</h1>
-            <p class="hero-copy">태어난 순간의 별과 오행, 그리고 지금의 나를 말해 주는 MBTI.<br>두 개의 지도를 겹쳐, 당신만의 좌표를 찾아 드려요.</p>
-            <!-- 첫 화면 바로 입력: 보내면 아래 서월의 기록실에서 무료 풀이가 이어져요 -->
-            <form class="quick-start" id="quick-start" novalidate>
-              <p class="quick-title"><span>✦</span> 서월에게 태어난 날을 알려 주세요</p>
-              <div class="quick-row">
-                <label class="quick-field quick-date"><span>생년월일</span><input id="quick-date" name="date" type="date" min="1930-01-01" required></label>
-                <label class="quick-field"><span>달력</span><select name="calendar"><option>양력</option><option>음력</option></select></label>
-              </div>
-              <label class="quick-leap" id="quick-leap" hidden><input type="checkbox" name="leap"> 음력 윤달이에요</label>
-              <div class="quick-row">
-                <label class="quick-field"><span>태어난 시간</span><input name="time" type="time"></label>
-                <label class="quick-field"><span>성별</span><select name="gender"><option value="">선택</option><option>여성</option><option>남성</option></select></label>
-              </div>
-              <label class="quick-leap"><input type="checkbox" name="time_unknown"> 태어난 시간을 몰라요</label>
-              <button class="button button-gold button-block" type="submit">무료로 내 지도 펼치기</button>
-              <p class="quick-error" id="quick-error" role="alert"></p>
-              <p class="quick-note">입력한 정보는 이 브라우저 안에서만 계산되고, 신청서를 보내기 전까지 어디로도 전송되지 않아요. <a href="story.html">별의지도 이야기</a></p>
-            </form>
-            <dl class="hero-facts">
-              <div><dt>무료 풀이</dt><dd>1~2분, 화면에서 바로</dd></div>
-              <div><dt>유료 리포트</dt><dd>주제마다 한 장씩, 17쪽 이상 PDF</dd></div>
-              <div><dt>해석가</dt><dd>서월</dd></div>
-            </dl>
-          </div>
-          <div class="hero-art">
-            <div class="star-compass" aria-hidden="true">
-              <svg viewBox="0 0 400 400">
-                <circle cx="200" cy="200" r="196" class="c-outer"/>
-                <circle cx="200" cy="200" r="172" class="c-dash"/>
-                <circle cx="200" cy="200" r="120" class="c-inner"/>
-                <g class="c-ticks">
-                  <path d="M200 4v18M200 378v18M4 200h18M378 200h18"/>
-                  <path d="M61 61l12 12M327 327l12 12M339 61l-12 12M73 327l-12 12"/>
-                </g>
-                <text x="200" y="44" text-anchor="middle">N</text>
-                <text x="200" y="368" text-anchor="middle">S</text>
-                <text x="362" y="205" text-anchor="middle">E</text>
-                <text x="38" y="205" text-anchor="middle">W</text>
-              </svg>
-            </div>
-            <div class="foxfire" aria-hidden="true"><i></i><i></i><i></i></div>
-            <figure class="hero-portrait" id="hero-portrait">
-              <div class="portrait-inner">
-                <img src="assets/seowol.jpg" alt="별의지도의 사주 해석가, 여우 귀를 가진 서월" width="601" height="804">
-                <!-- 서월이 직접 움직이는 짧은 반복 영상(세로형 mp4)을 assets/seowol-loop.mp4 로 넣으면 그림 대신 자동으로 재생돼요 -->
-                <video class="portrait-loop" id="portrait-loop" muted loop playsinline preload="metadata" aria-hidden="true">
-                  <source src="assets/seowol-loop.mp4" type="video/mp4">
-                </video>
-                <span class="portrait-sheen" aria-hidden="true"></span>
-              </div>
-              <canvas class="portrait-motes" id="portrait-motes" aria-hidden="true"></canvas>
-            </figure>
-            <p class="hero-bubble" id="hero-bubble" aria-live="polite">어서 오세요. 당신의 별을 읽어 드릴게요.</p>
-            <p class="hero-caption"><span>SEOWOL</span> 별의 흐름을 읽는 해석가</p>
-          </div>
-        </div>
-        <a class="scroll-cue" href="#report" aria-label="아래로 이동"><span></span>SCROLL</a>
-      </section>
     </main>
 
     <footer class="site-footer">
       <div class="wrap footer-main">
-        <a class="brand" href="#home" aria-label="별의지도 홈">
+        <a class="brand" href="#report" aria-label="별의지도 홈">
           <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 4 26.4 21.6 44 24 26.4 26.4 24 44 21.6 26.4 4 24 21.6 21.6Z" fill="currentColor"/><circle cx="24" cy="24" r="2.4" fill="#070c1a"/></svg>
           <span class="brand-text"><strong>별의지도</strong><small>STAR MAP</small></span>
         </a>
