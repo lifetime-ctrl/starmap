@@ -108,7 +108,7 @@
   .scene .saju-chart > h4 { display: none; }
   .scene .luck-line { text-align: left; }
   .scene .reading-actions { justify-content: center; margin-top: 10px; }
-  .scene-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 0; }
+  .scene-nav { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 0; padding: 10px 0 4px; background: linear-gradient(rgba(7, 12, 26, 0), #070c1a 35%); }
   .scene-nav .pill { min-width: 96px; }
   .scene-nav .pill[disabled] { opacity: .35; cursor: default; }
   .scene-nav .scene-next[hidden] { display: inline-flex; visibility: hidden; }
