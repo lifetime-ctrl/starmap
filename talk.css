@@ -17,7 +17,8 @@
   .talk-bottom { position: relative; z-index: 2; padding: 0 16px 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   .talk-visual { margin: 0 0 10px; padding: 12px; border: 1px solid rgba(216, 191, 138, .4); border-radius: 16px; background: rgba(10, 17, 36, .88); backdrop-filter: blur(6px); }
   .talk-visual[hidden] { display: none; }
-  .talk-caption { position: relative; max-height: 46vh; max-height: 46dvh; overflow-y: auto; padding: 24px 20px 18px; border: 1px solid rgba(216, 191, 138, .6); border-radius: 18px; background: rgba(8, 13, 30, .93); text-align: center; word-break: keep-all; cursor: pointer; }
+  .talk-body { max-height: 42vh; max-height: 42dvh; overflow-y: auto; }
+  .talk-caption { position: relative; padding: 24px 20px 18px; border: 1px solid rgba(216, 191, 138, .6); border-radius: 18px; background: rgba(8, 13, 30, .93); text-align: center; word-break: keep-all; cursor: pointer; }
   .talk-caption.is-in { animation: talk-in .38s ease both; }
   .talk-caption:before { content: "서월"; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 3px 16px; border-radius: 999px; background: linear-gradient(135deg, #f3e4bc, #d8bf8a 55%, #b9995e); color: #1b1608; font: 700 13px sans-serif; letter-spacing: .12em; }
   .talk-title { margin: 0 0 8px; color: #d8bf8a; font-size: 13px; font-weight: 600; letter-spacing: .08em; }

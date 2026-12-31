@@ -33,9 +33,11 @@
       <div class="talk-bottom">
         <div class="talk-visual"></div>
         <section class="talk-caption" aria-live="polite">
-          <p class="talk-title"></p>
-          <div class="talk-line"></div>
-          <div class="talk-after"></div>
+          <div class="talk-body">
+            <p class="talk-title"></p>
+            <div class="talk-line"></div>
+            <div class="talk-after"></div>
+          </div>
         </section>
         <nav class="talk-nav">
           <button class="talk-btn talk-prev" type="button">‹ 이전</button>
@@ -74,7 +76,7 @@
       caption.classList.remove('is-in');
       void caption.offsetWidth; // 말이 바뀔 때마다 부드럽게 다시 떠올라요
       caption.classList.add('is-in');
-      caption.scrollTop = 0;
+      $('.talk-body').scrollTop = 0;
       dots.forEach((d, k) => d.classList.toggle('is-on', k === si));
       $('.talk-count').textContent = `${si + 1} / ${scenes.length}`;
       prev.disabled = si === 0 && li === 0;
