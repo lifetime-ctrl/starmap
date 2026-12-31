@@ -132,7 +132,11 @@ const introVideo = document.querySelector('#intro-video');
 const introStory = document.querySelector('#intro-story');
 const focusQuickStart = () => {
   const q = document.querySelector('#quick-date');
-  if (!q) return;
+  if (!q) {
+    const room = document.querySelector('#reading-room');
+    if (room) room.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    return;
+  }
   q.closest('form').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   q.focus({ preventScroll: true });
 };
@@ -151,7 +155,7 @@ if (cinematicIntro && introSkip && introVideo) {
     document.removeEventListener('keydown', handleIntroKeydown);
     window.setTimeout(() => {
       cinematicIntro.hidden = true;
-      const heroTitle = document.querySelector('#hero-title');
+      const heroTitle = document.querySelector('#report-title');
       if (toQuickStart) { focusQuickStart(); return; }
       if (heroTitle && (document.activeElement === introSkip || document.activeElement === document.body)) {
         heroTitle.setAttribute('tabindex', '-1');
